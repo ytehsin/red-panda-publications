@@ -26,7 +26,7 @@ window.SHOWROOM_CONFIG = {
     "book_size": "medium",
     "sort": "manual",
     "group_by": "none",
-    "featured_slug": "the-star",
+    "featured_slug": "book",
     "items_per_page": 12,
     "show_prices": true,
     "show_author": true,
@@ -715,6 +715,77 @@ window.SHOWROOM_BOOKS = [
         ]
       }
     ]
+  },
+  {
+    "slug": "book",
+    "title": "आँसू",
+    "subtitle": null,
+    "credits": [
+      {
+        "name": "जयशंकर प्रसाद",
+        "slug": "book",
+        "role": "author"
+      }
+    ],
+    "genre": "Fiction",
+    "languages": [
+      "hi"
+    ],
+    "synopsis": "आँसू – जयशंकर प्रसाद\n\nहिंदी साहित्य की छायावादी काव्यधारा की एक अनमोल कृति आँसू प्रेम, विरह, स्मृतियों और मानवीय संवेदनाओं का मार्मिक काव्य है। महाकवि जयशंकर प्रसाद ने इसमें हृदय की उन अनकही पीड़ाओं को शब्द दिए हैं, जो प्रेम की गहराइयों में जन्म लेती हैं और बिछोह की नीरवता में आकार पाती हैं।",
+    "isbn13": null,
+    "pages": 101,
+    "trim": "demy_5_5x8_5",
+    "paper": "cream_bookwove_80",
+    "editions": [
+      {
+        "format": "paperback",
+        "price_inr": null,
+        "available": true
+      },
+      {
+        "format": "ebook",
+        "price_inr": null,
+        "available": true
+      }
+    ],
+    "published_on": "2026-11-29",
+    "origin": "house",
+    "status": "published",
+    "featured": true,
+    "sort_weight": 230,
+    "look": {
+      "binding": "paperback",
+      "texture": "matte",
+      "cloth": "#D5DAD5",
+      "spine_cloth": "#C0C4C0",
+      "ink": "#0D0D0D",
+      "foil": "#FFE00D",
+      "foil_finish": "gold",
+      "headband": null,
+      "page_edge": "white",
+      "sprayed_edge": null,
+      "motif": "rule",
+      "title_style": "classic_serif",
+      "cover_image": "covers/book.jpg"
+    },
+    "excerpt": [
+      {
+        "left": [
+          "इस करुणा कलित हृदय में\nअब विकल रागिनी बजती\nक्यों हाहाकार स्वरों में\nवेदना असीम गरजती?"
+        ],
+        "right": [
+          "मानस सागर के तट पर\nक्यों लोल लहर की घातें\nकल कल ध्वनि से हैं कहती\nकुछ विस्मृत बीती बातें?"
+        ]
+      },
+      {
+        "left": [
+          "आती है शून्य क्षितिज से\nक्यों लौट प्रतिध्वनि मेरी\nटकराती बिलखाती-सी\nपगली-सी देती फेरी?"
+        ],
+        "right": [
+          "क्यों व्यथित व्योमगंगा-सी\nछिटका कर दोनों छोरें\nचेतना तरंगिनी मेरी\nलेती है मृदुल हिलोरें?"
+        ]
+      }
+    ]
   }
 ];
 window.SHOWROOM_AUTHORS = [
@@ -789,6 +860,14 @@ window.SHOWROOM_AUTHORS = [
     "bio": "",
     "note": "",
     "book": "the-star"
+  },
+  {
+    "name": "जयशंकर प्रसाद",
+    "slug": "book",
+    "city": "",
+    "bio": "",
+    "note": "",
+    "book": "book"
   }
 ];
 window.PAPER_STOCKS = {
