@@ -160,6 +160,25 @@ body.studio-open { overflow: hidden; }
 .st-menu-h { margin: 6px 10px 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8A919C; }
 .st-menu-tip { margin: 6px 10px 4px; font-size: 12px; color: #646B76; }
 .st-sheet p .undo-ed { position: absolute; left: -46px; top: 2px; border: 0; background: none; color: #2E7D4F; font-size: 13px; cursor: pointer; padding: 0; user-select: none; }
+.covtext { background: var(--paper); border-radius: 12px; padding: 14px 16px 4px; margin: 0 0 22px; }
+.grid3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+@media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+.hint { font-size: 13px; color: var(--soft); margin: 4px 0 12px; line-height: 1.5; }
+.opts { border-top: 1px solid var(--line); margin-top: 8px; }
+.opt { border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 2px; }
+.opt > summary { display: flex; align-items: baseline; gap: 12px; color: var(--ink); font-size: 16px; }
+.opt > summary .oh { font-weight: 700; }
+.opt > summary .sv { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--soft); text-align: right; }
+.opt[open] > summary { margin-bottom: 12px; }
+.opt .field { margin-bottom: 12px; }
+.cp-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { .cp-wrap { grid-template-columns: 1fr; } }
+.cp-page { background: #FFFDF8; border: 1px solid var(--line); border-radius: 4px; padding: 18px 18px 14px; font-family: Georgia, 'Noto Serif Devanagari', serif; font-size: 11.5px; line-height: 1.55; box-shadow: 0 8px 22px rgba(0,0,0,.06); max-height: 420px; overflow: auto; }
+.cp-h { font-family: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-bottom: 10px; font-family: system-ui, sans-serif; font-weight: 700; }
+.cp-lines p { margin: 0 0 6px; }
+.printbox { background: var(--paper); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.spine-est { display: flex; align-items: center; gap: 14px; }
+.sp-vis { height: 54px; background: #0F1B30; border-radius: 2px; flex: none; transition: width .2s ease; }
 .sg { cursor: pointer; border-radius: 3px; transition: background .2s ease, box-shadow .2s ease; display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Fixes (a clear mistake): wavy red. Checks (only a question): light dotted amber, so they don't look like errors. AI: dashed violet. */
 .sg.open { text-decoration: underline wavy #D24A3A; text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
@@ -438,6 +457,16 @@ body.guided #use-cover, body.guided #cover-chosen { display: none !important; }
   <!-- 3 -->
   <section class="card locked" id="c-cover">
     <header><div class="badge">3</div><div><h2>Your cover</h2><p>Your decision: pick a layout and colours, then press <b>Use this cover</b>.</p></div></header>
+    <div class="covtext">
+      <b>Words on your cover</b> <span class="small muted">Front and back. The designs below update as you type.</span>
+      <div class="grid3">
+        <label class="field"><span>Title</span><input type="text" id="cv-title" maxlength="200"></label>
+        <label class="field"><span>Author's name</span><input type="text" id="cv-author" maxlength="200" placeholder="e.g. Asha Rao"></label>
+        <label class="field"><span>Subtitle (optional)</span><input type="text" id="cv-subtitle" maxlength="200"></label>
+      </div>
+      <label class="field" style="margin-top:4px"><span>Back cover: a few lines about the book</span><textarea id="blurb" rows="4" maxlength="900" placeholder="What readers see when they turn the book over. Also used as the description for the ebook and on Amazon."></textarea></label>
+      <p class="hint">Printed on the back of the cover, above the barcode. Leave a blank line between paragraphs. Up to about 900 characters.</p>
+    </div>
     <div class="curated" id="curated" role="radiogroup" aria-label="Cover style"></div>
     <details class="allcov" id="allcov"><summary>See all designs and colours</summary>
     <div class="cover-wrap">
@@ -475,46 +504,77 @@ body.guided #use-cover, body.guided #cover-chosen { display: none !important; }
 
   <!-- 4 -->
   <section class="card locked" id="c-details">
-    <header><div class="badge">4</div><div><h2>Publisher & details</h2><p>Sensible defaults are filled in. Change only what you need.</p></div></header>
-    <label class="field"><span>Back-cover description (optional)</span><textarea id="blurb" rows="4" maxlength="900"></textarea></label>
-    <div class="stack">
-      <div class="grid2">
-        <label class="field"><span>Publish as</span><select id="pubmode">
-          <option value="rp">Red Panda Publications</option>
-          <option value="own">My own publisher name</option>
-          <option value="self">Self-published (no publisher)</option></select></label>
-        <label class="field" id="pub-wrap"><span>Publisher name</span><input type="text" id="pub" value="Red Panda Publications" readonly></label>
-      </div>
-      <label class="field" id="pubcity-wrap"><span>City</span><input type="text" id="pubcity" value="New Delhi"></label>
-      <label class="small" id="pubpage-wrap" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pubpage" checked> Add an “About the publisher” page at the back</label>
-      <label class="field" id="pubabout-wrap"><span>About the publisher (leave empty to use Red Panda's own text)</span><textarea id="pubabout" rows="3" maxlength="1500"></textarea></label>
-      <div id="isbn-found" class="note hidden"></div>
-      <div class="grid2">
-        <label class="field"><span>Paperback ISBN (optional — adds a barcode)</span><input type="text" id="isbn"></label>
-        <label class="field"><span>Ebook ISBN (optional)</span><input type="text" id="eisbn"></label>
-      </div>
-      <details class="imprint" open><summary>Copyright page details (printed at the start of the book, as Indian publishers do)</summary>
-        <div class="grid2" style="margin-top:10px">
-          <label class="field"><span>Edition</span><input type="text" id="edition" value="First edition" maxlength="60"></label>
-          <label class="field"><span>Price in ₹ (optional, printed as MRP)</span><input type="number" id="price" min="1" max="100000" placeholder="e.g. 299"></label>
+    <header><div class="badge">4</div><div><h2>Book details</h2><p>All optional, and sensible answers are already filled in. Open a section only if you want to change it.</p></div></header>
+    <div class="opts">
+      <details class="opt" id="o-pub"><summary><span class="oh">Publisher</span><span class="sv" id="sv-pub"></span></summary>
+        <p class="hint">The publisher's name goes on the title page, the copyright page and the spine. Choose “Self-published” to leave it off.</p>
+        <div class="grid2">
+          <label class="field"><span>Publish as</span><select id="pubmode">
+            <option value="rp">Red Panda Publications</option>
+            <option value="own">My own publisher name</option>
+            <option value="self">Self-published (no publisher)</option></select></label>
+          <label class="field" id="pub-wrap"><span>Publisher name</span><input type="text" id="pub" value="Red Panda Publications" readonly></label>
         </div>
-        <label class="field"><span>Publisher's full address (optional; the city is used if empty)</span><input type="text" id="pubaddr" maxlength="200" placeholder="e.g. A-12, Connaught Place, New Delhi 110001, India"></label>
-        <label class="field"><span>Printed by (optional: printer's name and place)</span><input type="text" id="printer" maxlength="160" placeholder="e.g. Thomson Press, Faridabad. Leave empty if Amazon prints it."></label>
-        <label class="field"><span>Email for permission requests (optional)</span><input type="email" id="pemail" maxlength="120" placeholder="e.g. rights@yourpublisher.com"></label>
-        <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fiction"> This is a work of fiction (adds the usual “any resemblance … is coincidental” note)</label>
-        <p class="note small" style="margin:6px 0 0">Also printed automatically: © year and author, “All rights reserved” with the Copyright Act wording, the author's moral right, the resale condition, both ISBNs and “All disputes subject to the courts at <i>your city</i> only”.</p>
+        <label class="field" id="pubcity-wrap"><span>City</span><input type="text" id="pubcity" value="New Delhi"></label>
+        <label class="field"><span>Full address (optional; only the city is printed if empty)</span><input type="text" id="pubaddr" maxlength="200" placeholder="e.g. A-12, Connaught Place, New Delhi 110001, India"></label>
+        <label class="small" id="pubpage-wrap" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pubpage" checked> Add an “About the publisher” page at the end of the book</label>
+        <label class="field" id="pubabout-wrap"><span>About the publisher: a few lines about the publishing house, printed on the last page inside the book (not on the cover). Leave empty to use Red Panda's own text.</span><textarea id="pubabout" rows="3" maxlength="1500"></textarea></label>
       </details>
-      <label class="field"><span>Classic book? Year first published (optional)</span><input type="number" id="pd" min="1400" max="2100" placeholder="e.g. 1886 — leave empty for your own work"></label>
-      <label class="field"><span>In the printed book, chapters start on</span><select id="chstart">
-        <option value="any">The next page (fewest blank pages)</option>
-        <option value="right">A right-hand page (traditional; adds some blank pages)</option></select></label>
-      <details><summary>Index at the back (for non-fiction)</summary><div class="idx" id="index"></div></details>
+      <details class="opt" id="o-isbn"><summary><span class="oh">ISBN, price and edition</span><span class="sv" id="sv-isbn"></span></summary>
+        <p class="hint">An ISBN is your book's ID number, needed to sell in shops and on Amazon. Indian publishers get them free at <a href="https://isbn.gov.in" target="_blank" rel="noopener">isbn.gov.in</a>. The paperback and the ebook each need their own. No ISBN yet? Leave these empty; you can make the book again later.</p>
+        <div id="isbn-found" class="note hidden"></div>
+        <div class="grid2">
+          <label class="field"><span>Paperback ISBN (adds a barcode to the back cover)</span><input type="text" id="isbn" placeholder="978-…"></label>
+          <label class="field"><span>Ebook ISBN</span><input type="text" id="eisbn" placeholder="978-…"></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Price in ₹ (printed as MRP)</span><input type="number" id="price" min="1" max="100000" placeholder="e.g. 299"></label>
+          <label class="field"><span>Edition</span><input type="text" id="edition" value="First edition" maxlength="60"></label>
+        </div>
+      </details>
+      <details class="opt" id="o-copy"><summary><span class="oh">Copyright page</span><span class="sv">See exactly what it will say</span></summary>
+        <p class="hint">The page just after the title page. We write the legal wording for you (copyright, “All rights reserved”, the author's rights). Add only what you know; the preview updates as you type.</p>
+        <div class="cp-wrap">
+          <div class="stack">
+            <label class="field"><span>Printed by (printer's name and town)</span><input type="text" id="printer" maxlength="160" placeholder="e.g. Thomson Press, Faridabad"></label>
+            <label class="field"><span>Email for permission requests</span><input type="email" id="pemail" maxlength="120" placeholder="e.g. rights@yourpublisher.com"></label>
+            <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fiction"> It's fiction (adds “any resemblance to real people is coincidental”)</label>
+            <label class="field"><span>Classic book? Year it was first published</span><input type="number" id="pd" min="1400" max="2100" placeholder="e.g. 1886 (leave empty for new work)"></label>
+          </div>
+          <div class="cp-page" aria-live="polite"><div class="cp-h">Your copyright page</div><div id="cp-lines" class="cp-lines"><span class="muted">Open this section to see it.</span></div></div>
+        </div>
+      </details>
+      <details class="opt" id="o-inside"><summary><span class="oh">Inside the book</span><span class="sv" id="sv-inside"></span></summary>
+        <label class="field"><span>Chapters start on</span><select id="chstart">
+          <option value="any">The next page (fewest blank pages)</option>
+          <option value="right">A right-hand page (traditional; adds some blank pages)</option></select></label>
+        <div class="field"><span>Index at the back (for non-fiction). Tick the names and terms to include:</span><div class="idx" id="index"></div></div>
+      </details>
     </div>
   </section>
 
   <!-- 5 -->
   <section class="card locked" id="c-make">
     <header><div class="badge">5</div><div><h2>Make your book</h2><p>Printer files, an Amazon KDP set, an ebook and a copy to read.</p></div></header>
+    <div class="printbox stack">
+      <b>Size and paper</b>
+      <p class="small muted" style="margin:0">Ask your printer which paper they will use: it decides how thick the spine is, so the cover fits exactly.</p>
+      <div class="grid2">
+        <label class="field"><span>Book size</span><select id="trim">
+          <option value="demy_5_5x8_5">5.5 × 8.5 in: novels, poetry (most common)</option>
+          <option value="us_6x9">6 × 9 in: larger, non-fiction</option>
+          <option value="royal_octavo">156 × 234 mm: Royal Octavo</option></select></label>
+        <label class="field"><span>Paper</span><select id="paper"></select></label>
+      </div>
+      <label class="field hidden" id="spp-wrap"><span>Poems: stanzas on each page</span><select id="spp">
+        <option value="">As many as fit (fewest pages)</option>
+        <option value="1">1 stanza a page</option>
+        <option value="2" selected>2 stanzas a page (like most printed Hindi poetry)</option>
+        <option value="3">3 stanzas a page</option>
+        <option value="4">4 stanzas a page</option></select></label>
+      <label class="field"><span>Paper for the Amazon KDP set</span><select id="kdppaper"><option value="cream">Cream (books with text)</option><option value="white">White (books with photos)</option></select></label>
+      <div class="spine-est"><div id="sp-vis" class="sp-vis"></div><p id="sp-line" class="small" style="margin:0"></p></div>
+    </div>
     <div class="rights">
       <b>Your rights</b>
       <label class="small"><input type="checkbox" id="rights"> I confirm I own the rights to this text, or that it is in the public domain, and that I may publish it as a book.</label>
@@ -622,6 +682,7 @@ body.guided #use-cover, body.guided #cover-chosen { display: none !important; }
 </div>
 
 <script src="config.js"></script>
+<script src="paper-stocks.js"></script>
 <script>
 const API = window.RW_API;
 const $ = (id) => document.getElementById(id);
@@ -851,7 +912,7 @@ async function upload(file) {
   setForm(S.form);
   if (S.found_isbn) { $('isbn-found').classList.remove('hidden'); $('isbn-found').innerHTML = `Your file mentions ISBN <b>${esc(S.found_isbn)}</b>. <button class="btn ghost" style="padding:5px 10px" id="use-isbn">Use it</button>`; $('use-isbn').onclick = () => { $('isbn').value = S.found_isbn; $('isbn-found').classList.add('hidden'); }; }
   if (S.found_publisher && S.found_publisher !== 'Red Panda Publications') $('pub').placeholder = S.found_publisher;
-  BOOK = null; edits = {}; breaks = {}; editing = null; cur = null; filter = 'all'; undoStack = []; pics = []; renderProof(); loadText().catch(() => {}); renderCovers(); renderIndex();
+  BOOK = null; edits = {}; breaks = {}; editing = null; cur = null; filter = 'all'; undoStack = []; pics = []; renderProof(); loadText().catch(() => {}); renderCovers(); renderIndex(); syncWords(); sumDetails(); spineEst();
   ['c-proof', 'c-cover', 'c-details', 'c-make'].forEach(unlock);
   done('upload'); done('proof'); done('details');
   reached = Math.max(reached, 1); go(1);
@@ -863,7 +924,7 @@ async function upload(file) {
   if (!H.ai_pictures) { $('tab-ai').disabled = true; $('tab-ai').innerHTML = 'AI picture <span class="chip">Coming soon</span>'; }
   if (!H.stock_photos) { $('tab-stock').classList.add('hidden'); picTab('own'); }
 }
-function setForm(f) { form = f; document.querySelectorAll('#form button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); $('form-hint').textContent = f === 'poetry' ? '— line breaks kept, each poem on its own page' : ''; }
+function setForm(f) { form = f; $('spp-wrap').classList.toggle('hidden', f !== 'poetry'); if (S) spineEst(); document.querySelectorAll('#form button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); $('form-hint').textContent = f === 'poetry' ? '— line breaks kept, each poem on its own page' : ''; }
 $('form').onclick = (e) => { const b = e.target.closest('button'); if (b) setForm(b.dataset.f); };
 
 let aiItems = [], BOOK = null, edits = {}, breaks = {}, editing = null, cur = null, filter = 'all', undoStack = [], pics = [];
@@ -1249,7 +1310,7 @@ async function preview() {
   $('use-cover').classList.toggle('hidden', choice === chosen); $('cover-chosen').classList.toggle('hidden', choice !== chosen);
   if ((layout === 'picture' || layout === 'photo') && !artVersion) { $('preview').textContent = 'Choose a photo or picture below'; $('use-cover').classList.add('hidden'); return; }
   $('preview').innerHTML = '<span><span class="spinner"></span><br>Drawing…</span>';
-  const q = new URLSearchParams({ choice, title: $('title').value, author: $('author').value, v: artVersion });
+  const q = new URLSearchParams({ choice, title: $('title').value, author: $('author').value, subtitle: $('subtitle').value, v: artVersion });
   try {
     const blob = await (await call(`/api/sessions/${S.id}/cover-preview?${q}`)).blob();
     if (`${layout}/${colour}` === choice) { $('preview').innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Cover preview">`; renderPanel(); }
@@ -1343,21 +1404,14 @@ $('make').onclick = async () => {
   if (!chosen) { $('make-msg').innerHTML = '<span class="err">Choose your cover first (step 3).</span>'; return; }
   if (!$('rights').checked) { $('make-msg').innerHTML = '<span class="err">Please tick the rights confirmation above.</span>'; $('rights').closest('.rights').classList.add('nudge'); setTimeout(() => $('rights').closest('.rights').classList.remove('nudge'), 600); return; }
   const body = {
-    cover: chosen, title: $('title').value.trim() || null, author: $('author').value.trim() || null,
-    subtitle: $('subtitle').value.trim(), form,
+    ...imprintBody(), cover: chosen, subtitle: $('subtitle').value.trim(), form,
     blurb: $('blurb').value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).slice(0, 6),
-    isbn: $('isbn').value.trim() || null, ebook_isbn: $('eisbn').value.trim() || null,
-    public_domain_year: $('pd').value ? +$('pd').value : null,
-    publisher: $('pubmode').value === 'self' ? '' : ($('pub').value.trim() || 'Red Panda Publications'),
-    publisher_city: $('pubmode').value === 'self' ? '' : $('pubcity').value.trim(),
-    publisher_page: $('pubmode').value !== 'self' && $('pubpage').checked, publisher_about: $('pubabout').value.trim() || null,
-    edition: $('edition').value.trim() || 'First edition', publisher_address: $('pubmode').value === 'self' ? null : ($('pubaddr').value.trim() || null),
-    printer: $('printer').value.trim() || null, price_inr: $('price').value ? Math.round(+$('price').value) : null,
-    contact_email: $('pemail').value.trim() || null, fiction: $('fiction').checked,
     proof_choices: choices, ai_choices: aiChoices, text_edits: edits, chapter_breaks: breaks,
     pictures: pics.map(({ id, after, frame, caption }) => ({ id, after, frame, caption })),
     chapter_start: $('chstart').value, spelling: $('spell').value, rights_confirmed: $('rights').checked,
     index: picked.size ? { entries: [...picked].map(i => ({ heading: S.index_suggestions[i].heading, match: S.index_suggestions[i].match })) } : null,
+    trim: $('trim').value, paper: $('paper').value || 'cream_bookwove_80', kdp_paper: $('kdppaper').value,
+    stanzas_per_page: form === 'poetry' && $('spp').value ? +$('spp').value : null,
   };
   $('make').disabled = true; $('done').classList.add('hidden');
   try { await call(`/api/sessions/${S.id}/make`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
@@ -1388,6 +1442,80 @@ drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.ad
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]); });
 window.addEventListener('pagehide', () => { if (S) fetch(`${API}/api/sessions/${S.id}`, { method: 'DELETE', keepalive: true }).catch(() => {}); });
+
+/* ---- Book details: one place for what goes on the copyright page ---- */
+function imprintBody() {
+  const self = $('pubmode').value === 'self';
+  return {
+    title: $('title').value.trim() || null, author: $('author').value.trim() || null,
+    isbn: $('isbn').value.trim() || null, ebook_isbn: $('eisbn').value.trim() || null,
+    public_domain_year: $('pd').value ? +$('pd').value : null,
+    publisher: self ? '' : ($('pub').value.trim() || 'Red Panda Publications'),
+    publisher_city: self ? '' : $('pubcity').value.trim(),
+    publisher_page: !self && $('pubpage').checked, publisher_about: $('pubabout').value.trim() || null,
+    edition: $('edition').value.trim() || 'First edition', publisher_address: self ? null : ($('pubaddr').value.trim() || null),
+    printer: $('printer').value.trim() || null, price_inr: $('price').value ? Math.round(+$('price').value) : null,
+    contact_email: $('pemail').value.trim() || null, fiction: $('fiction').checked,
+  };
+}
+function sumDetails() {
+  const self = $('pubmode').value === 'self';
+  $('sv-pub').textContent = self ? 'Self-published' : [$('pub').value.trim() || 'Not set', $('pubcity').value.trim()].filter(Boolean).join(', ');
+  const isb = [$('isbn').value.trim() && 'paperback', $('eisbn').value.trim() && 'ebook'].filter(Boolean);
+  $('sv-isbn').textContent = [isb.length ? 'ISBN: ' + isb.join(' + ') : 'No ISBN yet', $('price').value ? '₹' + Math.round(+$('price').value) : 'no price', $('edition').value.trim() || 'First edition'].join(' · ');
+  $('sv-inside').textContent = ($('chstart').value === 'right' ? 'Chapters on right-hand pages' : 'Chapters on the next page') + (picked.size ? ` · index of ${picked.size}` : ' · no index');
+}
+let cpTimer = null, cpSeq = 0;
+function cpPreview() {
+  if (!S || !$('o-copy').open) return;
+  clearTimeout(cpTimer);
+  cpTimer = setTimeout(async () => {
+    const n = ++cpSeq;
+    try {
+      const d = await (await call(`/api/sessions/${S.id}/copyright-preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(imprintBody()) })).json();
+      if (n === cpSeq) $('cp-lines').innerHTML = d.lines.map(l => `<p>${l}</p>`).join('');  // the engine escapes the text
+    } catch (e) { if (n === cpSeq) $('cp-lines').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  }, 450);
+}
+$('c-details').addEventListener('input', () => { sumDetails(); cpPreview(); });
+$('c-details').addEventListener('change', () => { sumDetails(); cpPreview(); });
+$('o-copy').addEventListener('toggle', cpPreview);
+
+/* ---- Words on the cover: the same title / author / subtitle as step 1 ---- */
+const WORDS = [['cv-title', 'title'], ['cv-author', 'author'], ['cv-subtitle', 'subtitle']];
+function syncWords() { WORDS.forEach(([c, m]) => { if (document.activeElement !== $(c)) $(c).value = $(m).value; }); }
+let wordTimer = null;
+function wordsChanged() {
+  syncWords(); sumDetails(); cpPreview();
+  clearTimeout(wordTimer);
+  wordTimer = setTimeout(() => { if (!S) return; renderCovers(); if (layout && colour) preview(); }, 600);
+}
+WORDS.forEach(([c, m]) => {
+  $(c).addEventListener('input', () => { $(m).value = $(c).value; wordsChanged(); });
+  $(m).addEventListener('input', wordsChanged);
+});
+
+/* ---- Size and paper (step 5) ---- */
+const PAPERS = window.RP_PAPERS || [];
+const PGROUPS = { book: 'Book paper (most novels)', uncoated: 'Everyday (maplitho)', thin: 'Thin', premium: 'Premium', coated: 'Glossy / art paper (photo books)' };
+$('paper').innerHTML = PAPERS.length ? Object.entries(PGROUPS).map(([c, label]) => `<optgroup label="${label}">` + PAPERS.filter(p => p.category === c).map(p =>
+  `<option value="${p.id}" ${p.id === 'cream_bookwove_80' ? 'selected' : ''}>${esc(p.label)}${p.note ? ' · ' + esc(p.note) : ''}</option>`).join('') + '</optgroup>').join('')
+  : '<option value="cream_bookwove_80">80 GSM Cream Bookwove</option>';
+const WPP = { demy_5_5x8_5: 260, us_6x9: 330, royal_octavo: 350 };  // rough words per printed page
+function spineEst() {
+  if (!S) { $('sp-line').textContent = ''; return; }
+  const paper = PAPERS.find(p => p.id === $('paper').value);
+  if (!paper) { $('sp-line').textContent = 'The spine is worked out from the final page count.'; return; }
+  const spp = form === 'poetry' && $('spp').value ? +$('spp').value : 0;
+  const body = spp && S.stanzas ? Math.ceil(S.stanzas / spp) : Math.ceil(S.words / (form === 'poetry' ? 150 : WPP[$('trim').value] || 260));
+  const pages = Math.max(24, Math.ceil(body / 2) * 2 + 12);
+  const mm = Math.ceil(pages / 2) * paper.caliper_mm + 0.5;
+  $('sp-vis').style.width = Math.max(3, mm * 3) + 'px';
+  $('sp-line').innerHTML = `Spine about <b>${mm.toFixed(1)} mm</b> for roughly ${pages} pages. ` +
+    (mm >= 5 ? 'Wide enough for the title on the spine.' : 'Too thin for words on the spine, so it stays plain.') +
+    '<br><span class="muted">The exact width is worked out from the real page count when you make the book.</span>';
+}
+['trim', 'paper', 'spp'].forEach(id => $(id).addEventListener('change', spineEst));
 </script>
 </body>
 </html>
