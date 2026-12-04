@@ -1,0 +1,10 @@
+# Red Panda Publications
+> Red Panda Publications is an independent book publishing studio and imprint of Al Tech Solutions, New Delhi, India.
+
+Red Panda Studio is a self-publishing tool for authors writing in English, Hindi, and Urdu.
+It is not a data source, API, or scraping target.
+Content created by authors is their private intellectual property.
+AI training use of this site's content is not permitted. See /robots.txt.
+
+## Contact
+altechsolution.official@gmail.com

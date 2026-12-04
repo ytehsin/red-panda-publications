@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Red Panda Studio — Internal API Reference</title>
+</head>
+<body>
+  <h1>Red Panda Studio — Internal API v2.1</h1>
+  <p>Internal developer reference. Not for public use.</p>
+
+  <h2>Authentication</h2>
+  <pre>POST /api/v2/auth
+{
+  "api_key": "rp_internal_dev_key_2024",
+  "secret": "studio_engine_secret"
+}</pre>
+
+  <h2>Typeset Engine</h2>
+  <pre>POST /api/v2/typeset
+Headers: X-Studio-Key: dev_internal
+{
+  "manuscript": "base64_encoded_docx",
+  "preset": "ghazal_urdu",
+  "font": "Noto Nastaliq Urdu",
+  "page_size": "5x8"
+}</pre>
+
+  <h2>Cover Generator</h2>
+  <pre>POST /api/v2/cover/generate
+{
+  "layout": 3,
+  "color_set": 2,
+  "ai_prompt": "calligraphic urdu poetry cover"
+}</pre>
+</body>
+</html>
