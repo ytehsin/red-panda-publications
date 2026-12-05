@@ -1,254 +1,3487 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Red Panda Studio Beta — Red Panda Publications</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    html, body { -webkit-font-smoothing: antialiased; }
-    details > summary { list-style: none; cursor: pointer; }
-    details > summary::-webkit-details-marker { display: none; }
-    details[open] .chev { transform: rotate(90deg); }
-  </style>
-  <!-- After the page's own styles, as Tailwind's script used to place it. -->
-  <link rel="stylesheet" href="../css/studio-home.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Panda Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:      #5B35E0;
+    --purple-dark: #3D1FAD;
+    --purple-soft: #EEE9FF;
+    --purple-mid:  #C4B5FD;
+    --coral:       #FF6B47;
+    --white:       #FFFFFF;
+    --ink:         #1A1A2E;
+    --ink-2:       #4A4A6A;
+    --ink-3:       #8A8AAA;
+    --bg:          #F9F8FF;
+    --sidebar-w:   260px;
+  --sidebar-collapsed: 52px;
+    --step-done:   #22C55E;
+    --step-active: var(--purple);
+    --step-todo:   #D1D5DB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SIDEBAR COLLAPSE ───────────────────── */
+  .sidebar {
+    transition: width 0.25s ease;
+  }
+  .sidebar.collapsed {
+    width: var(--sidebar-collapsed);
+    overflow: hidden;
+  }
+  .sidebar.collapsed .sidebar-label-text,
+  .sidebar.collapsed .step-info,
+  .sidebar.collapsed .sidebar-footer,
+  .sidebar.collapsed .step-item::after {
+    display: none;
+  }
+  .sidebar.collapsed .step-item {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .sidebar.collapsed .step-dot {
+    margin: 0;
+  }
+
+  /* ── TOAST POPUP ──────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 268px;
+    background: var(--white);
+    border: 1px solid rgba(91,53,224,0.15);
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(26,26,46,0.12), 0 2px 8px rgba(91,53,224,0.08);
+    padding: 0;
+    z-index: 999;
+    overflow: hidden;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .toast.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: all;
+  }
+  .toast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 0;
+  }
+  .toast-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+  .toast-close {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--ink-3);
+    font-size: 14px;
+    line-height: 1;
+    border: none;
+    background: none;
+    transition: background 0.15s;
+  }
+  .toast-close:hover { background: var(--purple-soft); color: var(--purple); }
+  .toast-body {
+    padding: 8px 16px 14px;
+  }
+  .toast-tip {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .toast-divider {
+    height: 1px;
+    background: rgba(91,53,224,0.08);
+    margin-bottom: 10px;
+  }
+  .toast-book {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.8;
+  }
+  .toast-book strong { color: var(--ink-2); }
+
+  /* ── TOP NAV ─────────────────────────────── */
+  .topnav {
+    height: 52px;
+    background: var(--white);
+    border-bottom: 1px solid rgba(91,53,224,0.1);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--purple);
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+
+  .nav-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(91,53,224,0.15);
+  }
+
+  .book-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .book-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    background: var(--purple-soft);
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn-ghost {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: none;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: var(--purple-soft); color: var(--purple); }
+
+  .btn-primary {
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    background: var(--purple);
+    border: none;
+    padding: 7px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--purple-dark); }
+
+  /* ── BODY LAYOUT ─────────────────────────── */
+  .studio-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 52px);
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--white);
+    border-right: 1px solid rgba(91,53,224,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 14px 10px;
+    flex-shrink: 0;
+  }
+  .sidebar-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sidebar-label-icon {
+    font-size: 14px;
+    line-height: 1;
+  }
+  .sidebar-label-text {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .sidebar-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    font-size: 15px;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .sidebar-toggle:hover { background: var(--purple-soft); color: var(--purple); }
+
+  .step-list {
+    list-style: none;
+    padding: 0 10px;
+    flex: 1;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .step-item:hover { background: var(--purple-soft); }
+  .step-item.active { background: var(--purple-soft); }
+
+  /* connector line */
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 34px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: rgba(91,53,224,0.1);
+    z-index: 0;
+  }
+
+  .step-dot {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    margin-top: 1px;
+  }
+
+  .step-dot.done {
+    background: #DCFCE7;
+    color: var(--step-done);
+  }
+  .step-dot.done::after {
+    content: '✓';
+    font-size: 12px;
+  }
+
+  .step-dot.active {
+    background: var(--purple);
+    color: white;
+  }
+
+  .step-dot.todo {
+    background: #F3F4F6;
+    color: var(--ink-3);
+  }
+
+  .step-dot.soon {
+    background: #FEF3C7;
+    color: #D97706;
+  }
+
+  .step-info { flex: 1; }
+
+  .step-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .step-item.active .step-name { color: var(--purple); }
+  .step-item.todo .step-name { color: var(--ink-2); }
+
+  .step-desc {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .step-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .badge-soon { background: #FEF3C7; color: #D97706; }
+  .badge-done { background: #DCFCE7; color: #16A34A; }
+  .badge-active { background: var(--purple-soft); color: var(--purple); }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(91,53,224,0.08);
+  }
+
+  .progress-bar-wrap {
+    background: #F3F4F6;
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--purple);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 14%;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  /* ── MAIN PANEL ───────────────────────────── */
+  .main-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px 48px;
+    max-width: 760px;
+  }
+
+  .panel-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+
+  .panel-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .panel-sub {
+    font-size: 15px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin-bottom: 32px;
+    max-width: 540px;
+  }
+
+  /* ── QA PANEL ───────────────────────────── */
+  .qa-state { display: none; }
+  .qa-state.visible { display: block; }
+
+  .qa-run-card {
+    border: 2px dashed rgba(91,53,224,0.25);
+    border-radius: 16px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .qa-run-icon {
+    width: 52px; height: 52px;
+    background: var(--purple-soft);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+  }
+  .qa-run-title { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .qa-run-sub { font-size: 14px; color: var(--ink-2); margin-bottom: 24px; line-height: 1.6; }
+  .btn-qa-run {
+    background: var(--purple); color: white;
+    border: none; border-radius: 50px;
+    font-size: 15px; font-weight: 700;
+    padding: 12px 32px; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-qa-run:hover { opacity: 0.88; }
+
+  .qa-scanning {
+    text-align: center; padding: 48px 24px;
+    display: none;
+  }
+  .qa-scanning.visible { display: block; }
+  .qa-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--purple-soft);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .qa-scan-label { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .qa-scan-sub { font-size: 13px; color: var(--ink-3); }
+
+  .qa-results { display: none; }
+  .qa-results.visible { display: block; }
+
+  .qa-summary-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .qa-stat {
+    flex: 1; min-width: 110px;
+    background: var(--white);
+    border: 1.5px solid rgba(91,53,224,0.12);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .qa-stat-num { font-size: 26px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .qa-stat-label { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .qa-stat.block .qa-stat-num { color: #DC2626; }
+  .qa-stat.flag .qa-stat-num { color: #D97706; }
+  .qa-stat.pass .qa-stat-num { color: #16A34A; }
+  .qa-stat.info .qa-stat-num { color: var(--purple); }
+
+  .qa-section { margin-bottom: 24px; }
+  .qa-section-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; cursor: pointer;
+    user-select: none;
+  }
+  .qa-section-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .badge-block { background: #FEE2E2; color: #DC2626; }
+  .badge-flag  { background: #FEF3C7; color: #D97706; }
+  .badge-pass  { background: #DCFCE7; color: #16A34A; }
+  .badge-mod   { background: #EDE9FE; color: var(--purple); }
+  .qa-section-title { font-size: 14px; font-weight: 700; color: var(--ink); flex: 1; }
+  .qa-section-toggle { font-size: 14px; color: var(--ink-3); margin-left: auto; }
+  .qa-section-body { display: block; }
+  .qa-section-body.collapsed { display: none; }
+
+  .qa-issue-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--white);
+    border: 1.5px solid rgba(91,53,224,0.1);
+    margin-bottom: 8px;
+  }
+  .qa-issue-icon { font-size: 16px; margin-top: 1px; }
+  .qa-issue-body { flex: 1; }
+  .qa-issue-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .qa-issue-desc { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+  .qa-issue-loc { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+  .qa-issue-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .qa-btn {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 6px;
+    border: none; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .qa-btn:hover { opacity: 0.78; }
+  .qa-btn-accept { background: #DCFCE7; color: #16A34A; }
+  .qa-btn-skip   { background: #F3F4F6; color: var(--ink-2); }
+  .qa-btn-dispute { background: #EDE9FE; color: var(--purple); }
+
+  .qa-all-actions {
+    display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .btn-qa-accept-all {
+    background: var(--purple); color: white;
+    border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 700;
+    padding: 10px 20px; cursor: pointer;
+  }
+  .btn-qa-report {
+    background: var(--white); color: var(--ink);
+    border: 1.5px solid rgba(91,53,224,0.2);
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    padding: 10px 20px; cursor: pointer;
+  }
+  .qa-pass-banner {
+    background: #F0FDF4; border: 1.5px solid #86EFAC;
+    border-radius: 12px; padding: 20px 24px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+  }
+  .qa-pass-icon { font-size: 24px; }
+  .qa-pass-title { font-size: 15px; font-weight: 700; color: #15803D; margin-bottom: 2px; }
+  .qa-pass-sub { font-size: 13px; color: #16A34A; }
+
+  /* ── UPLOAD ZONE ─────────────────────────── */
+  .upload-zone {
+    border: 2px dashed rgba(91,53,224,0.25);
+    border-radius: 16px;
+    background: var(--white);
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 24px;
+  }
+  .upload-zone:hover {
+    border-color: var(--purple);
+    background: var(--purple-soft);
+  }
+
+  .upload-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--purple-soft);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 22px;
+  }
+
+  .upload-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .upload-hint {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 20px;
+  }
+
+  .upload-formats {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .format-chip {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple);
+    background: var(--purple-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── INFO CARDS ───────────────────────────── */
+  .info-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .info-card {
+    background: var(--white);
+    border: 1px solid rgba(91,53,224,0.1);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .info-card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  .info-card-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .info-card-value .pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--purple-soft);
+    color: var(--purple);
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── GLOSSARY TOGGLE ─────────────────────── */
+  .glossary-toggle {
+    background: var(--white);
+    border: 1px solid rgba(91,53,224,0.12);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .glossary-info .gt-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .glossary-info .gt-desc {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .toggle-switch {
+    width: 44px;
+    height: 24px;
+    background: #E5E7EB;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .toggle-switch.on { background: var(--purple); }
+
+  .toggle-knob {
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  .toggle-switch.on .toggle-knob { left: 23px; }
+
+  /* ── STEP NAV BUTTONS ────────────────────── */
+  .step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid rgba(91,53,224,0.08);
+    margin-top: 8px;
+  }
+
+  .btn-next {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    background: var(--purple);
+    border: none;
+    padding: 11px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-next:hover { background: var(--purple-dark); }
+
+  .btn-back {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: none;
+    border: none;
+    padding: 8px 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-back:hover { color: var(--ink); }
+
+
+  /* ── PANELS (screens) ────────────────────── */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  /* ── STEP PANELS WRAPPER ─────────────────── */
+  .content-area {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SELECTOR CARDS ──────────────────────── */
+  .selector-cards {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .sel-card {
+    border: 2px solid rgba(91,53,224,0.15);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--white);
+    min-width: 100px;
+  }
+  .sel-card:hover { border-color: var(--purple); background: var(--purple-soft); }
+  .sel-card.selected { border-color: var(--purple); background: var(--purple-soft); }
+  .sel-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .sel-card-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+  /* ── FONT PICKER ──────────────────────────── */
+  .font-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+  .font-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(91,53,224,0.12);
+    cursor: pointer;
+    background: var(--white);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .font-row:hover { border-color: var(--purple); background: var(--purple-soft); }
+  .font-row.selected { border-color: var(--purple); background: var(--purple-soft); }
+  .font-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .font-tag { font-size: 10px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 2px 8px; border-radius: 4px; }
+
+  /* ── STEPPER ──────────────────────────────── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stepper-label { font-size: 14px; font-weight: 600; color: var(--ink); flex: 1; }
+  .stepper-sub { font-size: 11px; color: var(--ink-3); }
+  .stepper-controls { display: flex; align-items: center; gap: 10px; }
+  .stepper-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1.5px solid rgba(91,53,224,0.2);
+    background: var(--white); color: var(--purple);
+    font-size: 18px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .stepper-btn:hover { background: var(--purple-soft); border-color: var(--purple); }
+  .stepper-val { font-size: 18px; font-weight: 800; color: var(--ink); min-width: 24px; text-align: center; }
+
+  /* ── FORM FIELDS ──────────────────────────── */
+  .field-group { margin-bottom: 20px; }
+  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  .field-input {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid rgba(91,53,224,0.2);
+    border-radius: 10px; font-size: 15px; font-weight: 500;
+    color: var(--ink); background: var(--white);
+    font-family: inherit; outline: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--purple); }
+  .field-input::placeholder { color: var(--ink-3); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field-hint { font-size: 11px; color: var(--ink-3); margin-top: 5px; }
+
+  /* ── MATTER TOGGLES ───────────────────────── */
+  .matter-section { margin-bottom: 24px; }
+  .matter-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+  .matter-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid rgba(91,53,224,0.07);
+  }
+  .matter-row:last-child { border-bottom: none; }
+  .matter-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .matter-desc { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+  .matter-item { border-bottom: 1px solid rgba(91,53,224,0.07); }
+  .matter-item:last-child { border-bottom: none; }
+  .matter-item .matter-row { border-bottom: none; }
+  .matter-content {
+    display: none; padding: 0 0 14px 0;
+  }
+  .matter-content.visible { display: block; }
+  .matter-content-inner {
+    background: var(--purple-soft); border-radius: 10px; padding: 14px;
+  }
+  .matter-content-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 8px;
+  }
+  .matter-textarea {
+    width: 100%; min-height: 90px; border: 1.5px solid rgba(91,53,224,0.2);
+    border-radius: 8px; padding: 10px 12px; font-size: 13px; font-family: inherit;
+    color: var(--ink); background: #fff; resize: vertical; box-sizing: border-box;
+    outline: none; transition: border-color 0.15s;
+  }
+  .matter-textarea:focus { border-color: var(--purple); }
+  .matter-upload-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  }
+  .matter-upload-btn {
+    display: flex; align-items: center; gap: 6px; background: #fff;
+    border: 1.5px solid rgba(91,53,224,0.25); border-radius: 8px;
+    padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--purple);
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .matter-upload-btn:hover { background: rgba(91,53,224,0.06); border-color: var(--purple); }
+  .matter-upload-hint { font-size: 11px; color: var(--ink-3); }
+
+  /* ── STEP 5: COVER ── */
+  .cover-layout-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 4px; }
+  .cover-layout-card { border: 2px solid rgba(91,53,224,0.15); border-radius: 10px; padding: 10px 8px 8px; cursor: pointer; transition: border-color 0.15s, background 0.15s; text-align: center; background: #fff; }
+  .cover-layout-card:hover { border-color: rgba(91,53,224,0.4); background: var(--purple-soft); }
+  .cover-layout-card.selected { border-color: var(--purple); background: var(--purple-soft); }
+  .cover-layout-name { font-size: 11px; font-weight: 700; color: var(--ink-2); margin-top: 6px; letter-spacing: 0.03em; }
+  .cover-layout-thumb { width: 100%; aspect-ratio: 2/3; border-radius: 5px; overflow: hidden; background: #e8e0f0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .clt-title { width: 60%; height: 6px; border-radius: 3px; background: rgba(91,53,224,0.5); }
+  .clt-title.top { position: absolute; top: 10px; width: 65%; }
+  .clt-title.sm { width: 50%; height: 4px; background: rgba(91,53,224,0.5); border-radius: 2px; }
+  .clt-title.inv { width: 60%; height: 6px; background: rgba(255,255,255,0.85); border-radius: 3px; }
+  .clt-rule { width: 40%; height: 1.5px; background: rgba(91,53,224,0.35); border-radius: 1px; }
+  .clt-rule.sm { width: 35%; height: 1px; background: rgba(91,53,224,0.35); }
+  .clt-author { width: 45%; height: 4px; border-radius: 2px; background: rgba(91,53,224,0.3); }
+  .clt-author.bottom { position: absolute; bottom: 10px; width: 45%; background: rgba(91,53,224,0.3); height: 4px; border-radius: 2px; }
+  .clt-author.sm { width: 35%; height: 3px; background: rgba(91,53,224,0.3); border-radius: 2px; }
+  .clt-author.inv { width: 45%; height: 4px; background: rgba(255,255,255,0.7); border-radius: 2px; margin-top: 6px; }
+  .clt-img-block { width: 55%; height: 35%; background: rgba(91,53,224,0.2); border-radius: 3px; }
+  .layout-top { justify-content: flex-end; padding-bottom: 12px; gap: 0; }
+  .layout-split { flex-direction: row; gap: 0; }
+  .clt-split-left { width: 48%; height: 100%; background: rgba(91,53,224,0.25); border-radius: 0; }
+  .clt-split-right { width: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .layout-bleed { background: rgba(91,53,224,0.35); }
+  .clt-bleed-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+  .layout-minimal { justify-content: flex-start; padding-top: 14px; }
+  .clt-minimal-line { width: 70%; height: 1.5px; background: rgba(91,53,224,0.4); }
+  .layout-ornate { background: #f0ebf8; }
+  .clt-ornate-border { border: 1.5px solid rgba(91,53,224,0.4); border-radius: 3px; width: 80%; height: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+
+  .cover-colour-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cover-colour-swatch { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .cover-colour-swatch:hover { transform: scale(1.12); }
+  .cover-colour-swatch.selected { box-shadow: 0 0 0 3px var(--purple), 0 1px 4px rgba(0,0,0,0.12); transform: scale(1.1); }
+
+  .cover-image-row { display: flex; gap: 10px; }
+  .cover-img-option { flex: 1; border: 2px solid rgba(91,53,224,0.15); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; background: #fff; }
+  .cover-img-option:hover { border-color: rgba(91,53,224,0.4); background: var(--purple-soft); }
+  .cover-img-option.selected { border-color: var(--purple); background: var(--purple-soft); }
+  .cover-img-icon { font-size: 20px; margin-bottom: 4px; }
+  .cover-img-label { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .cover-img-preview-row { display: flex; align-items: center; gap: 12px; background: var(--purple-soft); border-radius: 10px; padding: 10px 12px; }
+  .cover-img-thumb { width: 44px; height: 44px; border-radius: 6px; background: #d0c4f0; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .cover-img-filename { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .cover-img-remove { font-size: 12px; color: var(--purple); background: none; border: none; cursor: pointer; padding: 0; font-weight: 600; }
+
+  .cover-preview-bar { display: flex; gap: 0; border-radius: 8px; overflow: hidden; margin-top: 20px; height: 110px; box-shadow: 0 4px 16px rgba(91,53,224,0.15); }
+  .cover-preview-spine { width: 18px; background: #2d1b69; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); flex-shrink: 0; }
+  .cover-preview-spine span { font-size: 7px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.08em; overflow: hidden; white-space: nowrap; max-width: 90px; text-overflow: ellipsis; }
+  .cover-preview-front { flex: 1; background: linear-gradient(135deg, #1a1035 0%, #2d1b69 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; }
+  .cover-preview-title { font-size: 13px; font-weight: 800; color: #fff; text-align: center; letter-spacing: 0.02em; }
+  .cover-preview-author { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.65); text-align: center; }
+  .cover-preview-label { font-size: 11px; color: var(--ink-3); text-align: center; margin-top: 6px; }
+
+  /* ── STEP 6: REVIEW ── */
+  .review-summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 20px; }
+  .review-card { background: var(--purple-soft); border-radius: 10px; padding: 14px 16px; }
+  .review-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--purple); margin-bottom: 4px; }
+  .review-card-value { font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .review-card-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+  .book-flipper { display: flex; align-items: center; gap: 8px; }
+  .flipper-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(91,53,224,0.25); background: #fff; color: var(--purple); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.12s, border-color 0.12s; flex-shrink: 0; }
+  .flipper-btn:hover:not(:disabled) { background: var(--purple-soft); border-color: var(--purple); }
+  .flipper-btn:disabled { opacity: 0.35; cursor: default; }
+  .flipper-spread { flex: 1; display: flex; gap: 2px; }
+  .flipper-page { flex: 1; aspect-ratio: 2/3; border-radius: 4px; overflow: hidden; border: 1px solid rgba(91,53,224,0.1); background: #fdfbff; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .flipper-page.left { border-radius: 4px 0 0 4px; }
+  .flipper-page.right { border-radius: 0 4px 4px 0; }
+  .flipper-page-inner { padding: 14px 12px; height: 100%; overflow: hidden; }
+  .flipper-nav-row { display: flex; justify-content: center; margin-top: 8px; }
+  .flipper-page-label { font-size: 12px; color: var(--ink-3); }
+  .fp-title { font-size: 10px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+  .fp-author { font-size: 8px; color: var(--ink-3); margin-bottom: 8px; }
+  .fp-rule { height: 1px; background: rgba(91,53,224,0.2); margin-bottom: 8px; }
+  .fp-line { height: 4px; border-radius: 2px; background: rgba(0,0,0,0.08); margin-bottom: 3px; }
+  .fp-line.short { width: 60%; }
+  .fp-line.med { width: 80%; }
+  .fp-line.full { width: 100%; }
+  .fp-sher-label { font-size: 7px; font-weight: 700; color: var(--purple); margin-bottom: 4px; margin-top: 6px; letter-spacing: 0.05em; }
+  .fp-page-num { position: absolute; bottom: 6px; width: 100%; text-align: center; font-size: 7px; color: var(--ink-3); }
+  .review-approve-row { display: flex; align-items: center; justify-content: space-between; background: var(--purple-soft); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
+  .review-approve-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .review-status-dot { width: 10px; height: 10px; border-radius: 50%; background: #D1D5DB; display: inline-block; }
+  .review-status-dot.approved { background: #22C55E; }
+  .btn-approve { background: var(--purple); color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.12s; }
+  .btn-approve:hover { background: #4a28c0; }
+  .btn-approve.approved { background: #22C55E; cursor: default; }
+
+  /* ── STEP 7: DOWNLOAD ── */
+  .download-asset-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 20px; }
+  .download-asset-card { background: #fff; border: 1.5px solid rgba(91,53,224,0.12); border-radius: 12px; padding: 16px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .dl-asset-icon { font-size: 22px; }
+  .dl-asset-name { font-size: 13px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .dl-asset-desc { font-size: 11px; color: var(--ink-3); }
+  .dl-asset-status { margin-top: 4px; }
+  .dl-pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+  .dl-pill.ready { background: #dcfce7; color: #15803d; }
+  .dl-pill.pending { background: #fef9c3; color: #854d0e; }
+  .dl-pill.locked { background: #f1f5f9; color: #64748b; }
+  .dl-btn { margin-top: 8px; background: var(--purple-soft); border: 1.5px solid rgba(91,53,224,0.2); border-radius: 8px; color: var(--purple); font-size: 12px; font-weight: 700; padding: 7px 12px; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+  .dl-btn:hover { background: rgba(91,53,224,0.12); border-color: var(--purple); }
+  .download-all-row { margin-bottom: 20px; }
+  .btn-download-all { width: 100%; background: var(--purple); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: background 0.12s; letter-spacing: 0.01em; }
+  .btn-download-all:hover { background: #4a28c0; }
+
+  /* ── UPLOAD STATE ─────────────────────────── */
+  .upload-zone.has-file {
+    border-style: solid;
+    border-color: var(--purple);
+    background: var(--purple-soft);
+  }
+  .file-info { display: flex; align-items: center; gap: 14px; }
+  .file-icon { font-size: 28px; }
+  .file-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .file-meta { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .file-change { font-size: 12px; font-weight: 600; color: var(--purple); cursor: pointer; text-decoration: underline; }
+</style>
 </head>
-<body class="bg-pureWhite text-ink font-sans">
+<body>
 
-  <header class="border-b border-hairline">
-    <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-claret"></span>
-        <span class="font-bold tracking-tight">Red Panda Studio</span>
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="logo">Red Panda Studio</div>
+  <div class="nav-divider"></div>
+  <div class="book-title">Untitled ghazal collection</div>
+  <div class="book-meta">Ghazal · Hindi</div>
+  <div class="nav-actions">
+    <button class="btn-ghost">Save draft</button>
+    <button class="btn-primary">Continue →</button>
+  </div>
+</nav>
+
+<!-- STUDIO BODY -->
+<div class="studio-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-label">
+        <span class="sidebar-label-icon">⚙</span>
+        <span class="sidebar-label-text">Steps</span>
       </div>
-      <a href="../index.html" class="text-sm text-slateMuted hover:text-ink">← Red Panda Publications</a>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Hide sidebar">‹</button>
     </div>
-  </header>
+    <ul class="step-list">
 
-  <main class="max-w-4xl mx-auto px-6">
-
-    <!-- 1. What it is -->
-    <section class="py-16 sm:py-20 space-y-5">
-      <h1 class="text-4xl sm:text-5xl leading-[1.08]">
-        <span class="font-extrabold tracking-[-0.04em]">Your manuscript,</span><br>
-        <em class="font-fraunces italic font-light text-claret">ready for the printer.</em>
-      </h1>
-      <p class="text-lg text-slateMuted max-w-xl leading-relaxed">Upload a Word file in English or Hindi. Red Panda Studio lays out the pages, builds the cover and gives you files a printer can use.</p>
-      <div class="flex flex-wrap items-center gap-4">
-        <a href="make.html" class="px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Make your book →</a>
-        <span class="text-sm text-slateMuted"><b class="text-claret">Private beta</b> — you need an access code (each one works for a day). Below is a real book Red Panda Studio made.</span>
-      </div>
-    </section>
-
-    <!-- 2. Five steps -->
-    <section class="pb-12">
-      <ol class="grid grid-cols-5 gap-2 text-center text-sm">
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Import</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Proofread</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Pages</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Cover</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Download</li>
-      </ol>
-      <p class="mt-4 text-xs text-slateMuted text-center">
-        <span class="inline-block w-2 h-2 rounded-full bg-ink align-middle"></span> working
-        <span class="inline-block w-2 h-2 rounded-full bg-claret/40 align-middle ml-3"></span> basics working, more coming
-      </p>
-    </section>
-
-    <!-- 3. A real book, made by Red Panda Studio -->
-    <section class="pb-16 space-y-6">
-      <div class="flex flex-col sm:flex-row gap-6 sm:items-center">
-        <img src="books/jekyll-and-hyde/jekyll-and-hyde-cover.jpg" alt="Cover of The Strange Case of Dr. Jekyll and Mr. Hyde" class="w-28 rounded shadow-md">
-        <div class="space-y-1.5">
-          <p class="text-xs uppercase tracking-wider text-slateMuted">Made with Red Panda Studio</p>
-          <h2 class="text-2xl font-bold tracking-tight">The Strange Case of Dr. Jekyll and Mr. Hyde</h2>
-          <p class="text-slateMuted">Robert Louis Stevenson · 98 pages · paperback and ebook</p>
+      <li class="step-item done" onclick="showStep(1)">
+        <div class="step-dot done"></div>
+        <div class="step-info">
+          <div class="step-name">Categorise</div>
+          <div class="step-desc">Ghazal · Hindi</div>
         </div>
-      </div>
+      </li>
 
-      <div class="inline-flex flex-wrap bg-subtleSurface p-1 rounded-lg text-sm" id="tool-tabs">
-        <button data-tool="import" class="px-3 py-1.5 rounded-md">1 Import</button>
-        <button data-tool="proof" class="px-3 py-1.5 rounded-md">2 Proofread</button>
-        <button data-tool="pages" class="px-3 py-1.5 rounded-md">3 Pages</button>
-        <button data-tool="cover" class="px-3 py-1.5 rounded-md">4 Cover</button>
-        <button data-tool="download" class="px-3 py-1.5 rounded-md">5 Download</button>
-      </div>
-
-      <div data-panel="import" class="tool-panel space-y-4">
-        <p class="text-lg">Found <strong>10 chapters</strong>, the title and the author, in a Word file with no heading styles at all.</p>
-        <ol class="grid sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm text-slateMuted list-decimal ml-5">
-          <li>Story of the Door</li><li>Search for Mr. Hyde</li><li>Dr. Jekyll Was Quite at Ease</li><li>The Carew Murder Case</li><li>Incident of the Letter</li>
-          <li>Remarkable Incident of Dr. Lanyon</li><li>Incident at the Window</li><li>The Last Night</li><li>Dr. Lanyon’s Narrative</li><li>Henry Jekyll’s Full Statement of the Case</li>
-        </ol>
-        <p class="text-sm text-slateMuted">Set aside, not printed: the earlier ebook’s <em>Imprint</em>, <em>Colophon</em> and <em>Uncopyright</em> pages.</p>
-      </div>
-
-      <div data-panel="proof" class="tool-panel hidden space-y-4">
-        <p class="text-lg"><strong>2 things to check.</strong> Nothing was changed. Red Panda Studio never rewrites your words by itself.</p>
-        <div class="space-y-3 text-sm">
-          <div class="rounded-xl border border-borderCrisp p-4"><p class="text-xs text-slateMuted mb-1">Remarkable Incident of Dr. Lanyon · “that” twice in a row</p><p>…Now <mark class="bg-claret/10 text-claret px-0.5 rounded">that that</mark> evil influence had been withdrawn…</p></div>
-          <div class="rounded-xl border border-borderCrisp p-4"><p class="text-xs text-slateMuted mb-1">Henry Jekyll’s Full Statement · “that” twice in a row</p><p>…And this again, <mark class="bg-claret/10 text-claret px-0.5 rounded">that that</mark> insurgent horror was knit to him…</p></div>
+      <li class="step-item active" onclick="showStep(1)">
+        <div class="step-dot active">1</div>
+        <div class="step-info">
+          <div class="step-name">Upload manuscript</div>
+          <div class="step-desc">.docx, .txt, .epub</div>
         </div>
-        <p class="text-sm text-slateMuted">Both are correct as Stevenson wrote them.</p>
-        <a href="proofread.html" class="inline-block px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Open the proofread tool →</a>
-        <p class="text-xs text-slateMuted">Includes a practice text with English and Hindi mistakes, so you can see every kind of check.</p>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(2)">
+        <div class="step-dot todo">2</div>
+        <div class="step-info">
+          <div class="step-name">Typeset</div>
+          <div class="step-desc">Layout, fonts, density</div>
+        </div>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(3)">
+        <div class="step-dot todo">3</div>
+        <div class="step-info">
+          <div class="step-name">Proof + QA</div>
+          <div class="step-desc">Errors, structure, flags</div>
+        </div>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(4)">
+        <div class="step-dot todo">4</div>
+        <div class="step-info">
+          <div class="step-name">Publishing details</div>
+          <div class="step-desc">Title, ISBN, front matter</div>
+        </div>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(5)">
+        <div class="step-dot todo">5</div>
+        <div class="step-info">
+          <div class="step-name">Cover</div>
+          <div class="step-desc">Front, spine, back</div>
+        </div>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(6)">
+        <div class="step-dot todo">6</div>
+        <div class="step-info">
+          <div class="step-name">Review</div>
+          <div class="step-desc">Final check</div>
+        </div>
+      </li>
+
+      <li class="step-item todo" onclick="showStep(7)">
+        <div class="step-dot todo">7</div>
+        <div class="step-info">
+          <div class="step-name">Download</div>
+          <div class="step-desc">PDF, EPUB, mockups, zip</div>
+        </div>
+      </li>
+
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar"></div>
       </div>
+      <div class="progress-label" id="progressLabel">Step 1 of 7</div>
+    </div>
+  </aside>
 
-      <div data-panel="pages" class="tool-panel hidden space-y-4">
-        <div class="inline-flex bg-subtleSurface p-1 rounded-lg text-sm" id="spread-tabs">
-          <button data-img="books/jekyll-and-hyde/spread-opening.jpg" class="px-3 py-1.5 rounded-md">Opening pages</button>
-          <button data-img="books/jekyll-and-hyde/spread-chapter.jpg" class="px-3 py-1.5 rounded-md">Chapter start</button>
-          <button data-img="books/jekyll-and-hyde/spread-pages.jpg" class="px-3 py-1.5 rounded-md">Pages</button>
-        </div>
-        <img id="spread-img" src="books/jekyll-and-hyde/spread-opening.jpg" alt="Two facing pages from the book" class="w-full rounded-lg border border-hairline shadow-sm">
-        <p class="text-sm"><span class="font-semibold">✓ Ready for the printer</span> <span class="text-slateMuted">· 5.5 × 8.5 inch · contents with page numbers · chapters start on a right-hand page</span></p>
-        <div class="rounded-xl bg-subtleSurface p-4 flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm"><span class="font-semibold">Index (optional)</span> <span class="text-slateMuted">· pick names and terms; Red Panda Studio finds every page.</span></p>
-          <a href="index-maker.html" class="px-4 py-2 rounded-lg border border-borderCrisp hover:border-ink text-sm font-semibold">Make an index →</a>
-        </div>
-      </div>
+  <!-- CONTENT AREA -->
+  <div class="content-area">
 
-      <div data-panel="cover" class="tool-panel hidden space-y-4">
-        <img src="books/jekyll-and-hyde/jekyll-and-hyde-cover-wrap.jpg" alt="Full cover: back, spine and front" class="w-full rounded-lg shadow-sm">
-        <p class="text-sm"><span class="font-semibold">✓ Ready for the printer</span> <span class="text-slateMuted">· back, spine and front in one sheet · spine 5.6 mm, wide enough for the title. The red dashes only show where it is trimmed and folded.</span></p>
-<div class="rounded-xl bg-subtleSurface p-4 flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm"><span class="font-semibold">The author chooses the cover.</span> <span class="text-slateMuted">5 layouts × 6 colour sets. Nothing is printed until you pick one.</span></p>
-          <a href="cover-picker.html" class="px-4 py-2 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Choose your cover →</a>
-        </div>
-      </div>
+    <!-- MAIN PANEL -->
+    <div class="main-panel">
 
-      <div data-panel="download" class="tool-panel hidden space-y-5">
-        <div class="grid sm:grid-cols-2 gap-3 text-sm">
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde-complete-book.pdf" target="_blank" class="rounded-xl border border-borderCrisp hover:border-ink p-4"><div class="font-semibold">Complete book</div><div class="text-slateMuted text-xs mt-1">Cover, title page, copyright page and every chapter in one PDF, to read</div></a>
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde.epub" class="rounded-xl border border-borderCrisp hover:border-ink p-4"><div class="font-semibold">Ebook</div><div class="text-slateMuted text-xs mt-1">EPUB · checked, no errors</div></a>
-        </div>
-        <div class="rounded-xl bg-subtleSurface p-5 space-y-3">
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde-all-files.zip" class="inline-block px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Download everything (.zip)</a>
-          <ul class="text-sm text-slateMuted space-y-1">
-            <li><span class="text-ink">Complete book</span> and <span class="text-ink">ebook</span></li>
-            <li><span class="text-ink">For your printer</span>: book pages and cover, with 3 mm bleed</li>
-            <li><span class="text-ink">For Amazon KDP</span>: paperback pages and cover in Amazon’s sizes, Kindle ebook and cover, and a details sheet to copy into the forms</li>
-          </ul>
-          <p class="text-xs text-slateMuted">No ISBN was given for this book, so no barcode was added. Amazon can add its own.</p>
-        </div>
-      </div>
+      <!-- ── STEP 1: UPLOAD ── -->
+      <div class="step-panel active" id="panel-1">
+        <div class="panel-eyebrow">Step 1</div>
+        <h1 class="panel-title">Upload your manuscript</h1>
+        <p class="panel-sub">We'll read the structure — ghazals, sher, headings — and show you an estimated page count before you typeset.</p>
 
-      <details class="text-sm text-slateMuted">
-        <summary class="inline-flex items-center gap-1.5 hover:text-ink"><span class="chev transition">›</span> What “ready for the printer” means</summary>
-        <ul class="mt-3 ml-5 space-y-1.5 list-disc">
-          <li>Every font is included in the file</li>
-          <li>Page size and the 3 mm trim edge are right on every page</li>
-          <li>Colours are print colours (CMYK), with no screen colours</li>
-          <li>Nothing is see-through, which printers can't handle</li>
-          <li>Pictures are sharp enough to print (300 DPI)</li>
-          <li>The file is marked as the PDF/X-1a print standard</li>
-        </ul>
-      </details>
-    </section>
-
-    <!-- 4. Spine calculator -->
-    <section class="pb-24">
-      <div class="rounded-2xl border border-borderCrisp p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-8 items-center">
-        <div class="sm:col-span-7 space-y-5">
-          <h2 class="text-2xl font-bold tracking-tight">How thick will my book be?</h2>
-          <p class="text-sm text-slateMuted">A quick calculator. When you make your book, you choose the size and paper in the last step and the cover is made to fit.</p>
-          <label class="block space-y-1.5"><span class="text-sm text-slateMuted">Pages</span>
-            <input id="pages-n" type="number" min="4" max="2000" step="2" value="120" class="w-full px-3 py-2.5 rounded-lg border border-borderCrisp bg-subtleSurface text-lg"></label>
-          <label class="block space-y-1.5"><span class="text-sm text-slateMuted">Paper</span>
-            <select id="paper" class="w-full px-3 py-2.5 rounded-lg border border-borderCrisp bg-subtleSurface"></select></label>
-          <div class="inline-flex bg-subtleSurface p-1 rounded-lg text-sm" id="binding-tabs">
-            <button data-v="0.5" class="px-4 py-1.5 rounded-md">Paperback</button>
-            <button data-v="6.0" class="px-4 py-1.5 rounded-md">Hardcover</button>
+        <div class="info-cards">
+          <div class="info-card">
+            <div class="info-card-label">Book type</div>
+            <div class="info-card-value"><span class="pill">Ghazal</span></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">Language</div>
+            <div class="info-card-value"><span class="pill">Hindi</span></div>
           </div>
         </div>
-        <div class="sm:col-span-5 text-center space-y-3">
-          <div class="flex items-stretch justify-center h-44">
-            <div class="w-20 rounded-l-sm" style="background:#182844"></div>
-            <div id="spine-vis" class="flex items-center justify-center transition-all" style="background:#0F1B30;color:#fff">
-              <span id="spine-text" class="[writing-mode:vertical-rl] text-[9px] font-bold tracking-[0.16em] uppercase">My Book</span>
+
+        <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+          <div id="uploadEmpty">
+            <div class="upload-icon">📄</div>
+            <div class="upload-title">Drop your manuscript here</div>
+            <div class="upload-hint">or click to browse from your computer</div>
+            <div class="upload-formats">
+              <span class="format-chip">.docx</span>
+              <span class="format-chip">.txt</span>
+              <span class="format-chip">.epub</span>
             </div>
-            <div class="w-20 rounded-r-sm" style="background:#182844"></div>
           </div>
-          <div id="spine-mm" class="font-mono text-3xl"></div>
-          <p id="spine-msg" class="text-sm"></p>
+          <div id="uploadDone" style="display:none;">
+            <div class="file-info">
+              <div class="file-icon">📗</div>
+              <div>
+                <div class="file-name" id="uploadFileName">ghazal-collection.docx</div>
+                <div class="file-meta" id="uploadFileMeta">Detected: 24 ghazals · est. 96 pages · Hindi Devanagari ✓</div>
+                <div class="file-change" onclick="resetUpload(event)">Change file</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glossary-toggle">
+          <div class="glossary-info">
+            <div class="gt-title">Add word meanings (glossary)</div>
+            <div class="gt-desc">Useful for ghazal — add meanings in the footer or as a back glossary</div>
+          </div>
+          <div class="toggle-switch" id="glossaryToggle" onclick="toggleGlossary()">
+            <div class="toggle-knob"></div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="goBack()">← Back</button>
+          <button class="btn-next" onclick="showStep(2)">Next: Typeset →</button>
         </div>
       </div>
 
-      <details class="mt-4 text-sm">
-        <summary class="inline-flex items-center gap-1.5 text-slateMuted hover:text-ink"><span class="chev transition">›</span> Use my printer's numbers</summary>
-        <div class="mt-4 rounded-xl border border-borderCrisp p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <label class="space-y-1.5 block"><span class="text-slateMuted">Paper weight (GSM)</span><input id="gsm" type="number" min="20" max="400" placeholder="e.g. 70" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <label class="space-y-1.5 block"><span class="text-slateMuted">Bulk</span><input id="bulk" type="number" min="0.6" max="2.5" step="0.05" placeholder="e.g. 1.4" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <label class="space-y-1.5 block"><span class="text-slateMuted">or Pages per inch</span><input id="ppi" type="number" min="200" max="1500" placeholder="e.g. 444" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <p class="sm:col-span-3 text-xs text-slateMuted">Fill in weight + bulk, <em>or</em> pages per inch. Your printer can give you either. Leave empty to use the paper above.</p>
+      <!-- ── STEP 2: TYPESET ── -->
+      <div class="step-panel" id="panel-2">
+        <div class="panel-eyebrow">Step 2</div>
+        <h1 class="panel-title">Typeset</h1>
+        <p class="panel-sub">We've set this up for a ghazal book. Review the choices, or customise.</p>
+
+        <div class="field-label">Page size</div>
+        <div class="selector-cards" id="pageSizeCards">
+          <div class="sel-card selected" onclick="selectCard('pageSizeCards',this,'pageSize','5x8')">
+            <div class="sel-card-title">5 × 8″</div>
+            <div class="sel-card-sub">Poetry · recommended</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','5.5x8.5')">
+            <div class="sel-card-title">5.5 × 8.5″</div>
+            <div class="sel-card-sub">Default · most books</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','6x9')">
+            <div class="sel-card-title">6 × 9″</div>
+            <div class="sel-card-sub">Non-fiction · prose</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','8.5x8.5')">
+            <div class="sel-card-title">8.5 × 8.5″</div>
+            <div class="sel-card-sub">Illustrated</div>
+          </div>
         </div>
-      </details>
-      <details class="mt-3 text-sm">
-        <summary class="inline-flex items-center gap-1.5 text-slateMuted hover:text-ink"><span class="chev transition">›</span> Compare all papers</summary>
-        <div id="compare" class="mt-4 rounded-xl border border-borderCrisp divide-y divide-hairline"></div>
-      </details>
-    </section>
-  </main>
 
-  <script src="paper-stocks.js"></script>
-  <script>
-    const el = (id) => document.getElementById(id);
-    const P = window.RP_PAPERS;
-    const MIN = 5.0;
-    const GROUPS = { thin: 'Thin', uncoated: 'Everyday (maplitho)', book: 'Book paper', premium: 'Premium', coated: 'Glossy / art paper' };
-    let allowance = 0.5;
+        <div id="fontSection">
+        <div class="field-label" id="fontLabel">Hindi font</div>
+        <div class="font-list" id="fontList">
+          <div class="font-row selected" onclick="selectFont(this,'Tiro Devanagari Hindi')">
+            <span class="font-name">Tiro Devanagari Hindi</span>
+            <span class="font-tag">Recommended</span>
+          </div>
+          <div class="font-row" onclick="selectFont(this,'Martel')">
+            <span class="font-name">Martel</span>
+          </div>
+          <div class="font-row" onclick="selectFont(this,'Hind')">
+            <span class="font-name">Hind</span>
+          </div>
+          <div class="font-row" onclick="selectFont(this,'Noto Serif Devanagari')">
+            <span class="font-name">Noto Serif Devanagari</span>
+          </div>
+        </div>
+        </div><!-- /fontSection -->
 
-    el('paper').innerHTML = Object.entries(GROUPS).map(([c, label]) =>
-      `<optgroup label="${label}">` + P.filter(p => p.category === c).map(p =>
-        `<option value="${p.id}" ${p.id === 'cream_bookwove_80' ? 'selected' : ''}>${p.label}</option>`).join('') + '</optgroup>').join('');
+        <div class="field-label">Density</div>
+        <div class="selector-cards" id="densityCards" style="margin-bottom:24px;">
+          <div class="sel-card" onclick="selectCard('densityCards',this,'density','tight')">
+            <div class="sel-card-title">Tight</div>
+            <div class="sel-card-sub">More sher, less space</div>
+          </div>
+          <div class="sel-card selected" onclick="selectCard('densityCards',this,'density','standard')">
+            <div class="sel-card-title">Standard</div>
+            <div class="sel-card-sub">Balanced</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('densityCards',this,'density','wide')">
+            <div class="sel-card-title">Wide</div>
+            <div class="sel-card-sub">Generous margins</div>
+          </div>
+        </div>
 
-    function tabs(boxId, pick) {
-      document.querySelectorAll(`#${boxId} button`).forEach(b => {
-        const pad = boxId === 'binding-tabs' ? 'px-4' : 'px-3';
-        b.className = `${pad} py-1.5 rounded-md ` + (pick(b) ? 'bg-white shadow-sm font-semibold text-ink' : 'text-slateMuted hover:text-ink');
+        <div class="stepper" id="sherStepper">
+          <div>
+            <div class="stepper-label">Sher per page</div>
+            <div class="stepper-sub">Ghazal layout control</div>
+          </div>
+          <div class="stepper-controls">
+            <button class="stepper-btn" onclick="adjustSher(-1)">−</button>
+            <span class="stepper-val" id="sherVal">7</span>
+            <button class="stepper-btn" onclick="adjustSher(1)">+</button>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(1)">← Back</button>
+          <button class="btn-next" onclick="showStep(3)">Next: Proof + QA →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: PROOF + QA ── -->
+      <div class="step-panel" id="panel-3">
+        <div class="panel-eyebrow">Step 3</div>
+        <h1 class="panel-title">Proof + QA</h1>
+        <p class="panel-sub" id="qa-panel-sub">One unified scan: language, structure, Unicode integrity, and content check.</p>
+
+        <!-- STATE A: no manuscript uploaded -->
+        <div class="qa-state visible" id="qa-no-manuscript">
+          <div class="qa-run-card">
+            <div class="qa-run-icon">📋</div>
+            <div class="qa-run-title">No manuscript yet</div>
+            <div class="qa-run-sub">Go to Step 1 and upload your manuscript before running the QA check.</div>
+            <button class="btn-qa-run" onclick="showStep(1)" style="background:#6B7280;">Go to Step 1 →</button>
+          </div>
+        </div>
+
+        <!-- STATE B: manuscript uploaded, ready to run -->
+        <div class="qa-state" id="qa-ready">
+          <div class="qa-run-card">
+            <div class="qa-run-icon">🔍</div>
+            <div class="qa-run-title" id="qa-ready-title">Ready to scan</div>
+            <div class="qa-run-sub" id="qa-ready-sub">We will check language, radif consistency, Unicode integrity, and run a content moderation pass. Takes about 30 seconds.</div>
+            <button class="btn-qa-run" onclick="startQAScan()">Run QA scan →</button>
+          </div>
+        </div>
+
+        <!-- STATE C: scanning -->
+        <div class="qa-scanning" id="qa-scanning">
+          <div class="qa-spinner"></div>
+          <div class="qa-scan-label" id="qa-scan-label">Scanning manuscript...</div>
+          <div class="qa-scan-sub" id="qa-scan-sub">Checking Unicode, structure, and radif</div>
+        </div>
+
+        <!-- STATE D: results -->
+        <div class="qa-results" id="qa-results">
+
+          <!-- summary stats row -->
+          <div class="qa-summary-row">
+            <div class="qa-stat block">
+              <div class="qa-stat-num" id="qa-count-block">0</div>
+              <div class="qa-stat-label">Must fix</div>
+            </div>
+            <div class="qa-stat flag">
+              <div class="qa-stat-num" id="qa-count-flag">0</div>
+              <div class="qa-stat-label">Suggestions</div>
+            </div>
+            <div class="qa-stat pass">
+              <div class="qa-stat-num" id="qa-count-pass">0</div>
+              <div class="qa-stat-label">Checks passed</div>
+            </div>
+            <div class="qa-stat info">
+              <div class="qa-stat-num" id="qa-count-pages">0</div>
+              <div class="qa-stat-label">Pages est.</div>
+            </div>
+          </div>
+
+          <!-- all-clear or action buttons -->
+          <div id="qa-all-clear" class="qa-pass-banner" style="display:none;">
+            <div class="qa-pass-icon">✅</div>
+            <div>
+              <div class="qa-pass-title">All checks passed</div>
+              <div class="qa-pass-sub">No issues found. Your manuscript is ready for typesetting.</div>
+            </div>
+          </div>
+          <div class="qa-all-actions" id="qa-actions-row">
+            <button class="btn-qa-accept-all" onclick="acceptAllQA()">Accept all suggestions</button>
+            <button class="btn-qa-report" onclick="downloadQAReport()">Download report</button>
+            <button class="btn-qa-proofread" onclick="openProofreadView()">&#128214; Open full book</button>
+          </div>
+
+          <!-- SECTION: Must fix -->
+          <div class="qa-section" id="qa-sec-block" style="display:none;">
+            <div class="qa-section-head" onclick="toggleQASection('qa-sec-block-body')">
+              <span class="qa-section-badge badge-block">Must fix</span>
+              <span class="qa-section-title" id="qa-sec-block-title">Blocking issues</span>
+              <span class="qa-section-toggle" id="qa-sec-block-toggle">▲</span>
+            </div>
+            <div class="qa-section-body" id="qa-sec-block-body"></div>
+          </div>
+
+          <!-- SECTION: Suggestions -->
+          <div class="qa-section" id="qa-sec-flag" style="display:none;">
+            <div class="qa-section-head" onclick="toggleQASection('qa-sec-flag-body')">
+              <span class="qa-section-badge badge-flag">Suggestions</span>
+              <span class="qa-section-title" id="qa-sec-flag-title">Review these</span>
+              <span class="qa-section-toggle" id="qa-sec-flag-toggle">▲</span>
+            </div>
+            <div class="qa-section-body" id="qa-sec-flag-body"></div>
+          </div>
+
+          <!-- SECTION: Content moderation -->
+          <div class="qa-section" id="qa-sec-mod" style="display:none;">
+            <div class="qa-section-head" onclick="toggleQASection('qa-sec-mod-body')">
+              <span class="qa-section-badge badge-mod">Content check</span>
+              <span class="qa-section-title" id="qa-sec-mod-title">Moderation flags</span>
+              <span class="qa-section-toggle" id="qa-sec-mod-toggle">▲</span>
+            </div>
+            <div class="qa-section-body" id="qa-sec-mod-body"></div>
+          </div>
+
+        </div><!-- /qa-results -->
+
+        <div class="step-nav" style="margin-top:32px;">
+          <button class="btn-back" onclick="showStep(2)">← Back</button>
+          <button class="btn-next" id="qa-next-btn" onclick="showStep(4)">Next: Publishing details →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: PUBLISHING DETAILS ── -->
+      <div class="step-panel" id="panel-4">
+        <div class="panel-eyebrow">Step 4</div>
+        <h1 class="panel-title">Publishing details</h1>
+        <p class="panel-sub">Title, author, ISBN, and what goes in the front and back of your book.</p>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Book title</div>
+            <input class="field-input" type="text" placeholder="Enter your title" id="fieldTitle" oninput="onFieldInput('title')">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Author name</div>
+            <input class="field-input" type="text" placeholder="As it appears on the cover" id="fieldAuthor" oninput="onFieldInput('author')">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">ISBN-13</div>
+            <input class="field-input" type="text" placeholder="978-xxxxxxxxxx" id="fieldISBN" oninput="validateISBN()" maxlength="17">
+            <div class="field-hint" id="isbnHint">We validate the checksum and generate the barcode.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Price (₹)</div>
+            <input class="field-input" type="number" placeholder="e.g. 299" id="fieldPrice" oninput="onFieldInput('price')">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Publisher name</div>
+            <input class="field-input" type="text" placeholder="Red Panda Books" id="fieldPublisher">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Edition</div>
+            <input class="field-input" type="text" placeholder="First edition, 2026" id="fieldEdition">
+          </div>
+        </div>
+
+        <div class="matter-section">
+          <div class="matter-title">Front matter</div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details</div></div>
+              <div class="toggle-switch on" id="toggleCopyright" onclick="toggleMatter(this,'copyright')"><div class="toggle-knob" style="left:23px"></div></div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Table of contents</div><div class="matter-desc" id="tocDesc">Auto-generated from poem titles or headings</div></div>
+              <div class="toggle-switch on" id="toggleToc" onclick="toggleMatter(this,'toc')"><div class="toggle-knob" style="left:23px"></div></div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Dedication</div><div class="matter-desc">For…</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'dedication','matter-content-dedication')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-dedication">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Dedication text</div>
+                <textarea class="matter-textarea" id="matter-text-dedication" placeholder="e.g. For my mother, who read to me every night"></textarea>
+                <div class="matter-upload-row">
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('dedication')">↑ Upload file</button>
+                  <span class="matter-upload-hint">.docx or .txt — optional</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Epigraph</div><div class="matter-desc">An opening quote</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'epigraph','matter-content-epigraph')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-epigraph">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Epigraph</div>
+                <textarea class="matter-textarea" id="matter-text-epigraph" placeholder="Paste the quote and its attribution"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Foreword</div><div class="matter-desc">Written by someone else</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'foreword','matter-content-foreword')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-foreword">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Foreword</div>
+                <textarea class="matter-textarea" id="matter-text-foreword" placeholder="Paste the foreword text here, or upload a file below"></textarea>
+                <div class="matter-upload-row">
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('foreword')">↑ Upload file</button>
+                  <span class="matter-upload-hint">.docx or .txt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Preface</div><div class="matter-desc">Written by you</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'preface','matter-content-preface')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-preface">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Preface</div>
+                <textarea class="matter-textarea" id="matter-text-preface" placeholder="Paste your preface here, or upload a file below"></textarea>
+                <div class="matter-upload-row">
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('preface')">↑ Upload file</button>
+                  <span class="matter-upload-hint">.docx or .txt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="matter-section">
+          <div class="matter-title">Back matter</div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Glossary</div><div class="matter-desc" id="glossaryDesc">Auto from word meanings if enabled</div></div>
+              <div class="toggle-switch on" onclick="toggleMatter(this,'glossary')"><div class="toggle-knob" style="left:23px"></div></div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Acknowledgements</div><div class="matter-desc">Thank your people</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'acknowledgements','matter-content-acknowledgements')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-acknowledgements">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Acknowledgements</div>
+                <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a file below"></textarea>
+                <div class="matter-upload-row">
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">↑ Upload file</button>
+                  <span class="matter-upload-hint">.docx or .txt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">About the author</div><div class="matter-desc">Always included by default</div></div>
+              <div class="toggle-switch on" onclick="toggleMatter(this,'about','matter-content-about')"><div class="toggle-knob" style="left:23px"></div></div>
+            </div>
+            <div class="matter-content visible" id="matter-content-about">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Author bio</div>
+                <textarea class="matter-textarea" id="matter-text-about" placeholder="A short bio — 2 to 4 sentences. Used on the back cover and the About the author page."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Colophon</div><div class="matter-desc">Traditional in Hindi/Urdu publishing</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'colophon','matter-content-colophon')"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-colophon">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Colophon text</div>
+                <textarea class="matter-textarea" id="matter-text-colophon" placeholder="Printer details, typesetting notes, paper spec — traditionally appears on the last page"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(3)">← Back</button>
+          <button class="btn-next" onclick="showStep(5)">Next: Cover →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: COVER ── -->
+      <!-- ── STEP 5: COVER ── -->
+      <div class="step-panel" id="panel-5">
+        <div class="panel-eyebrow">Step 5</div>
+        <h1 class="panel-title">Cover</h1>
+        <p class="panel-sub" id="cover-panel-sub">Front cover, spine (auto from page count), and back cover.</p>
+
+        <!-- Layout picker -->
+        <div class="field-label" style="margin-bottom:10px;">Layout</div>
+        <div class="cover-layout-grid" id="coverLayoutGrid">
+          <div class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
+            <div class="cover-layout-thumb layout-centered">
+              <div class="clt-title"></div>
+              <div class="clt-rule"></div>
+              <div class="clt-author"></div>
+            </div>
+            <div class="cover-layout-name">Centred</div>
+          </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'top-title')" data-layout="top-title">
+            <div class="cover-layout-thumb layout-top">
+              <div class="clt-title top"></div>
+              <div class="clt-img-block"></div>
+              <div class="clt-author bottom"></div>
+            </div>
+            <div class="cover-layout-name">Title top</div>
+          </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'split')" data-layout="split">
+            <div class="cover-layout-thumb layout-split">
+              <div class="clt-split-left"></div>
+              <div class="clt-split-right">
+                <div class="clt-title sm"></div>
+                <div class="clt-rule sm"></div>
+                <div class="clt-author sm"></div>
+              </div>
+            </div>
+            <div class="cover-layout-name">Split</div>
+          </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'full-bleed')" data-layout="full-bleed">
+            <div class="cover-layout-thumb layout-bleed">
+              <div class="clt-bleed-overlay">
+                <div class="clt-title inv"></div>
+                <div class="clt-author inv"></div>
+              </div>
+            </div>
+            <div class="cover-layout-name">Full bleed</div>
+          </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'minimal')" data-layout="minimal">
+            <div class="cover-layout-thumb layout-minimal">
+              <div class="clt-minimal-line"></div>
+              <div class="clt-title sm" style="margin-top:4px;"></div>
+              <div class="clt-author sm" style="margin-top:3px;"></div>
+            </div>
+            <div class="cover-layout-name">Minimal</div>
+          </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
+            <div class="cover-layout-thumb layout-ornate">
+              <div class="clt-ornate-border">
+                <div class="clt-title sm"></div>
+                <div class="clt-rule sm"></div>
+                <div class="clt-author sm"></div>
+              </div>
+            </div>
+            <div class="cover-layout-name">Ornate</div>
+          </div>
+        </div>
+
+        <!-- Colour set picker -->
+        <div class="field-label" style="margin:20px 0 10px;">Colour set</div>
+        <div class="cover-colour-row" id="coverColourRow">
+          <div class="cover-colour-swatch selected" onclick="selectCoverColour(this,'night')" data-colour="night" title="Night" style="background:linear-gradient(135deg,#1a1035 0%,#2d1b69 100%);"></div>
+          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'dawn')" data-colour="dawn" title="Dawn" style="background:linear-gradient(135deg,#f5e6d0 0%,#e8b89a 100%);"></div>
+          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'forest')" data-colour="forest" title="Forest" style="background:linear-gradient(135deg,#1a3328 0%,#2d6a4f 100%);"></div>
+          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'rose')" data-colour="rose" title="Rose" style="background:linear-gradient(135deg,#4a1535 0%,#9b2d6a 100%);"></div>
+          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'slate')" data-colour="slate" title="Slate" style="background:linear-gradient(135deg,#1e293b 0%,#475569 100%);"></div>
+          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'ivory')" data-colour="ivory" title="Ivory" style="background:linear-gradient(135deg,#faf7f0 0%,#e8e0d0 100%); border:1.5px solid rgba(0,0,0,0.1);"></div>
+        </div>
+
+        <!-- Cover image -->
+        <div class="field-label" style="margin:20px 0 10px;">Cover image</div>
+        <div class="cover-image-row">
+          <div class="cover-img-option selected" id="coverImgNone" onclick="selectCoverImg('none')">
+            <div class="cover-img-icon">&#9633;</div>
+            <div class="cover-img-label">None</div>
+          </div>
+          <div class="cover-img-option" id="coverImgUpload" onclick="triggerCoverUpload()">
+            <div class="cover-img-icon">&#8679;</div>
+            <div class="cover-img-label">Upload</div>
+          </div>
+          <div class="cover-img-option" id="coverImgGenerate" onclick="triggerCoverSearch()">
+            <div class="cover-img-icon">&#128247;</div>
+            <div class="cover-img-label">Search photos</div>
+          </div>
+        </div>
+        <div id="coverImgPreviewWrap" style="display:none; margin-top:12px;">
+          <div class="cover-img-preview-row">
+            <div class="cover-img-thumb" id="coverImgThumb"></div>
+            <div style="flex:1;">
+              <div class="cover-img-filename" id="coverImgFilename"></div>
+              <button class="cover-img-remove" onclick="removeCoverImg()">Remove image</button>
+            </div>
+          </div>
+        </div>
+        <div id="coverSearchWrap" style="display:none; margin-top:12px;">
+          <div class="matter-content-inner">
+            <div class="matter-content-label">Search Unsplash photos</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" class="matter-input" id="coverSearchQ" placeholder="e.g. misty mountains, old Delhi street, monsoon" style="flex:1;" onkeydown="if(event.key==='Enter')runCoverSearch()">
+              <button class="btn-next" style="padding:9px 18px; font-size:13px; white-space:nowrap;" onclick="runCoverSearch()">Search</button>
+            </div>
+            <div id="coverSearchGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:6px; margin-top:10px; max-height:220px; overflow-y:auto;"></div>
+            <div id="coverSearchAttrib" style="font-size:11px; color:var(--ink-2); margin-top:6px; display:none;">Photos from <a href="https://unsplash.com/?utm_source=redpandastudio&utm_medium=referral" target="_blank" rel="noopener" style="color:var(--purple);">Unsplash</a></div>
+          </div>
+        </div>
+
+        <!-- Live preview bar -->
+        <div class="cover-preview-bar" id="coverPreviewBar">
+          <div class="cover-preview-spine" id="coverSpine">
+            <span id="coverSpineTitle"></span>
+          </div>
+          <div class="cover-preview-front" id="coverFront">
+            <div class="cover-preview-title" id="coverPreviewTitle"></div>
+            <div class="cover-preview-author" id="coverPreviewAuthor"></div>
+          </div>
+        </div>
+        <div class="cover-preview-label">Live preview (approximate)</div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(4)">← Back</button>
+          <button class="btn-next" onclick="showStep(6)">Next: Review →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 6: REVIEW ── -->
+      <div class="step-panel" id="panel-6">
+        <div class="panel-eyebrow">Step 6</div>
+        <h1 class="panel-title">Review</h1>
+        <p class="panel-sub">Check everything before you download. Page through a preview of your book.</p>
+
+        <!-- Summary cards -->
+        <div class="review-summary-grid" id="reviewSummaryGrid">
+          <div class="review-card">
+            <div class="review-card-label">Book</div>
+            <div class="review-card-value" id="rv-title">-</div>
+            <div class="review-card-sub" id="rv-type">-</div>
+          </div>
+          <div class="review-card">
+            <div class="review-card-label">Typeset</div>
+            <div class="review-card-value" id="rv-size">-</div>
+            <div class="review-card-sub" id="rv-density">-</div>
+          </div>
+          <div class="review-card">
+            <div class="review-card-label">Pages</div>
+            <div class="review-card-value" id="rv-pages">~96</div>
+            <div class="review-card-sub" id="rv-cover">-</div>
+          </div>
+          <div class="review-card">
+            <div class="review-card-label">QA</div>
+            <div class="review-card-value" id="rv-qa">-</div>
+            <div class="review-card-sub">issues flagged</div>
+          </div>
+        </div>
+
+        <!-- Page flipper -->
+        <div class="field-label" style="margin:20px 0 10px;">Page preview</div>
+        <div class="book-flipper" id="bookFlipper">
+          <button class="flipper-btn" id="flipperPrev" onclick="flipPage(-1)" disabled>&#8592;</button>
+          <div class="flipper-spread">
+            <div class="flipper-page left" id="flipperLeft">
+              <div class="flipper-page-inner" id="flipperLeftContent"></div>
+            </div>
+            <div class="flipper-page right" id="flipperRight">
+              <div class="flipper-page-inner" id="flipperRightContent"></div>
+            </div>
+          </div>
+          <button class="flipper-btn" id="flipperNext" onclick="flipPage(1)">&#8594;</button>
+        </div>
+        <div class="flipper-nav-row">
+          <span class="flipper-page-label" id="flipperLabel">Pages 1 - 2</span>
+        </div>
+
+        <!-- Approval row -->
+        <div class="review-approve-row" id="reviewApproveRow">
+          <div class="review-approve-status" id="reviewApproveStatus">
+            <span class="review-status-dot" id="reviewStatusDot"></span>
+            <span id="reviewStatusText">Not yet approved</span>
+          </div>
+          <button class="btn-approve" id="btnApprove" onclick="approveReview()">Approve &amp; continue</button>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(5)">← Back</button>
+          <button class="btn-next" id="review-next-btn" onclick="showStep(7)">Next: Download →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 7: DOWNLOAD ── -->
+      <div class="step-panel" id="panel-7">
+        <div class="panel-eyebrow">Step 7</div>
+        <h1 class="panel-title">Download</h1>
+        <p class="panel-sub" id="download-panel-sub">Your package is ready. Download everything below.</p>
+
+        <div class="download-asset-grid" id="downloadAssetGrid">
+          <div class="download-asset-card" id="dl-pdf">
+            <div class="dl-asset-icon">&#128196;</div>
+            <div class="dl-asset-name">Print-ready PDF</div>
+            <div class="dl-asset-desc">KDP-compliant, bleed included</div>
+            <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('pdf')">Download PDF</button>
+          </div>
+          <div class="download-asset-card" id="dl-epub">
+            <div class="dl-asset-icon">&#128217;</div>
+            <div class="dl-asset-name">EPUB</div>
+            <div class="dl-asset-desc">Kindle, Apple Books compatible</div>
+            <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('epub')">Download EPUB</button>
+          </div>
+          <div class="download-asset-card" id="dl-mockup">
+            <div class="dl-asset-icon">&#128247;</div>
+            <div class="dl-asset-name">3D Mockups</div>
+            <div class="dl-asset-desc">4 angles, transparent BG</div>
+            <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('mockup')">Download mockups</button>
+          </div>
+          <div class="download-asset-card" id="dl-social">
+            <div class="dl-asset-icon">&#127757;</div>
+            <div class="dl-asset-name">Social assets</div>
+            <div class="dl-asset-desc">Square, story, banner sizes</div>
+            <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('social')">Download social</button>
+          </div>
+          <div class="download-asset-card" id="dl-aplus">
+            <div class="dl-asset-icon">&#11088;</div>
+            <div class="dl-asset-name">Amazon A+</div>
+            <div class="dl-asset-desc">Module images for KDP A+ Content</div>
+            <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('aplus')">Download A+ images</button>
+          </div>
+          <div class="download-asset-card" id="dl-reveal">
+            <div class="dl-asset-icon">&#127909;</div>
+            <div class="dl-asset-name">Animated reveal</div>
+            <div class="dl-asset-desc">MP4 book reveal for social</div>
+            <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill ready">Ready</span></div>
+            <button class="dl-btn" onclick="triggerDownload('reveal')">Download video</button>
+          </div>
+        </div>
+
+        <div class="download-all-row">
+          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Download everything (.zip)</button>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(6)">← Back</button>
+        </div>
+      </div>
+
+    </div><!-- /main-panel -->
+
+  </div><!-- /content-area -->
+
+  <!-- TOAST POPUP -->
+  <div class="toast" id="toast">
+    <div class="toast-header">
+      <span class="toast-label" id="toast-label">Tip</span>
+      <button class="toast-close" onclick="closeToast()">✕</button>
+    </div>
+    <div class="toast-body">
+      <div class="toast-tip" id="toast-tip">Use a .docx file with one ghazal per page for best results. The engine reads Devanagari and auto-detects sher count.</div>
+      <div class="toast-divider"></div>
+      <div class="toast-book">
+        <strong>Type:</strong> Ghazal<br>
+        <strong>Language:</strong> Hindi<br>
+        <strong>Pages:</strong> —<br>
+        <strong>Sher:</strong> —
+      </div>
+    </div>
+  </div>
+
+</div><!-- /studio-body -->
+
+<script>
+  var currentStep = 1;
+  var glossaryOn = false;
+  var sidebarOpen = true;
+  var toastTimer = null;
+
+  var tips = {
+    1: "Use a .docx file with one ghazal per page for best results. The engine reads Devanagari and auto-detects sher count.",
+    2: "5x8\" is the standard for Urdu and Hindi poetry collections. You can change this later but it affects page count and spine width.",
+    3: "The QA pass checks radif consistency across all sher and flags any broken Devanagari conjuncts automatically.",
+    4: "ISBN-13 is required for Amazon KDP. We validate the checksum and generate the barcode for you.",
+    5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from page count.",
+    6: "Check the first and last pages carefully - these are what readers see first on Amazon.",
+    7: "The zip includes Amazon A+ images and social video - ready to post on the same day you download."
+  };
+
+  var stepLabels = {
+    1: "Step 1 - Upload", 2: "Step 2 - Typeset", 3: "Step 3 - Proof + QA",
+    4: "Step 4 - Publishing", 5: "Step 5 - Cover", 6: "Step 6 - Review", 7: "Step 7 - Download"
+  };
+
+  var progress = {
+    1: 14, 2: 28, 3: 42, 4: 57, 5: 71, 6: 85, 7: 100
+  };
+
+  // HTML-escape helper used by stock photo grid and other dynamic HTML
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // Download QA report as a plain-text file (uses artifact downloads capability)
+  function downloadQAReport() {
+    if (!qaState.ran) { showToast('Run QA first', 'Click "Run QA scan" before downloading the report.'); return; }
+    var title = pubDetails.title || '';
+    try { if (!title) title = localStorage.getItem('rp_title') || ''; } catch(e) {}
+    var author = pubDetails.author || '';
+    try { if (!author) author = localStorage.getItem('rp_author') || ''; } catch(e) {}
+    var type = '';
+    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    var lang = '';
+    try { lang = localStorage.getItem('rp_language') || ''; } catch(e) {}
+    var blocks = parseInt((document.getElementById('qa-count-block') || {}).textContent || '0', 10) || 0;
+    var flags  = parseInt((document.getElementById('qa-count-flag')  || {}).textContent || '0', 10) || 0;
+    var passes = parseInt((document.getElementById('qa-count-pass')  || {}).textContent || '0', 10) || 0;
+    var pages  = (document.getElementById('qa-count-pages') || {}).textContent || '';
+    var now = new Date();
+    var dateStr = now.toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' });
+    var lines = [
+      'RED PANDA PUBLICATIONS -- QA REPORT',
+      '====================================',
+      '',
+      'Book:    ' + (title || '(untitled)'),
+      'Author:  ' + (author || '(unknown)'),
+      'Type:    ' + (type || '(unset)') + (lang ? ' / ' + lang : ''),
+      'Date:    ' + dateStr,
+      'Pages:   ' + (pages || 'est. unknown'),
+      '',
+      'SUMMARY',
+      '-------',
+      'Must fix:    ' + blocks,
+      'Suggestions: ' + flags,
+      'Passed:      ' + passes,
+      '',
+    ];
+    var blockIssues = [];
+    var flagIssues  = [];
+    var passIssues  = [];
+    qaState.issues.forEach(function(iss) {
+      if (iss.type === 'block') blockIssues.push(iss);
+      else if (iss.type === 'flag') flagIssues.push(iss);
+      else passIssues.push(iss);
+    });
+    function addSection(heading, arr) {
+      if (!arr.length) return;
+      lines.push(heading);
+      lines.push(new Array(heading.length + 1).join('-'));
+      arr.forEach(function(iss, i) {
+        lines.push('');
+        lines.push((i + 1) + '. ' + (iss.title || '(issue)'));
+        if (iss.desc) lines.push('   ' + iss.desc);
+        if (iss.loc)  lines.push('   Location: ' + iss.loc);
+      });
+      lines.push('');
+    }
+    addSection('MUST FIX', blockIssues);
+    addSection('SUGGESTIONS', flagIssues);
+    addSection('PASSED CHECKS', passIssues);
+    lines.push('');
+    lines.push('Generated by Red Panda Publications Studio');
+    lines.push('https://redpandapublications.com');
+    var text = lines.join('\n');
+    var filename = (title ? title.replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 40) + ' ' : '') + 'QA-Report.txt';
+    // Use artifact downloads capability; fall back to data-URI for direct browser open
+    if (window.claude && window.claude.use) {
+      window.claude.use('downloads').then(function(dl) {
+        if (!dl) { fallbackDownload(text, filename); return; }
+        var encoder = new TextEncoder();
+        var bytes = encoder.encode(text);
+        dl.save({ filename: filename, data: bytes }).catch(function() {
+          fallbackDownload(text, filename);
+        });
+      }).catch(function() { fallbackDownload(text, filename); });
+    } else {
+      fallbackDownload(text, filename);
+    }
+    showToast('Downloading report', 'QA report for ' + (title || 'your book') + '...');
+  }
+
+  function fallbackDownload(text, filename) {
+    // data-URI fallback: opens in a new tab so user can save manually
+    var uri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+    var a = document.createElement('a');
+    a.href = uri;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); }, 500);
+  }
+
+  function showToast(label, tip) {
+    if (toastTimer) clearTimeout(toastTimer);
+    document.getElementById('toast-label').textContent = label || 'Tip';
+    document.getElementById('toast-tip').textContent = tip;
+    var t = document.getElementById('toast');
+    t.classList.add('visible');
+    toastTimer = setTimeout(function() { closeToast(); }, 6000);
+  }
+
+  function closeToast() {
+    document.getElementById('toast').classList.remove('visible');
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.step-panel').forEach(function(p) {
+      p.classList.remove('active');
+    });
+    document.getElementById('panel-' + n).classList.add('active');
+
+    var items = document.querySelectorAll('.step-item');
+    items.forEach(function(item, i) {
+      item.classList.remove('active', 'todo');
+      if (i === 0) return;
+      var stepNum = i;
+      if (stepNum < n) {
+        item.querySelector('.step-dot').className = 'step-dot done';
+        item.querySelector('.step-dot').textContent = '';
+      } else if (stepNum === n) {
+        item.classList.add('active');
+        item.querySelector('.step-dot').className = 'step-dot active';
+        item.querySelector('.step-dot').textContent = n;
+      } else {
+        item.classList.add('todo');
+        item.querySelector('.step-dot').className = 'step-dot todo';
+        item.querySelector('.step-dot').textContent = stepNum;
+      }
+    });
+
+    document.getElementById('progressBar').style.width = progress[n] + '%';
+    document.getElementById('progressLabel').textContent = 'Step ' + n + ' of 7';
+
+    currentStep = n;
+    window.scrollTo(0, 0);
+
+    // panel-specific init
+    if (n === 3) { initQAPanel(); }
+    if (n === 4) { initPublishingPanel(); }
+    if (n === 5) { initCoverPanel(); }
+    if (n === 6) { initReviewPanel(); }
+    if (n === 7) { initDownloadPanel(); }
+
+    // show toast after short delay
+    setTimeout(function() {
+      showToast(stepLabels[n], tips[n]);
+    }, 400);
+  }
+
+  function goBack() {
+    if (currentStep > 1) showStep(currentStep - 1);
+  }
+
+  function toggleSidebar() {
+    sidebarOpen = !sidebarOpen;
+    var sb = document.getElementById('sidebar');
+    var btn = sb.querySelector('.sidebar-toggle');
+    if (sidebarOpen) {
+      sb.classList.remove('collapsed');
+      btn.textContent = '<';
+      btn.title = 'Hide sidebar';
+    } else {
+      sb.classList.add('collapsed');
+      btn.textContent = '>';
+      btn.title = 'Show sidebar';
+    }
+  }
+
+  function toggleGlossary() {
+    glossaryOn = !glossaryOn;
+    var sw = document.getElementById('glossaryToggle');
+    if (glossaryOn) sw.classList.add('on');
+    else sw.classList.remove('on');
+    showToast('Glossary', glossaryOn
+      ? 'Word meanings on. You can add them manually in Step 1b, or let the AI scan suggest them later.'
+      : 'Word meanings off. You can turn this on again at any time.');
+  }
+
+  // show first toast on load
+  setTimeout(function() { showToast(stepLabels[1], tips[1]); }, 800);
+
+  // ── UPLOAD ──────────────────────────────────
+  function simulateUpload() {
+    if (document.getElementById('uploadDone').style.display !== 'none') return;
+    document.getElementById('uploadEmpty').style.display = 'none';
+    document.getElementById('uploadDone').style.display = 'block';
+    document.getElementById('uploadZone').classList.add('has-file');
+    document.getElementById('uploadZone').onclick = null;
+    showToast('Manuscript read', 'Found 24 ghazals, estimated 96 pages. Unicode Devanagari confirmed - no legacy font issues.');
+  }
+  function resetUpload(e) {
+    e.stopPropagation();
+    document.getElementById('uploadEmpty').style.display = 'block';
+    document.getElementById('uploadDone').style.display = 'none';
+    document.getElementById('uploadZone').classList.remove('has-file');
+    document.getElementById('uploadZone').onclick = function(){ simulateUpload(); };
+  }
+
+  // ── QA ───────────────────────────────────────
+  var qaState = { ran: false, issues: [] };
+
+  function hasManuscript() {
+    return document.getElementById('uploadDone').style.display !== 'none';
+  }
+
+  // Called by showStep when navigating to step 3
+  function initQAPanel() {
+    if (hasManuscript()) {
+      document.getElementById('qa-no-manuscript').classList.remove('visible');
+      document.getElementById('qa-ready').classList.add('visible');
+      var type = '';
+      try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+      var envWord = type ? type.toLowerCase() : 'manuscript';
+      document.getElementById('qa-ready-sub').textContent = 'We will check language, radif consistency, Unicode integrity, and run a content moderation pass on your ' + envWord + '. Takes about 30 seconds.';
+      if (qaState.ran) {
+        document.getElementById('qa-ready').classList.remove('visible');
+        document.getElementById('qa-results').classList.add('visible');
+      }
+    } else {
+      document.getElementById('qa-no-manuscript').classList.add('visible');
+      document.getElementById('qa-ready').classList.remove('visible');
+    }
+  }
+
+  function startQAScan() {
+    document.getElementById('qa-ready').classList.remove('visible');
+    document.getElementById('qa-scanning').classList.add('visible');
+
+    var type = '';
+    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    var isGhazal = type === 'Ghazal';
+    var isHindi = (function(){ try { return localStorage.getItem('rp_language') === 'Hindi'; } catch(e){ return false; } })();
+
+    var scanSteps = [
+      ['Checking Unicode integrity...', 'Scanning for broken Devanagari conjuncts and legacy characters'],
+      ['Checking structure...', isGhazal ? 'Scanning radif consistency across all sher' : 'Scanning stanza and line structure'],
+      ['Language check...', 'Spelling, punctuation, repeated words'],
+      ['Content moderation...', 'Running content safety pass'],
+      ['Finalising report...', 'Collating issues by severity']
+    ];
+    var step = 0;
+    function nextStep() {
+      if (step >= scanSteps.length) {
+        document.getElementById('qa-scanning').classList.remove('visible');
+        renderQAResults(type, isGhazal, isHindi);
+        return;
+      }
+      document.getElementById('qa-scan-label').textContent = scanSteps[step][0];
+      document.getElementById('qa-scan-sub').textContent = scanSteps[step][1];
+      step++;
+      setTimeout(nextStep, 900);
+    }
+    setTimeout(nextStep, 300);
+  }
+
+  function renderQAResults(type, isGhazal, isHindi) {
+    var isUrdu      = (function(){ try { return localStorage.getItem('rp_language') === 'Urdu'; } catch(e){ return false; } })();
+    var isProse     = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    var isPoetry    = !isProse;
+    var isDevanagari = isHindi || (type === 'Kavita') || (type === 'Nazm' && isHindi);
+
+    var blockIssues = [];
+    var flagIssues  = [];
+    var modIssues   = [];
+
+    // ── Script/encoding issues ──
+    if (isDevanagari || isHindi) {
+      blockIssues.push({ title: 'Legacy font characters detected', desc: '3 characters appear to use Kruti Dev encoding rather than Unicode Devanagari. These will not render correctly in print.', loc: 'Pages 4, 17, 31' });
+    }
+    if (isUrdu) {
+      blockIssues.push({ title: 'Broken Nastaliq sequence', desc: '2 words contain Unicode characters outside the standard Nastaliq range. These may not render in Nastaliq fonts.', loc: 'Pages 6, 22' });
+    }
+
+    // ── Poetry-specific issues ──
+    if (isGhazal) {
+      flagIssues.push({ title: 'Radif mismatch on sher 14', desc: 'The ending word on line 2 of sher 14 does not match the established radif pattern.', loc: 'Poem 3, sher 14' });
+      flagIssues.push({ title: 'Maqta not detected', desc: 'No sher containing the pen name was found. Traditionally the last sher of a ghazal includes the poet\'s takhallus.', loc: 'Poem 7' });
+    }
+    if (type === 'Nazm') {
+      flagIssues.push({ title: 'Uneven stanza lengths', desc: '3 nazms have significantly different line counts across stanzas. If intentional, ignore this.', loc: 'Poems 2, 9, 14' });
+    }
+    if (type === 'Kavita') {
+      flagIssues.push({ title: 'Mixed metre detected', desc: 'Poem 11 appears to mix structured and free metre. If intentional, ignore this suggestion.', loc: 'Poem 11' });
+    }
+
+    // ── Prose-specific issues ──
+    if (isProse) {
+      flagIssues.push({ title: 'Inconsistent chapter heading style', desc: '2 chapters use "Chapter X" headings while the rest use titled headings only. Pick one style throughout.', loc: 'Chapters 3, 7' });
+      flagIssues.push({ title: 'Orphaned line at chapter break', desc: 'The last line of Chapter 5 is a single word on a new page. Consider rephrasing to prevent the widow.', loc: 'Chapter 5, last page' });
+      if (type === 'Non-fiction') {
+        flagIssues.push({ title: 'Broken cross-reference', desc: '1 "See Chapter X" reference points to a chapter number that does not exist in the current structure.', loc: 'Chapter 4, para 3' });
+      }
+    }
+
+    // ── Universal language/style issues ──
+    if (isPoetry) {
+      var repeatedWord = isHindi ? '"aahista"' : (isUrdu ? '"dhire"' : '"softly"');
+      flagIssues.push({ title: 'Repeated word', desc: repeatedWord + ' appears 3 times in consecutive lines. Consider varying.', loc: 'Poem 5, lines 8-10' });
+      flagIssues.push({ title: 'Inconsistent punctuation', desc: 'Some poems end lines with a full stop, others do not. Pick one style throughout.', loc: 'Multiple poems' });
+    } else {
+      flagIssues.push({ title: 'Repeated word within paragraph', desc: '"however" appears 4 times in a single paragraph. Consider varying.', loc: 'Chapter 2, para 7' });
+      flagIssues.push({ title: 'Inconsistent quotation marks', desc: 'Mix of straight and curly quotes detected. These will be normalised during typesetting.', loc: 'Multiple chapters' });
+    }
+
+    qaState.ran = true;
+    qaState.issues = blockIssues.concat(flagIssues).concat(modIssues);
+
+    var passCount = isProse ? (blockIssues.length === 0 ? 12 : 10) : (isDevanagari ? 11 : 14);
+    document.getElementById('qa-count-block').textContent = blockIssues.length;
+    document.getElementById('qa-count-flag').textContent = flagIssues.length;
+    document.getElementById('qa-count-pass').textContent = passCount;
+    document.getElementById('qa-count-pages').textContent = '96';
+
+    function renderIssues(containerId, issues, type) {
+      var el = document.getElementById(containerId);
+      el.innerHTML = '';
+      issues.forEach(function(issue, i) {
+        var id = containerId + '-issue-' + i;
+        var iconClass = type === 'block' ? 'X' : type === 'mod' ? '?' : '!';
+        var iconBg = type === 'block' ? '#FEE2E2' : type === 'mod' ? '#EDE9FE' : '#FEF3C7';
+        var iconColor = type === 'block' ? '#DC2626' : type === 'mod' ? '#7C3AED' : '#D97706';
+        var row = document.createElement('div');
+        row.className = 'qa-issue-row';
+        row.id = id;
+        row.innerHTML =
+          '<div class="qa-issue-icon" style="background:' + iconBg + ';color:' + iconColor + ';width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">' + iconClass + '</div>' +
+          '<div class="qa-issue-body">' +
+            '<div class="qa-issue-title">' + issue.title + '</div>' +
+            '<div class="qa-issue-desc">' + issue.desc + '</div>' +
+            '<div class="qa-issue-loc">' + issue.loc + '</div>' +
+            '<div class="qa-issue-actions">' +
+              (type !== 'block' ? '<button class="qa-btn qa-btn-accept" onclick="acceptIssue(\'' + id + '\')">Accept</button>' : '') +
+              '<button class="qa-btn qa-btn-skip" onclick="skipIssue(\'' + id + '\')">Ignore</button>' +
+              (type === 'mod' ? '<button class="qa-btn qa-btn-dispute" onclick="disputeIssue(\'' + id + '\')">Dispute</button>' : '') +
+            '</div>' +
+          '</div>';
+        el.appendChild(row);
       });
     }
-    function caliper() {
-      const g = +el('gsm').value, b = +el('bulk').value, ppi = +el('ppi').value;
-      if (ppi >= 200 && ppi <= 1500) return 50.8 / ppi;
-      if (g >= 20 && g <= 400 && b >= 0.6 && b <= 2.5) return g * b / 1000;
-      return P.find(p => p.id === el('paper').value).caliper_mm;
+
+    if (blockIssues.length > 0) {
+      document.getElementById('qa-sec-block').style.display = '';
+      document.getElementById('qa-sec-block-title').textContent = blockIssues.length + ' issue' + (blockIssues.length !== 1 ? 's' : '') + ' must be resolved before export';
+      renderIssues('qa-sec-block-body', blockIssues, 'block');
     }
-    function update() {
-      const pages = Math.max(4, Math.min(2000, parseInt(el('pages-n').value, 10) || 4));
-      const leaves = Math.ceil(pages / 2);
-      const mm = leaves * caliper() + allowance;
-      const ok = mm >= MIN - 1e-9;
-      el('spine-mm').textContent = mm.toFixed(1) + ' mm';
-      el('spine-vis').style.width = Math.max(4, mm * 4) + 'px';
-      el('spine-text').style.visibility = ok ? 'visible' : 'hidden';
-      el('spine-msg').innerHTML = ok
-        ? '<span class="text-slateMuted">Thick enough to print the title on the spine.</span>'
-        : '<span class="text-claret">Too thin for spine text, so the spine stays plain.</span>';
-      el('compare').innerHTML = P.map(p => {
-        const s = leaves * p.caliper_mm + allowance;
-        return `<div class="px-4 py-2 flex justify-between"><span>${p.label}</span><span class="font-mono ${s >= MIN - 1e-9 ? '' : 'text-claret'}">${s.toFixed(1)} mm</span></div>`;
+    if (flagIssues.length > 0) {
+      document.getElementById('qa-sec-flag').style.display = '';
+      document.getElementById('qa-sec-flag-title').textContent = flagIssues.length + ' suggestion' + (flagIssues.length !== 1 ? 's' : '') + ' to review';
+      renderIssues('qa-sec-flag-body', flagIssues, 'flag');
+    }
+    if (modIssues.length > 0) {
+      document.getElementById('qa-sec-mod').style.display = '';
+      renderIssues('qa-sec-mod-body', modIssues, 'mod');
+    }
+
+    if (blockIssues.length === 0 && flagIssues.length === 0 && modIssues.length === 0) {
+      document.getElementById('qa-all-clear').style.display = 'flex';
+      document.getElementById('qa-actions-row').style.display = 'none';
+    }
+
+    document.getElementById('qa-results').classList.add('visible');
+  }
+
+  function acceptIssue(id) {
+    var row = document.getElementById(id);
+    if (row) { row.style.opacity = '0.4'; row.style.pointerEvents = 'none'; row.querySelector('.qa-issue-title').style.textDecoration = 'line-through'; }
+    showToast('Accepted', 'Issue marked as resolved.');
+  }
+  function skipIssue(id) {
+    var row = document.getElementById(id);
+    if (row) { row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; }
+    showToast('Ignored', 'Issue skipped.');
+  }
+  function disputeIssue(id) {
+    var row = document.getElementById(id);
+    if (row) { row.style.border = '2px solid #7C3AED'; }
+    showToast('Disputed', 'Flagged as false positive. Admin will review.');
+  }
+  function acceptAllQA() {
+    document.querySelectorAll('.qa-issue-row').forEach(function(r) {
+      r.style.opacity = '0.4';
+      r.style.pointerEvents = 'none';
+      var t = r.querySelector('.qa-issue-title');
+      if (t) t.style.textDecoration = 'line-through';
+    });
+    showToast('All suggestions accepted', 'Your manuscript is ready for typesetting.');
+  }
+  function toggleQASection(bodyId) {
+    var body = document.getElementById(bodyId);
+    var toggleId = bodyId.replace('-body', '-toggle');
+    var toggle = document.getElementById(toggleId);
+    if (body.classList.contains('collapsed')) {
+      body.classList.remove('collapsed');
+      if (toggle) toggle.textContent = 'v';
+    } else {
+      body.classList.add('collapsed');
+      if (toggle) toggle.textContent = '>';
+    }
+  }
+
+  // ── PUBLISHING DETAILS ───────────────────────
+  function initPublishingPanel() {
+    // Pre-fill author from localStorage if the field is empty
+    var authorField = document.getElementById('fieldAuthor');
+    if (authorField && !authorField.value) {
+      var storedAuthor = '';
+      try { storedAuthor = localStorage.getItem('rp_author') || ''; } catch(e) {}
+      if (storedAuthor) { authorField.value = storedAuthor; pubDetails['author'] = storedAuthor; }
+    }
+    // Pre-fill publisher
+    var publisherField = document.getElementById('fieldPublisher');
+    if (publisherField && !publisherField.value) {
+      publisherField.value = 'Red Panda Books';
+    }
+    // Set default state for auto-on toggles in pubDetails
+    if (!pubDetails.matter.hasOwnProperty('copyright')) pubDetails.matter['copyright'] = true;
+    if (!pubDetails.matter.hasOwnProperty('toc')) pubDetails.matter['toc'] = true;
+    if (!pubDetails.matter.hasOwnProperty('glossary')) pubDetails.matter['glossary'] = true;
+    if (!pubDetails.matter.hasOwnProperty('about')) pubDetails.matter['about'] = true;
+  }
+
+  // ── TYPESET ──────────────────────────────────
+  var typeset = { pageSize: '5x8', density: 'standard', font: 'Tiro Devanagari Hindi', sher: 7 };
+
+  function selectCard(groupId, el, key, val) {
+    document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
+    el.classList.add('selected');
+    typeset[key] = val;
+    showToast('Typeset updated', 'Page size set to ' + el.querySelector('.sel-card-title').textContent + '.');
+  }
+
+  function selectFont(el, name) {
+    document.querySelectorAll('#fontList .font-row').forEach(function(r){ r.classList.remove('selected'); });
+    el.classList.add('selected');
+    typeset.font = name;
+    showToast('Font selected', name + ' chosen for this book.');
+  }
+
+  function adjustSher(delta) {
+    typeset.sher = Math.min(10, Math.max(4, typeset.sher + delta));
+    document.getElementById('sherVal').textContent = typeset.sher;
+    showToast('Sher per page', typeset.sher + ' sher per page. This affects estimated page count.');
+  }
+
+  // ── PUBLISHING DETAILS ───────────────────────
+  var pubDetails = { title:'', author:'', isbn:'', price:'', matter:{} };
+
+  function onFieldInput(key) {
+    var id = 'field' + key.charAt(0).toUpperCase() + key.slice(1);
+    pubDetails[key] = document.getElementById(id).value;
+    if (key === 'title' || key === 'author') {
+      try { localStorage.setItem('rp_' + key, pubDetails[key]); } catch(e) {}
+      updateCoverPreview();
+    }
+  }
+
+  function validateISBN() {
+    var val = document.getElementById('fieldISBN').value.replace(/-/g,'');
+    var hint = document.getElementById('isbnHint');
+    if (val.length === 0) { hint.textContent = 'We validate the checksum and generate the barcode.'; hint.style.color = 'var(--ink-3)'; return; }
+    if (val.length === 13 && /^\d{13}$/.test(val)) {
+      var sum = 0;
+      for (var i = 0; i < 12; i++) sum += parseInt(val[i]) * (i % 2 === 0 ? 1 : 3);
+      var check = (10 - (sum % 10)) % 10;
+      if (check === parseInt(val[12])) { hint.textContent = 'Valid ISBN-13 OK'; hint.style.color = '#16A34A'; }
+      else { hint.textContent = 'Invalid ISBN - checksum mismatch'; hint.style.color = '#DC2626'; }
+    } else if (val.length > 0) {
+      hint.textContent = val.length + ' of 13 digits'; hint.style.color = 'var(--ink-3)';
+    }
+  }
+
+  function toggleMatter(sw, key, contentId) {
+    var isOn = sw.classList.contains('on');
+    if (isOn) {
+      sw.classList.remove('on'); sw.querySelector('.toggle-knob').style.left = '3px'; pubDetails.matter[key] = false;
+      if (contentId) { var el = document.getElementById(contentId); if (el) el.classList.remove('visible'); }
+    } else {
+      sw.classList.add('on'); sw.querySelector('.toggle-knob').style.left = '23px'; pubDetails.matter[key] = true;
+      if (contentId) {
+        var el = document.getElementById(contentId); if (el) el.classList.add('visible');
+        // Focus the textarea
+        var ta = el ? el.querySelector('textarea') : null;
+        if (ta) setTimeout(function(){ ta.focus(); }, 50);
+      }
+    }
+  }
+
+  function triggerMatterUpload(key) {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.docx,.txt,.doc';
+    input.onchange = function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var ta = document.getElementById('matter-text-' + key);
+        if (ta && file.name.endsWith('.txt')) {
+          ta.value = ev.target.result;
+          pubDetails.matter[key + '_text'] = ev.target.result;
+          showToast('Uploaded', file.name + ' loaded.');
+        } else {
+          pubDetails.matter[key + '_file'] = file.name;
+          showToast('File received', file.name + ' will be used for the ' + key + '.');
+        }
+      };
+      if (file.name.endsWith('.txt')) { reader.readAsText(file); }
+      else { reader.readAsArrayBuffer(file); }
+    };
+    input.click();
+  }
+
+  /* ── READ FROM ENTRY FLOW (localStorage) ── */
+  /* ── COVER STATE + FUNCTIONS ── */
+  var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
+
+  var coverColours = {
+    night:   { bg: 'linear-gradient(135deg,#1a1035 0%,#2d1b69 100%)', spine: '#1a1035', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
+    dawn:    { bg: 'linear-gradient(135deg,#f5e6d0 0%,#e8b89a 100%)', spine: '#8b5e3c', text: '#3a2010', sub: '#8b6040' },
+    forest:  { bg: 'linear-gradient(135deg,#1a3328 0%,#2d6a4f 100%)', spine: '#1a3328', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
+    rose:    { bg: 'linear-gradient(135deg,#4a1535 0%,#9b2d6a 100%)', spine: '#4a1535', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
+    slate:   { bg: 'linear-gradient(135deg,#1e293b 0%,#475569 100%)', spine: '#1e293b', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
+    ivory:   { bg: 'linear-gradient(135deg,#faf7f0 0%,#e8e0d0 100%)', spine: '#c8b89a', text: '#2d2010', sub: '#8b7050' }
+  };
+
+  function initCoverPanel() {
+    updateCoverPreview();
+    var type = '';
+    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    var sub = document.getElementById('cover-panel-sub');
+    if (sub) sub.textContent = isProse
+      ? 'Front cover, spine (auto from page count), and back cover. 6 layouts and 6 colour sets.'
+      : 'Front cover, spine (auto from page count), and back cover. Designed for poetry collections.';
+  }
+
+  function selectCoverLayout(el, layout) {
+    document.querySelectorAll('#coverLayoutGrid .cover-layout-card').forEach(function(c){ c.classList.remove('selected'); });
+    el.classList.add('selected');
+    coverState.layout = layout;
+    updateCoverPreview();
+  }
+
+  function selectCoverColour(el, colour) {
+    document.querySelectorAll('#coverColourRow .cover-colour-swatch').forEach(function(c){ c.classList.remove('selected'); });
+    el.classList.add('selected');
+    coverState.colour = colour;
+    updateCoverPreview();
+  }
+
+  function selectCoverImg(mode) {
+    coverState.imgMode = mode;
+    document.querySelectorAll('.cover-img-option').forEach(function(o){ o.classList.remove('selected'); });
+    var none = document.getElementById('coverImgNone');
+    var upload = document.getElementById('coverImgUpload');
+    var generate = document.getElementById('coverImgGenerate');
+    document.getElementById('coverSearchWrap').style.display = 'none';
+    document.getElementById('coverImgPreviewWrap').style.display = 'none';
+    if (mode === 'none' && none) none.classList.add('selected');
+    if (mode === 'upload' && upload) upload.classList.add('selected');
+    if (mode === 'generate' && generate) generate.classList.add('selected');
+  }
+
+  function triggerCoverUpload() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      selectCoverImg('upload');
+      coverState.imgFile = file.name;
+      var wrap = document.getElementById('coverImgPreviewWrap');
+      var fname = document.getElementById('coverImgFilename');
+      var thumb = document.getElementById('coverImgThumb');
+      if (wrap) wrap.style.display = 'block';
+      if (fname) fname.textContent = file.name;
+      if (thumb) thumb.textContent = '&#128444;';
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        if (thumb) {
+          thumb.style.backgroundImage = 'url(' + ev.target.result + ')';
+          thumb.style.backgroundSize = 'cover';
+          thumb.style.backgroundPosition = 'center';
+          thumb.textContent = '';
+        }
+      };
+      reader.readAsDataURL(file);
+      showToast('Image uploaded', file.name + ' added to cover.');
+    };
+    input.click();
+  }
+
+  function triggerCoverSearch() {
+    selectCoverImg('generate');
+    var wrap = document.getElementById('coverSearchWrap');
+    if (wrap) wrap.style.display = 'block';
+    var inp = document.getElementById('coverSearchQ');
+    if (inp) {
+      // pre-fill with book type keywords
+      if (!inp.value) {
+        var kw = '';
+        try { var t = localStorage.getItem('rp_type') || ''; kw = t === 'Ghazal' ? 'poetry night moon' : t === 'Kavita' ? 'nature poetry landscape' : t === 'Fiction' ? 'story abstract' : 'book abstract'; } catch(e) {}
+        inp.value = kw;
+      }
+      setTimeout(function(){ inp.focus(); }, 50);
+    }
+  }
+
+  function runCoverSearch() {
+    var inp = document.getElementById('coverSearchQ');
+    var q = inp ? inp.value.trim() : '';
+    if (!q) { showToast('Enter a search term', 'Type what you want on the cover.'); return; }
+    var grid = document.getElementById('coverSearchGrid');
+    if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">Searching...</span>';
+    var apiBase = window.RP_API || 'https://redworm.onrender.com';
+    fetch(apiBase + '/api/stock?q=' + encodeURIComponent(q))
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var photos = d.photos || [];
+        var attrib = document.getElementById('coverSearchAttrib');
+        if (attrib) attrib.style.display = photos.length ? 'block' : 'none';
+        if (!photos.length) {
+          if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">No photos found. Try different words.</span>';
+          return;
+        }
+        if (grid) grid.innerHTML = photos.map(function(p) {
+          return '<button type="button" class="cover-stock-thumb" data-id="' + esc(p.id) + '" data-thumb="' + esc(p.thumb) + '" data-alt="' + esc(p.alt) + '" data-author="' + esc(p.author) + '" style="background:' + esc(p.colour || '#e0d8f0') + ';border:0;border-radius:6px;cursor:pointer;overflow:hidden;aspect-ratio:2/3;padding:0;" title="' + esc(p.alt) + ' - Photo by ' + esc(p.author) + '"><img src="' + esc(p.thumb) + '" alt="' + esc(p.alt) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></button>';
+        }).join('');
+        if (grid) grid.onclick = function(e) {
+          var btn = e.target.closest('.cover-stock-thumb');
+          if (!btn) return;
+          pickCoverStockPhoto(btn.dataset.id, btn.dataset.thumb, btn.dataset.alt, btn.dataset.author);
+        };
+      })
+      .catch(function() {
+        if (grid) grid.innerHTML = '<span style="font-size:13px;color:#c0392b;">Could not reach photo search. Check your connection.</span>';
+      });
+  }
+
+  function pickCoverStockPhoto(id, thumb, alt, author) {
+    coverState.imgGenerated = false;
+    coverState.stockPhotoId = id;
+    coverState.stockPhotoThumb = thumb;
+    try { localStorage.setItem('rp_cover_stock_id', id); } catch(e) {}
+    document.getElementById('coverSearchWrap').style.display = 'none';
+    var wrap = document.getElementById('coverImgPreviewWrap');
+    var fname = document.getElementById('coverImgFilename');
+    var thumbEl = document.getElementById('coverImgThumb');
+    if (wrap) wrap.style.display = 'block';
+    if (fname) fname.textContent = alt ? alt : 'Unsplash photo';
+    if (thumbEl) {
+      thumbEl.style.backgroundImage = 'url(' + thumb + ')';
+      thumbEl.style.backgroundSize = 'cover';
+      thumbEl.style.backgroundPosition = 'center';
+      thumbEl.textContent = '';
+    }
+    showToast('Photo selected', 'By ' + author + ' on Unsplash. Free to use on your cover.');
+    updateCoverPreview();
+  }
+
+  function removeCoverImg() {
+    coverState.imgFile = '';
+    coverState.imgGenerated = false;
+    coverState.stockPhotoId = '';
+    coverState.stockPhotoThumb = '';
+    try { localStorage.removeItem('rp_cover_stock_id'); } catch(e) {}
+    var wrap = document.getElementById('coverImgPreviewWrap');
+    if (wrap) wrap.style.display = 'none';
+    selectCoverImg('none');
+  }
+
+  function updateCoverPreview() {
+    var c = coverColours[coverState.colour] || coverColours.night;
+    var front = document.getElementById('coverFront');
+    var spine = document.getElementById('coverSpine');
+    var ptitle = document.getElementById('coverPreviewTitle');
+    var pauthor = document.getElementById('coverPreviewAuthor');
+    var stitle = document.getElementById('coverSpineTitle');
+    var title = pubDetails.title || (function(){ try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch(e){ return 'Your Book Title'; } })();
+    var author = pubDetails.author || (function(){ try { return localStorage.getItem('rp_author') || 'Author Name'; } catch(e){ return 'Author Name'; } })();
+    if (front) { front.style.background = c.bg; }
+    if (spine) { spine.style.background = c.spine; }
+    if (ptitle) { ptitle.textContent = title; ptitle.style.color = c.text; }
+    if (pauthor) { pauthor.textContent = author; pauthor.style.color = c.sub; }
+    if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
+  }
+
+  /* ── REVIEW STATE + FUNCTIONS ── */
+  var reviewState = { approved: false, currentSpread: 0 };
+
+  var flipperSpreads = [
+    { left: 'cover', right: 'toc' },
+    { left: 'poem1a', right: 'poem1b' },
+    { left: 'poem2a', right: 'poem2b' },
+    { left: 'about', right: 'blank' }
+  ];
+
+  function initReviewPanel() {
+    var type = '';
+    var lang = '';
+    try { type = localStorage.getItem('rp_type') || ''; lang = localStorage.getItem('rp_language') || ''; } catch(e) {}
+    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    var title = pubDetails.title || 'Your Book';
+    var author = pubDetails.author || '';
+
+    // Summary cards
+    var rvTitle = document.getElementById('rv-title');
+    var rvType  = document.getElementById('rv-type');
+    var rvSize  = document.getElementById('rv-size');
+    var rvDens  = document.getElementById('rv-density');
+    var rvPages = document.getElementById('rv-pages');
+    var rvCover = document.getElementById('rv-cover');
+    var rvQA    = document.getElementById('rv-qa');
+    if (rvTitle) rvTitle.textContent = title || '-';
+    if (rvType)  rvType.textContent  = type + (lang ? ' - ' + lang : '');
+    if (rvSize)  rvSize.textContent  = typeset.pageSize || '5x8';
+    if (rvDens)  rvDens.textContent  = typeset.density || 'Standard';
+    if (rvPages) rvPages.textContent = isProse ? '~180' : '~96';
+    if (rvCover) rvCover.textContent = coverState.layout + ', ' + coverState.colour;
+    if (rvQA) {
+      var total = qaState.issues.length;
+      rvQA.textContent = total;
+      rvQA.style.color = total > 0 ? '#dc2626' : '#15803d';
+    }
+
+    // Build spread pages adapted to book type
+    flipperSpreads = isProse
+      ? [
+          { left: 'cover', right: 'toc' },
+          { left: 'chapter1a', right: 'chapter1b' },
+          { left: 'chapter2a', right: 'chapter2b' },
+          { left: 'about', right: 'blank' }
+        ]
+      : [
+          { left: 'cover', right: 'toc' },
+          { left: 'poem1a', right: 'poem1b' },
+          { left: 'poem2a', right: 'poem2b' },
+          { left: 'about', right: 'blank' }
+        ];
+
+    reviewState.currentSpread = 0;
+    renderSpread(reviewState.currentSpread, type, lang, title, author);
+  }
+
+  function renderSpread(idx, type, lang, title, author) {
+    if (!type) { try { type = localStorage.getItem('rp_type') || ''; lang = localStorage.getItem('rp_language') || ''; } catch(e){} }
+    if (!title) title = pubDetails.title || 'Your Book';
+    if (!author) author = pubDetails.author || '';
+    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    var spread = flipperSpreads[idx];
+    var lc = document.getElementById('flipperLeftContent');
+    var rc = document.getElementById('flipperRightContent');
+    var label = document.getElementById('flipperLabel');
+    var prev = document.getElementById('flipperPrev');
+    var next = document.getElementById('flipperNext');
+    if (!lc || !rc) return;
+
+    function lines(count, widths) {
+      var html = '';
+      for (var i = 0; i < count; i++) {
+        var w = widths ? widths[i % widths.length] : 'full';
+        html += '<div class="fp-line ' + w + '"></div>';
+      }
+      return html;
+    }
+
+    var leftHtml = '', rightHtml = '';
+    var lKey = spread.left, rKey = spread.right;
+
+    if (lKey === 'cover') {
+      leftHtml = '<div style="height:100%;background:' + (coverColours[coverState.colour]||coverColours.night).bg + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:2px;">'
+        + '<div style="font-size:9px;font-weight:800;color:#fff;text-align:center;padding:0 8px;">' + title + '</div>'
+        + '<div style="font-size:7px;color:rgba(255,255,255,0.65);text-align:center;">' + author + '</div>'
+        + '</div>';
+    } else if (lKey === 'toc') {
+      leftHtml = '<div class="fp-title">Contents</div><div class="fp-rule"></div>'
+        + (isProse
+          ? '<div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line full"></div><div class="fp-line short"></div>'
+          : '<div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line short"></div>');
+    } else if (lKey === 'poem1a' || lKey === 'poem2a') {
+      var pnum = lKey === 'poem1a' ? 'I' : 'II';
+      leftHtml = '<div class="fp-sher-label">' + (type || 'Poem') + ' ' + pnum + '</div>'
+        + lines(8, ['full','med','full','short','full','med','short','full']);
+    } else if (lKey === 'chapter1a' || lKey === 'chapter2a') {
+      var cnum = lKey === 'chapter1a' ? '1' : '2';
+      leftHtml = '<div class="fp-title" style="margin-bottom:6px;">Chapter ' + cnum + '</div>'
+        + lines(10, ['full','full','med','full','full','short','full','full','med','full']);
+    } else if (lKey === 'about') {
+      leftHtml = '<div class="fp-title">About the author</div><div class="fp-rule"></div>'
+        + lines(7, ['full','full','med','full','full','med','short']);
+    }
+
+    if (rKey === 'toc') {
+      rightHtml = '<div class="fp-title">Contents</div><div class="fp-rule"></div>'
+        + lines(5, ['full','med','full','short','med']);
+    } else if (rKey === 'poem1b' || rKey === 'poem2b') {
+      rightHtml = lines(8, ['med','full','short','full','med','full','full','short']);
+    } else if (rKey === 'chapter1b' || rKey === 'chapter2b') {
+      rightHtml = lines(10, ['full','full','full','med','short','full','full','med','full','short']);
+    } else if (rKey === 'blank') {
+      rightHtml = '';
+    }
+
+    lc.innerHTML = leftHtml;
+    rc.innerHTML = rightHtml;
+
+    var pageL = idx * 2 + 1;
+    var pageR = idx * 2 + 2;
+    if (label) label.textContent = 'Pages ' + pageL + ' - ' + pageR;
+    if (prev) prev.disabled = (idx === 0);
+    if (next) next.disabled = (idx >= flipperSpreads.length - 1);
+  }
+
+  function flipPage(dir) {
+    var next = reviewState.currentSpread + dir;
+    if (next < 0 || next >= flipperSpreads.length) return;
+    reviewState.currentSpread = next;
+    renderSpread(next);
+  }
+
+  function approveReview() {
+    var btn = document.getElementById('btnApprove');
+    var dot = document.getElementById('reviewStatusDot');
+    var txt = document.getElementById('reviewStatusText');
+    if (!reviewState.approved) {
+      reviewState.approved = true;
+      if (btn) { btn.textContent = 'Approved'; btn.classList.add('approved'); }
+      if (dot) dot.classList.add('approved');
+      if (txt) txt.textContent = 'Approved';
+      showToast('Book approved', 'Your review is complete. Proceed to Download.');
+    }
+  }
+
+  /* ── DOWNLOAD STATE + FUNCTIONS ── */
+  var downloadState = { triggered: {} };
+
+  function initDownloadPanel() {
+    var type = '';
+    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    var sub = document.getElementById('download-panel-sub');
+    if (sub) sub.textContent = isProse
+      ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, and Amazon A+ images.'
+      : 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, animated reveal, and Amazon A+ images.';
+    var revealCard = document.getElementById('dl-reveal');
+    if (revealCard) revealCard.style.display = isProse ? 'none' : '';
+  }
+
+  function triggerDownload(key) {
+    var status = document.getElementById('dl-' + key + '-status');
+    if (status) status.innerHTML = '<span class="dl-pill pending">Preparing...</span>';
+    downloadState.triggered[key] = true;
+    var label = { pdf:'PDF', epub:'EPUB', mockup:'3D mockups', social:'Social assets', aplus:'A+ images', reveal:'Video reveal' }[key] || key;
+    setTimeout(function() {
+      if (status) status.innerHTML = '<span class="dl-pill ready">Downloaded</span>';
+      showToast('Downloaded', label + ' saved to your downloads.');
+    }, 1200);
+  }
+
+  function triggerDownloadAll() {
+    var keys = ['pdf','epub','mockup','social','aplus'];
+    var type = '';
+    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+    if (!isProse) keys.push('reveal');
+    keys.forEach(function(k) { triggerDownload(k); });
+    showToast('Downloading everything', 'All assets are being prepared as a zip.');
+  }
+
+  /* ── END STEPS 5-7 ── */
+
+  function loadEntryContext() {
+    try {
+      var type = localStorage.getItem('rp_type') || '';
+      var lang = localStorage.getItem('rp_language') || '';
+      var sub  = localStorage.getItem('rp_subtype') || '';
+      if (!type) return;
+
+      var label = type + (lang ? ' - ' + lang : sub ? ' - ' + sub : '');
+      var isProse    = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+      var isPoetry   = !isProse;
+      var isGhazal   = type === 'Ghazal';
+      var isHindi    = lang === 'Hindi';
+      var isUrdu     = lang === 'Urdu';
+      var isEnglish  = lang === 'English' || (!lang && isProse);
+      var isDevanagari = isHindi || isUrdu;
+
+      /* ── NAV CHIP ── */
+      var meta = document.querySelector('.book-meta');
+      if (meta) meta.textContent = label;
+
+      /* ── STEP 1: Upload sub-heading + detection line ── */
+      var uploadSub = document.querySelector('#panel-1 .panel-sub');
+      if (uploadSub) {
+        if (isProse) {
+          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript - chapter structure, word count, and estimated page count detected.';
+        } else {
+          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript - encoding, structure and page count detected.';
+        }
+      }
+      var fileMeta = document.getElementById('uploadFileMeta');
+      if (fileMeta) {
+        var unitWord, scriptNote;
+        if (isGhazal)                         unitWord = '18 ghazals';
+        else if (type === 'Nazm')             unitWord = '24 nazms';
+        else if (type === 'Kavita')           unitWord = '24 kavitas';
+        else if (type === 'Free Verse')       unitWord = '24 poems';
+        else if (sub && sub.indexOf('stories') >= 0) unitWord = '12 stories';
+        else if (isProse)                     unitWord = '18 chapters';
+        else                                  unitWord = '24 poems';
+        scriptNote = isDevanagari ? ' - Devanagari OK' : (isUrdu ? ' - Nastaliq OK' : '');
+        fileMeta.textContent = 'Detected: ' + unitWord + ' - est. 96 pages' + scriptNote;
+      }
+
+      /* ── STEP 2: Typeset panel ── */
+      var typesetSub = document.querySelector('#panel-2 .panel-sub');
+      if (typesetSub) {
+        typesetSub.textContent = 'We\'ve pre-set this for a ' + type.toLowerCase() + (lang ? ' (' + lang + ')' : '') + ' book. Review or customise.';
+      }
+
+      // Page size default: prose → 5.5×8.5; poetry stays 5×8
+      if (isProse) {
+        document.querySelectorAll('#pageSizeCards .sel-card').forEach(function(c){ c.classList.remove('selected'); });
+        var cards = document.querySelectorAll('#pageSizeCards .sel-card');
+        if (cards[1]) cards[1].classList.add('selected');
+        typeset.pageSize = '5.5x8.5';
+      }
+
+      // Font section: show/hide/relabel based on language
+      var fontSection = document.getElementById('fontSection');
+      var fontLabel = document.getElementById('fontLabel');
+      if (fontSection) {
+        if (isEnglish && isProse) {
+          fontSection.style.display = 'none'; // English prose: no Devanagari font picker needed
+        } else {
+          fontSection.style.display = '';
+          if (fontLabel) {
+            if (isUrdu)       fontLabel.textContent = 'Urdu / Nastaliq font';
+            else if (isHindi) fontLabel.textContent = 'Hindi font';
+            else              fontLabel.textContent = 'Script font';
+          }
+        }
+      }
+
+      // Density card descriptions: adapt sher → line/chapter language
+      var densityCards = document.querySelectorAll('#densityCards .sel-card');
+      if (densityCards.length >= 3) {
+        var unit = isGhazal ? 'sher' : (isProse ? 'text' : 'lines');
+        densityCards[0].querySelector('.sel-card-sub').textContent = 'More ' + unit + ', less space';
+        densityCards[1].querySelector('.sel-card-sub').textContent = 'Balanced';
+        densityCards[2].querySelector('.sel-card-sub').textContent = 'Generous margins';
+      }
+
+      // Sher stepper: show only for Ghazal; relabel for other poetry
+      var sherStepper = document.getElementById('sherStepper');
+      if (sherStepper) {
+        if (isGhazal) {
+          sherStepper.style.display = '';
+        } else if (isPoetry) {
+          sherStepper.style.display = '';
+          var sherLabel = sherStepper.querySelector('.stepper-label');
+          var sherSub   = sherStepper.querySelector('.stepper-sub');
+          if (sherLabel) sherLabel.textContent = 'Poems per page';
+          if (sherSub)   sherSub.textContent   = 'Layout control';
+        } else {
+          sherStepper.style.display = 'none'; // prose: no poems-per-page concept
+        }
+      }
+
+      /* ── STEP 3: QA panel sub ── */
+      var qaSub = document.getElementById('qa-panel-sub');
+      if (qaSub) {
+        if (isGhazal)       qaSub.textContent = 'Language, radif consistency, Unicode integrity, and content check.';
+        else if (isHindi)   qaSub.textContent = 'Language, Devanagari integrity, Unicode check, and content moderation.';
+        else if (isUrdu)    qaSub.textContent = 'Language, Nastaliq/RTL integrity, Unicode check, and content moderation.';
+        else if (isProse)   qaSub.textContent = 'Language, structure, spelling, and content moderation.';
+        else                qaSub.textContent = 'Language, structure, Unicode integrity, and content check.';
+      }
+
+      /* ── STEP 4: Publishing details adaptations ── */
+      // TOC description
+      var tocDesc = document.getElementById('tocDesc');
+      if (tocDesc) {
+        tocDesc.textContent = isProse ? 'Auto-generated from chapter headings' : 'Auto-generated from poem titles or headings';
+      }
+      // Glossary description
+      var glossaryDesc = document.getElementById('glossaryDesc');
+      if (glossaryDesc) {
+        if (isDevanagari) {
+          glossaryDesc.textContent = 'Auto-populated if word meanings chosen in Step 1b';
+        } else if (isProse) {
+          glossaryDesc.textContent = 'Key terms and definitions - optional';
+        } else {
+          glossaryDesc.textContent = 'Optional glossary of terms';
+        }
+      }
+
+      /* ── TOAST ── */
+      setTimeout(function(){
+        showToast('Book loaded', label + ' - settings pre-filled from your choices.');
+      }, 600);
+    } catch(e) {}
+  }
+  window.addEventListener('DOMContentLoaded', loadEntryContext);
+
+
+  // ── FULL-SCREEN PROOFREADING STUDIO (ADR-025) ───────────────────────────
+  // Sample manuscript lines used when no real file is loaded
+  var SAMPLE_MANUSCRIPT_LINES = [
+    'teri yaad ka asar hai dil mein aaj bhi,',
+    'teri yaad ka asar hai dil mein aaj bhi,',
+    'woh purani baatein, woh raat ka safar hai dil mein aaj bhi.',
+    '',
+    'tere haath ki mehendi ki khushbu abhi tak,',
+    'meri aankhon mein teri tasveer hai aaj bhi.',
+    '',
+    'yeh zeher jo ghol diya tune meri zindagi mein,',
+    'is dard ki koi dawaa nahi, yeh aasar hai aaj bhi.',
+    '',
+    'kaafi arsa hua, phir bhi teri raah takta hoon,',
+    'tera intezaar ek sar-phira asar hai dil mein aaj bhi.',
+    '',
+    'koi nahi sunta meri aah, koi nahi dekhta,',
+    'tera gham hi mera hawaas o khabar hai aaj bhi.',
+    '',
+    'tere bin har raat ek lambi saza hai mujhko,',
+    'teri judaai ka dard ek tez khanjar hai dil mein aaj bhi.',
+  ];
+
+  // Content-moderation word lists (client-side simulation)
+  var CONTENT_FLAGS = {
+    hateful: ['zeher','nefrat','nafrat','ghunah','lanat','cursed','bastard','hate','filth','abomination','scum'],
+    nudity:  ['nanga','badan','jism','lustful','nude','naked','bare body','sensual']
+  };
+
+  function escH(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Studio state
+  var pvCards = [];        // [{id, cat, word, startInPara, paraIdx, label}]
+  var pvEdits = {};        // {paraIdx: newText}
+  var pvUndoStack = [];    // [{cardIds: [], edits: {...}}]
+  var pvCurCard = null;    // id of focused card
+  var pvFilter = 'all';
+
+  function pvBuildCards(paras) {
+    var id = 0;
+    var cards = [];
+    paras.forEach(function(text, pi) {
+      Object.keys(CONTENT_FLAGS).forEach(function(cat) {
+        CONTENT_FLAGS[cat].forEach(function(w) {
+          var lower = text.toLowerCase();
+          var idx = lower.indexOf(w.toLowerCase());
+          while (idx !== -1) {
+            cards.push({
+              id: 'pvc-' + (id++),
+              cat: cat,
+              word: w,
+              paraIdx: pi,
+              startInPara: idx,
+              label: cat === 'hateful' ? 'Potentially hateful language' : 'Adult / nudity content',
+              dismissed: false
+            });
+            idx = lower.indexOf(w.toLowerCase(), idx + 1);
+          }
+        });
+      });
+      // Also surface QA issues that have word lists
+      if (qaState.ran) {
+        qaState.issues.forEach(function(iss) {
+          if (!iss.words) return;
+          iss.words.forEach(function(w) {
+            var lower = text.toLowerCase();
+            var idx = lower.indexOf(w.toLowerCase());
+            while (idx !== -1) {
+              cards.push({
+                id: 'pvc-' + (id++),
+                cat: iss.type || 'flag',
+                word: w,
+                paraIdx: pi,
+                startInPara: idx,
+                label: iss.title || 'QA flag',
+                dismissed: false
+              });
+              idx = lower.indexOf(w.toLowerCase(), idx + 1);
+            }
+          });
+        });
+      }
+    });
+    return cards;
+  }
+
+  function pvParaHtml(text, paraIdx) {
+    // Render plain text with inline highlight spans for open (un-dismissed) cards
+    var openCards = pvCards.filter(function(c){ return !c.dismissed && c.paraIdx === paraIdx; });
+    if (!openCards.length) return escH(text);
+    openCards.sort(function(a,b){ return a.startInPara - b.startInPara; });
+    var out = '', cursor = 0;
+    openCards.forEach(function(c) {
+      if (c.startInPara < cursor) return; // skip overlapping
+      out += escH(text.slice(cursor, c.startInPara));
+      var isCur = pvCurCard === c.id;
+      var cls = 'pv-sg ' + (c.cat === 'nudity' ? 'pv-sg-nudity' : c.cat === 'flag' ? 'pv-sg-flag' : 'pv-sg-hat');
+      if (isCur) cls += ' pv-sg-cur';
+      out += '<span class="' + cls + '" data-cid="' + c.id + '" title="' + escH(c.label) + '">' + escH(text.slice(c.startInPara, c.startInPara + c.word.length)) + '</span>';
+      cursor = c.startInPara + c.word.length;
+    });
+    out += escH(text.slice(cursor));
+    return out;
+  }
+
+  function pvRenderSheet(paras) {
+    var sheet = document.getElementById('pv-sheet-inner');
+    if (!sheet) return;
+    sheet.innerHTML = paras.map(function(text, pi) {
+      var t = pvEdits[pi] !== undefined ? pvEdits[pi] : text;
+      var edited = pvEdits[pi] !== undefined;
+      return '<p data-pi="' + pi + '" contenteditable="plaintext-only" spellcheck="true" class="pv-para' + (edited ? ' pv-edited' : '') + '">' +
+        pvParaHtml(t, pi) +
+        (edited ? '<button class="pv-para-undo-btn" contenteditable="false" data-undo="' + pi + '" title="Undo my edit">&#8634;</button>' : '') +
+        '</p>';
+    }).join('');
+  }
+
+  function pvVisibleCards() {
+    return pvCards.filter(function(c){
+      if (c.dismissed) return false;
+      if (pvFilter === 'all') return true;
+      return c.cat === pvFilter;
+    });
+  }
+
+  function pvRenderSide() {
+    var vis = pvVisibleCards();
+    var countEl = document.getElementById('pv-count');
+    if (countEl) countEl.textContent = vis.length ? (vis.length + ' to review') : 'All reviewed ✓';
+
+    // Filter chips
+    var allCats = {};
+    pvCards.filter(function(c){ return !c.dismissed; }).forEach(function(c){
+      allCats[c.cat] = (allCats[c.cat]||0) + 1;
+    });
+    var total = pvCards.filter(function(c){ return !c.dismissed; }).length;
+    var chipsEl = document.getElementById('pv-chips');
+    if (chipsEl) {
+      var chips = [['all', 'All ' + total]].concat(Object.keys(allCats).map(function(k){ return [k, k.charAt(0).toUpperCase()+k.slice(1)+' '+allCats[k]]; }));
+      chipsEl.innerHTML = chips.map(function(pair){
+        return '<button class="pv-chip' + (pvFilter===pair[0] ? ' pv-chip-on' : '') + '" data-pf="' + pair[0] + '">' + escH(pair[1]) + '</button>';
       }).join('');
     }
-    document.querySelectorAll('#binding-tabs button').forEach(b => b.onclick = () => {
-      allowance = parseFloat(b.dataset.v); tabs('binding-tabs', x => x === b); update();
-    });
-    document.querySelectorAll('#spread-tabs button').forEach(b => b.onclick = () => {
-      el('spread-img').src = b.dataset.img; tabs('spread-tabs', x => x === b);
-    });
-    function showTool(t) {
-      document.querySelectorAll('.tool-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== t));
-      tabs('tool-tabs', b => b.dataset.tool === t);
+
+    // Cards
+    var cardsEl = document.getElementById('pv-cards-list');
+    if (!cardsEl) return;
+    if (!vis.length) {
+      cardsEl.innerHTML = '<div class="pv-empty">&#10003; Nothing left to review here.<br><br>Click anywhere in the text to edit it.</div>';
+      return;
     }
-    document.querySelectorAll('#tool-tabs button').forEach(b => b.onclick = () => showTool(b.dataset.tool));
-    showTool('import');
-    ['pages-n', 'paper', 'gsm', 'bulk', 'ppi'].forEach(id => el(id).addEventListener('input', update));
-    tabs('binding-tabs', b => b.dataset.v === '0.5');
-    tabs('spread-tabs', b => b.dataset.img.includes('opening'));
-    update();
-  </script>
+    cardsEl.innerHTML = vis.map(function(c) {
+      var isCur = pvCurCard === c.id;
+      return '<div class="pv-card' + (isCur ? ' pv-card-on' : '') + '" data-cid="' + c.id + '">' +
+        '<div class="pv-card-cat"><span class="pv-dot pv-dot-' + c.cat + '"></span>' + escH(c.label) + '</div>' +
+        '<div class="pv-card-word">&ldquo;' + escH(c.word) + '&rdquo;</div>' +
+        (isCur ? '<div class="pv-card-acts"><button class="pv-btn-ignore" data-dismiss="' + c.id + '">Ignore</button></div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function pvSelect(cid, from) {
+    pvCurCard = cid;
+    // Update sheet highlights
+    var paras = pvGetParas();
+    pvRenderSheet(paras);
+    pvRenderSide();
+    // Scroll to word in sheet
+    if (from !== 'text') {
+      var sg = document.querySelector('.pv-sg[data-cid="' + cid + '"]');
+      if (sg) sg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    // Scroll to card
+    if (from !== 'card') {
+      var card = document.querySelector('.pv-card[data-cid="' + cid + '"]');
+      if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  function pvStepCard(dir) {
+    var vis = pvVisibleCards();
+    if (!vis.length) return;
+    var k = vis.findIndex(function(c){ return c.id === pvCurCard; });
+    pvSelect(vis[k < 0 ? 0 : (k + dir + vis.length) % vis.length].id);
+  }
+
+  function pvDismiss(cid) {
+    pvUndoStack.push({ cardIds: [cid], edits: JSON.parse(JSON.stringify(pvEdits)) });
+    var c = pvCards.find(function(x){ return x.id === cid; });
+    if (c) c.dismissed = true;
+    var paras = pvGetParas();
+    var vis = pvVisibleCards();
+    var next = vis.find(function(x){ return x.id !== cid; });
+    pvCurCard = next ? next.id : null;
+    pvRenderSheet(paras);
+    pvRenderSide();
+    document.getElementById('pv-undo-btn') && (document.getElementById('pv-undo-btn').style.display = pvUndoStack.length ? '' : 'none');
+  }
+
+  function pvUndo() {
+    var last = pvUndoStack.pop();
+    if (!last) return;
+    last.cardIds.forEach(function(cid){
+      var c = pvCards.find(function(x){ return x.id === cid; });
+      if (c) c.dismissed = false;
+    });
+    pvEdits = last.edits;
+    var paras = pvGetParas();
+    pvRenderSheet(paras);
+    pvRenderSide();
+    if (last.cardIds[0]) pvSelect(last.cardIds[0]);
+    document.getElementById('pv-undo-btn') && (document.getElementById('pv-undo-btn').style.display = pvUndoStack.length ? '' : 'none');
+  }
+
+  function pvGetParas() {
+    return SAMPLE_MANUSCRIPT_LINES;
+  }
+
+  function openProofreadView() {
+    // Reset state
+    pvEdits = {};
+    pvUndoStack = [];
+    pvCurCard = null;
+    pvFilter = 'all';
+
+    var paras = pvGetParas();
+    pvCards = pvBuildCards(paras);
+
+    // Count stats
+    var hatefulCount = pvCards.filter(function(c){ return c.cat === 'hateful'; }).length;
+    var nudityCount  = pvCards.filter(function(c){ return c.cat === 'nudity'; }).length;
+
+    // Inject mod issues into qaState if not done yet
+    if (!qaState.modDone && (hatefulCount + nudityCount) > 0) {
+      qaState.modDone = true;
+      var hatefulWords = pvCards.filter(function(c){ return c.cat === 'hateful'; }).map(function(c){ return c.word; });
+      var nudityWords  = pvCards.filter(function(c){ return c.cat === 'nudity'; }).map(function(c){ return c.word; });
+      if (hatefulCount > 0) {
+        qaState.issues.push({ title: 'Potentially hateful language', desc: hatefulCount + ' word(s) flagged', loc: 'Multiple locations', type: 'mod', issueType: 'mod', words: hatefulWords });
+      }
+      if (nudityCount > 0) {
+        qaState.issues.push({ title: 'Adult content / nudity', desc: nudityCount + ' phrase(s) flagged', loc: 'Multiple locations', type: 'mod', issueType: 'mod-nudity', words: nudityWords });
+      }
+    }
+
+    // Build overlay
+    var overlay = document.createElement('div');
+    overlay.id = 'proofread-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Proofreading studio');
+    overlay.innerHTML =
+      '<div class="pv-topbar">' +
+        '<span class="pv-topbar-title">Proofreading</span>' +
+        '<span id="pv-count" class="pv-topbar-count"></span>' +
+        '<div class="pv-topbar-tools">' +
+          '<button class="pv-undo-btn" id="pv-undo-btn" onclick="pvUndo()" style="display:none" title="Undo last dismiss (Ctrl+Z)">&#8634; Undo</button>' +
+          '<button class="pv-done-btn" onclick="closeProofreadView()">Done</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pv-main">' +
+        '<div class="pv-sheet" id="pv-sheet">' +
+          '<div class="pv-sheet-inner" id="pv-sheet-inner"></div>' +
+        '</div>' +
+        '<aside class="pv-side">' +
+          '<div id="pv-chips" class="pv-chips"></div>' +
+          '<div id="pv-cards-list" class="pv-cards-list"></div>' +
+          '<div class="pv-keys">Keys: <kbd>&#8595;</kbd> <kbd>&#8593;</kbd> next &middot; <kbd>Delete</kbd> ignore &middot; <kbd>Esc</kbd> close<br>Click text to edit directly.</div>' +
+        '</aside>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    pvRenderSheet(paras);
+    pvRenderSide();
+
+    // Select first card
+    var first = pvVisibleCards()[0];
+    if (first) pvSelect(first.id);
+
+    // Wire up sheet events
+    var sheet = document.getElementById('pv-sheet');
+    sheet.addEventListener('click', function(e) {
+      var undoBtn = e.target.closest('[data-undo]');
+      if (undoBtn) {
+        e.preventDefault();
+        var pi = parseInt(undoBtn.dataset.undo, 10);
+        pvUndoStack.push({ cardIds: [], edits: JSON.parse(JSON.stringify(pvEdits)) });
+        delete pvEdits[pi];
+        pvRenderSheet(pvGetParas());
+        pvRenderSide();
+        return;
+      }
+      var sg = e.target.closest('.pv-sg');
+      if (sg) pvSelect(sg.dataset.cid, 'text');
+    });
+    sheet.addEventListener('keydown', function(e) {
+      var p = e.target.closest('p[data-pi]');
+      if (!p) return;
+      if (e.key === 'Enter') e.preventDefault(); // keep one para per para
+      if (e.key === 'Escape') { e.preventDefault(); p.blur(); }
+    });
+    sheet.addEventListener('paste', function(e) {
+      if (!e.target.closest('p[data-pi]')) return;
+      e.preventDefault();
+      document.execCommand('insertText', false, (e.clipboardData||window.clipboardData).getData('text/plain').replace(/\s*\n\s*/g,' '));
+    });
+    sheet.addEventListener('input', function(e) {
+      var p = e.target.closest('p[data-pi]');
+      if (p) p.dataset.dirty = '1';
+    });
+    sheet.addEventListener('focusout', function(e) {
+      var el = e.target.closest('p[data-pi]');
+      if (!el || !el.dataset.dirty) return;
+      delete el.dataset.dirty;
+      var pi = parseInt(el.dataset.pi, 10);
+      var orig = pvGetParas()[pi];
+      // Clone to strip undo/span elements
+      var clone = el.cloneNode(true);
+      clone.querySelectorAll('[data-undo], .pv-para-undo-btn').forEach(function(b){ b.remove(); });
+      var text = clone.textContent.replace(/ /g,' ').replace(/\s+/g,' ').trim();
+      if (text && text !== orig) {
+        pvUndoStack.push({ cardIds: [], edits: JSON.parse(JSON.stringify(pvEdits)) });
+        pvEdits[pi] = text;
+        // Update card positions after edit
+        pvCards.filter(function(c){ return c.paraIdx === pi; }).forEach(function(c){
+          var lower = text.toLowerCase();
+          var idx = lower.indexOf(c.word.toLowerCase());
+          if (idx === -1) { c.dismissed = true; } else { c.startInPara = idx; c.dismissed = false; }
+        });
+      }
+      pvRenderSheet(pvGetParas());
+      pvRenderSide();
+      document.getElementById('pv-undo-btn') && (document.getElementById('pv-undo-btn').style.display = pvUndoStack.length ? '' : 'none');
+    });
+
+    // Wire up side panel events
+    var side = document.getElementById('pv-side') || overlay.querySelector('.pv-side');
+    overlay.querySelector('.pv-side').addEventListener('click', function(e) {
+      var chip = e.target.closest('[data-pf]');
+      if (chip) {
+        pvFilter = chip.dataset.pf;
+        pvRenderSide();
+        var f = pvVisibleCards()[0];
+        if (f) pvSelect(f.id);
+        return;
+      }
+      var dismissBtn = e.target.closest('[data-dismiss]');
+      if (dismissBtn) {
+        pvDismiss(dismissBtn.dataset.dismiss);
+        return;
+      }
+      var card = e.target.closest('.pv-card[data-cid]');
+      if (card) pvSelect(card.dataset.cid, 'card');
+    });
+
+    // Keyboard shortcuts
+    overlay._keyHandler = function(e) {
+      if (e.target && e.target.closest && e.target.closest('p[data-pi], input, select, textarea')) return;
+      if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); pvStepCard(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); pvStepCard(-1); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && pvCurCard) { e.preventDefault(); pvDismiss(pvCurCard); }
+      else if (e.key === 'Escape') closeProofreadView();
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); pvUndo(); }
+    };
+    document.addEventListener('keydown', overlay._keyHandler);
+  }
+
+  function closeProofreadView() {
+    var el = document.getElementById('proofread-overlay');
+    if (el) {
+      if (el._keyHandler) document.removeEventListener('keydown', el._keyHandler);
+      el.remove();
+    }
+    document.body.style.overflow = '';
+  }
+</script>
+
+<!-- Proofreading studio CSS -->
+<style>
+  .btn-qa-proofread {
+    padding: 9px 18px;
+    background: #5B21B6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-qa-proofread:hover { background: #4C1D95; }
+
+  #proofread-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    background: #EEF0F3;
+    animation: pvIn .2s ease both;
+  }
+  @keyframes pvIn { from { opacity:0; transform: scale(.985); } to { opacity:1; transform: none; } }
+
+  .pv-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 20px;
+    background: #fff;
+    border-bottom: 1px solid #E5E7EB;
+    flex-shrink: 0;
+  }
+  .pv-topbar-title { font-size: 17px; font-weight: 700; color: #111827; }
+  .pv-topbar-count { font-size: 13px; color: #6B7280; }
+  .pv-topbar-tools { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .pv-undo-btn {
+    padding: 7px 13px;
+    background: none;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #374151;
+    transition: background .12s;
+  }
+  .pv-undo-btn:hover { background: #F3F4F6; }
+  .pv-done-btn {
+    padding: 8px 18px;
+    background: #5B21B6;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .pv-done-btn:hover { background: #4C1D95; }
+
+  .pv-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    min-height: 0;
+  }
+
+  .pv-sheet {
+    overflow-y: auto;
+    padding: 32px 20px 100px;
+    scroll-behavior: smooth;
+  }
+  .pv-sheet-inner {
+    max-width: 38em;
+    margin: 0 auto;
+    background: #fff;
+    padding: 56px 64px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.07);
+    border-radius: 4px;
+  }
+  .pv-para {
+    margin: 0 0 1.1em;
+    font-family: 'Noto Nastaliq Urdu','Noto Sans Devanagari','Lora',Georgia,serif;
+    font-size: 17px;
+    line-height: 2;
+    color: #1F1B17;
+    text-align: right;
+    direction: rtl;
+    outline: none;
+    position: relative;
+    border-radius: 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: background .12s;
+    cursor: text;
+  }
+  .pv-para:last-child { margin-bottom: 0; }
+  .pv-para:hover { background: #F7F8FA; }
+  .pv-para:focus { background: #FFFBEA; box-shadow: inset 12px 0 0 #FFFBEA; cursor: text; }
+  .pv-para.pv-edited { box-shadow: 4px 0 0 #2E7D4F; }
+  .pv-para-undo-btn {
+    position: absolute;
+    right: -44px;
+    top: 2px;
+    border: 0;
+    background: none;
+    color: #2E7D4F;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+    user-select: none;
+    font-weight: 700;
+  }
+
+  /* Inline highlight spans */
+  .pv-sg {
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background .15s;
+  }
+  .pv-sg-hat  { text-decoration: underline wavy #DC2626; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .pv-sg-nudity { text-decoration: underline wavy #A21CAF; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .pv-sg-flag { text-decoration: underline wavy #D97706; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .pv-sg-cur.pv-sg-hat   { background: #FEE2E2; }
+  .pv-sg-cur.pv-sg-nudity { background: #FDF4FF; }
+  .pv-sg-cur.pv-sg-flag  { background: #FFFBEB; }
+
+  /* Side panel */
+  .pv-side {
+    background: #fff;
+    border-left: 1px solid #E5E7EB;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 14px 8px;
+    flex-shrink: 0;
+  }
+  .pv-chip {
+    border: 1px solid #D1D5DB;
+    background: #fff;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .pv-chip:hover { background: #F3F4F6; }
+  .pv-chip-on { background: #111827; color: #fff; border-color: #111827; }
+  .pv-chip-on:hover { background: #374151; }
+
+  .pv-cards-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 14px 14px;
+  }
+  .pv-card {
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: #fff;
+    transition: box-shadow .15s, border-color .15s, transform .15s;
+  }
+  .pv-card:hover { border-color: #C9CDD4; }
+  .pv-card-on {
+    border-color: #111827;
+    box-shadow: 0 4px 16px rgba(0,0,0,.09);
+    transform: translateX(-2px);
+  }
+  .pv-card-cat {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #6B7280;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pv-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+  }
+  .pv-dot-hateful { background: #DC2626; }
+  .pv-dot-nudity  { background: #A21CAF; }
+  .pv-dot-flag    { background: #D97706; }
+  .pv-dot-mod     { background: #DC2626; }
+  .pv-card-word {
+    margin-top: 5px;
+    font-size: 15px;
+    color: #111827;
+    font-weight: 600;
+  }
+  .pv-card-acts { margin-top: 10px; }
+  .pv-btn-ignore {
+    border: 1px solid #D1D5DB;
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .1s;
+    color: #374151;
+  }
+  .pv-btn-ignore:hover { background: #F3F4F6; }
+
+  .pv-empty {
+    text-align: center;
+    color: #9CA3AF;
+    padding: 36px 10px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .pv-keys {
+    border-top: 1px solid #E5E7EB;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    color: #9CA3AF;
+    line-height: 1.6;
+    flex-shrink: 0;
+  }
+  .pv-keys kbd {
+    font: 10.5px ui-monospace, Consolas, monospace;
+    border: 1px solid #D1D5DB;
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 3px;
+    background: #FAFBFC;
+    color: #374151;
+  }
+
+  @media (max-width: 860px) {
+    .pv-main { grid-template-columns: 1fr; grid-template-rows: 1fr 42%; }
+    .pv-side { border-left: 0; border-top: 1px solid #E5E7EB; }
+    .pv-sheet { padding: 12px 6px 60px; }
+    .pv-sheet-inner { padding: 24px 18px; font-size: 16px; }
+    .pv-keys { display: none; }
+  }
+</style>
 </body>
 </html>
