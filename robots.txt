@@ -55,6 +55,6 @@ Disallow: /
 
 # Block all bots from studio and engine paths
 User-agent: *
-Disallow: /studio/
+Disallow: /studio-internal/
 Disallow: /api/
 Disallow: /admin/
