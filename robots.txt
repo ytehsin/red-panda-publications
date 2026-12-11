@@ -58,3 +58,4 @@ User-agent: *
 Disallow: /studio-internal/
 Disallow: /api/
 Disallow: /admin/
+Disallow: /studio/next.html   # work in progress - remove this line when it goes live
