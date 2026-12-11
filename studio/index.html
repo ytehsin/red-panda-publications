@@ -1,254 +1,860 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Red Panda Studio Beta — Red Panda Publications</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    html, body { -webkit-font-smoothing: antialiased; }
-    details > summary { list-style: none; cursor: pointer; }
-    details > summary::-webkit-details-marker { display: none; }
-    details[open] .chev { transform: rotate(90deg); }
-  </style>
-  <!-- After the page's own styles, as Tailwind's script used to place it. -->
-  <link rel="stylesheet" href="../css/studio-home.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Panda Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple:       #5B35E0;
+    --purple-dark:  #3D1FAD;
+    --purple-hero:  #4A28B8;
+    --purple-soft:  #EEE9FF;
+    --purple-mid:   #C4B5FD;
+    --coral:        #FF6B47;
+    --white:        #FFFFFF;
+    --ink:          #1A1A2E;
+    --ink-2:        #4A4A6A;
+    --ink-3:        #8A8AAA;
+    --bg:           #FFFFFF;
+    --tag-bg:       #F5F3FF;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(91,53,224,0.08);
+  }
+  .nav-logo {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple);
+    letter-spacing: -0.3px;
+  }
+
+  /* ── EYEBROW ── */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 24px;
+  }
+
+  /* ── HEADLINE ── */
+  h1.hero {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-align: center;
+    max-width: 640px;
+  }
+  h1.hero em {
+    font-style: normal;
+    color: var(--purple);
+  }
+
+  h2.question {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    text-align: center;
+    max-width: 540px;
+    margin-bottom: 48px;
+  }
+
+  /* ── OPTIONS ROW ── */
+  .options {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+
+  .opt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 20px 28px;
+    min-width: 160px;
+    background: var(--white);
+    border: 1.5px solid rgba(91,53,224,0.18);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+  }
+  .opt:hover {
+    border-color: var(--purple);
+    background: var(--purple-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(91,53,224,0.14);
+  }
+  .opt .opt-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .opt .opt-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .opt.soon {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .opt.soon:hover { transform: none; }
+
+  .soon-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: #F0F0F5;
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+
+  /* large 2-opt layout (screen 1) */
+  .options.two .opt {
+    min-width: 200px;
+    padding: 28px 36px;
+  }
+  .options.two .opt .opt-label {
+    font-size: 20px;
+  }
+
+  /* ── TRAIL ── */
+  .trail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .trail-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--purple);
+    background: var(--purple-soft);
+    border: 1px solid rgba(91,53,224,0.2);
+    border-radius: 100px;
+    padding: 5px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .trail-chip:hover { background: #E0D8FF; }
+  .trail-arrow {
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+
+  /* ── SCREEN 3 — GHAZAL ENVIRONMENT ── */
+  .env-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .env-title-block {
+    margin-bottom: 52px;
+  }
+
+  .ghazal-word {
+    font-size: clamp(56px, 9vw, 96px);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .ghazal-word em {
+    font-style: normal;
+    color: var(--purple);
+  }
+  .ghazal-devanagari {
+    font-family: 'Tiro Devanagari Hindi', serif;
+    font-size: 22px;
+    color: var(--ink-3);
+    margin-top: 10px;
+    letter-spacing: 0.01em;
+  }
+
+  .lang-question {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .lang-opts {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .lang-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px 24px;
+    min-width: 110px;
+    background: var(--white);
+    border: 1.5px solid rgba(91,53,224,0.18);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .lang-opt:hover {
+    border-color: var(--purple);
+    background: var(--purple-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(91,53,224,0.12);
+  }
+  .lang-opt .lang-native {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .lang-opt .lang-native.devanagari { font-family: 'Tiro Devanagari Hindi', serif; }
+  .lang-opt .lang-en { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* ── STAT STRIP (Pitch-style) ── */
+  .stat-strip {
+    display: flex;
+    gap: 48px;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(91,53,224,0.1);
+    justify-content: center;
+  }
+  .stat { text-align: left; }
+  .stat .num { font-size: 32px; font-weight: 800; color: var(--purple); letter-spacing: -0.04em; }
+  .stat .desc { font-size: 12px; color: var(--ink-3); margin-top: 4px; max-width: 120px; line-height: 1.5; }
+
+  /* ── LEGAL ── */
+  .legal-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 520px;
+    width: 100%;
+  }
+  .legal-sub {
+    font-size: 14px;
+    color: var(--ink-3);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 1.5px solid rgba(91,53,224,0.3);
+    border-radius: 6px;
+    margin-top: 1px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+  }
+  .check-text {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .legal-link {
+    color: var(--purple);
+    text-decoration: none;
+  }
+  .legal-link:hover { text-decoration: underline; }
+
+  .continue-btn {
+    padding: 14px 32px;
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: -0.01em;
+  }
+  .continue-btn:hover:not(:disabled) {
+    background: var(--purple-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(91,53,224,0.25);
+  }
+  .continue-btn:disabled {
+    background: #D0C9F0;
+    cursor: not-allowed;
+  }
+  .legal-fine {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+
+</style>
 </head>
-<body class="bg-pureWhite text-ink font-sans">
+<body>
 
-  <header class="border-b border-hairline">
-    <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-claret"></span>
-        <span class="font-bold tracking-tight">Red Panda Studio</span>
-      </div>
-      <a href="../index.html" class="text-sm text-slateMuted hover:text-ink">← Red Panda Publications</a>
+<nav>
+  <div class="nav-logo">Red Panda Studio</div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — WELCOME
+════════════════════════════════════════ -->
+<div class="screen active" id="s1">
+  <h1 class="hero">What are you<br><em>building today?</em></h1>
+
+  <div class="options two">
+    <div class="opt" onclick="goTo('s2-prose')">
+      <div class="opt-label">Prose</div>
+      <div class="opt-sub">Fiction, non-fiction, essays</div>
     </div>
-  </header>
+    <div class="opt" onclick="goTo('s2-poetry')">
+      <div class="opt-label">Poetry</div>
+      <div class="opt-sub">Ghazal, Nazm, Kavita &amp; more</div>
+    </div>
+  </div>
+</div>
 
-  <main class="max-w-4xl mx-auto px-6">
+<!-- ═══════════════════════════════════════
+     SCREEN 2A — POETRY CATEGORIES
+════════════════════════════════════════ -->
+<div class="screen" id="s2-poetry">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Poetry</div>
+  </div>
 
-    <!-- 1. What it is -->
-    <section class="py-16 sm:py-20 space-y-5">
-      <h1 class="text-4xl sm:text-5xl leading-[1.08]">
-        <span class="font-extrabold tracking-[-0.04em]">Your manuscript,</span><br>
-        <em class="font-fraunces italic font-light text-claret">ready for the printer.</em>
-      </h1>
-      <p class="text-lg text-slateMuted max-w-xl leading-relaxed">Upload a Word file in English or Hindi. Red Panda Studio lays out the pages, builds the cover and gives you files a printer can use.</p>
-      <div class="flex flex-wrap items-center gap-4">
-        <a href="make.html" class="px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Make your book →</a>
-        <span class="text-sm text-slateMuted"><b class="text-claret">Private beta</b> — you need an access code (each one works for a day). Below is a real book Red Panda Studio made.</span>
+  <h2 class="question">What form?</h2>
+
+  <div class="options">
+    <div class="opt" onclick="goTo('s3-ghazal')">
+      <div class="opt-label">Ghazal</div>
+      <div class="opt-sub">غزل — sher &amp; radif</div>
+    </div>
+    <div class="opt" onclick="goTo('s3-nazm')">
+      <div class="opt-label">Nazm</div>
+      <div class="opt-sub">نظم — free verse</div>
+    </div>
+    <div class="opt" onclick="goTo('s3-kavita')">
+      <div class="opt-label">Kavita</div>
+      <div class="opt-sub">कविता — Hindi poetry</div>
+    </div>
+    <div class="opt" onclick="goTo('s3-freeverse')">
+      <div class="opt-label">Free verse</div>
+      <div class="opt-sub">No fixed form</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2B — PROSE CATEGORIES
+════════════════════════════════════════ -->
+<div class="screen" id="s2-prose">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Prose</div>
+  </div>
+
+  <h2 class="question">What kind of prose?</h2>
+
+  <div class="options">
+    <div class="opt" onclick="goTo('s3-fiction')">
+      <div class="opt-label">Fiction</div>
+      <div class="opt-sub">Novel, short story</div>
+    </div>
+    <div class="opt" onclick="goTo('s3-nonfiction')">
+      <div class="opt-label">Non-fiction</div>
+      <div class="opt-sub">Memoir, essay, guide</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — GHAZAL ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-ghazal">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Ghazal</div>
+  </div>
+
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Gha<em>zal</em></div>
+      <div class="ghazal-devanagari">ग़ज़ल</div>
+    </div>
+
+    <div class="lang-question">Which language?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveAndGo('Ghazal','English','s4-legal')">
+        <div class="lang-native">English</div>
+        <div class="lang-en">EN</div>
       </div>
-    </section>
-
-    <!-- 2. Five steps -->
-    <section class="pb-12">
-      <ol class="grid grid-cols-5 gap-2 text-center text-sm">
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Import</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Proofread</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Pages</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Cover</li>
-        <li><div class="h-1 rounded-full bg-ink mb-3"></div>Download</li>
-      </ol>
-      <p class="mt-4 text-xs text-slateMuted text-center">
-        <span class="inline-block w-2 h-2 rounded-full bg-ink align-middle"></span> working
-        <span class="inline-block w-2 h-2 rounded-full bg-claret/40 align-middle ml-3"></span> basics working, more coming
-      </p>
-    </section>
-
-    <!-- 3. A real book, made by Red Panda Studio -->
-    <section class="pb-16 space-y-6">
-      <div class="flex flex-col sm:flex-row gap-6 sm:items-center">
-        <img src="books/jekyll-and-hyde/jekyll-and-hyde-cover.jpg" alt="Cover of The Strange Case of Dr. Jekyll and Mr. Hyde" class="w-28 rounded shadow-md">
-        <div class="space-y-1.5">
-          <p class="text-xs uppercase tracking-wider text-slateMuted">Made with Red Panda Studio</p>
-          <h2 class="text-2xl font-bold tracking-tight">The Strange Case of Dr. Jekyll and Mr. Hyde</h2>
-          <p class="text-slateMuted">Robert Louis Stevenson · 98 pages · paperback and ebook</p>
-        </div>
+      <div class="lang-opt" onclick="saveAndGo('Ghazal','Hindi','s4-legal')">
+        <div class="lang-native devanagari">हिन्दी</div>
+        <div class="lang-en">HI</div>
       </div>
-
-      <div class="inline-flex flex-wrap bg-subtleSurface p-1 rounded-lg text-sm" id="tool-tabs">
-        <button data-tool="import" class="px-3 py-1.5 rounded-md">1 Import</button>
-        <button data-tool="proof" class="px-3 py-1.5 rounded-md">2 Proofread</button>
-        <button data-tool="pages" class="px-3 py-1.5 rounded-md">3 Pages</button>
-        <button data-tool="cover" class="px-3 py-1.5 rounded-md">4 Cover</button>
-        <button data-tool="download" class="px-3 py-1.5 rounded-md">5 Download</button>
+      <div class="lang-opt" onclick="saveAndGo('Ghazal','Urdu','s4-legal')">
+        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
+        <div class="lang-en">UR</div>
       </div>
-
-      <div data-panel="import" class="tool-panel space-y-4">
-        <p class="text-lg">Found <strong>10 chapters</strong>, the title and the author, in a Word file with no heading styles at all.</p>
-        <ol class="grid sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm text-slateMuted list-decimal ml-5">
-          <li>Story of the Door</li><li>Search for Mr. Hyde</li><li>Dr. Jekyll Was Quite at Ease</li><li>The Carew Murder Case</li><li>Incident of the Letter</li>
-          <li>Remarkable Incident of Dr. Lanyon</li><li>Incident at the Window</li><li>The Last Night</li><li>Dr. Lanyon’s Narrative</li><li>Henry Jekyll’s Full Statement of the Case</li>
-        </ol>
-        <p class="text-sm text-slateMuted">Set aside, not printed: the earlier ebook’s <em>Imprint</em>, <em>Colophon</em> and <em>Uncopyright</em> pages.</p>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native">Bilingual</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
       </div>
+    </div>
+  </div>
+</div>
 
-      <div data-panel="proof" class="tool-panel hidden space-y-4">
-        <p class="text-lg"><strong>2 things to check.</strong> Nothing was changed. Red Panda Studio never rewrites your words by itself.</p>
-        <div class="space-y-3 text-sm">
-          <div class="rounded-xl border border-borderCrisp p-4"><p class="text-xs text-slateMuted mb-1">Remarkable Incident of Dr. Lanyon · “that” twice in a row</p><p>…Now <mark class="bg-claret/10 text-claret px-0.5 rounded">that that</mark> evil influence had been withdrawn…</p></div>
-          <div class="rounded-xl border border-borderCrisp p-4"><p class="text-xs text-slateMuted mb-1">Henry Jekyll’s Full Statement · “that” twice in a row</p><p>…And this again, <mark class="bg-claret/10 text-claret px-0.5 rounded">that that</mark> insurgent horror was knit to him…</p></div>
-        </div>
-        <p class="text-sm text-slateMuted">Both are correct as Stevenson wrote them.</p>
-        <a href="proofread.html" class="inline-block px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Open the proofread tool →</a>
-        <p class="text-xs text-slateMuted">Includes a practice text with English and Hindi mistakes, so you can see every kind of check.</p>
+<!-- ═══════════════════════════════════════
+     SCREEN 3B — NAZM ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-nazm">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Nazm</div>
+  </div>
+
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Na<em>zm</em></div>
+      <div class="ghazal-devanagari">नज़्म</div>
+    </div>
+
+    <div class="lang-question">Which language?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveAndGo('Nazm','English','s4-legal')">
+        <div class="lang-native">English</div>
+        <div class="lang-en">EN</div>
       </div>
-
-      <div data-panel="pages" class="tool-panel hidden space-y-4">
-        <div class="inline-flex bg-subtleSurface p-1 rounded-lg text-sm" id="spread-tabs">
-          <button data-img="books/jekyll-and-hyde/spread-opening.jpg" class="px-3 py-1.5 rounded-md">Opening pages</button>
-          <button data-img="books/jekyll-and-hyde/spread-chapter.jpg" class="px-3 py-1.5 rounded-md">Chapter start</button>
-          <button data-img="books/jekyll-and-hyde/spread-pages.jpg" class="px-3 py-1.5 rounded-md">Pages</button>
-        </div>
-        <img id="spread-img" src="books/jekyll-and-hyde/spread-opening.jpg" alt="Two facing pages from the book" class="w-full rounded-lg border border-hairline shadow-sm">
-        <p class="text-sm"><span class="font-semibold">✓ Ready for the printer</span> <span class="text-slateMuted">· 5.5 × 8.5 inch · contents with page numbers · chapters start on a right-hand page</span></p>
-        <div class="rounded-xl bg-subtleSurface p-4 flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm"><span class="font-semibold">Index (optional)</span> <span class="text-slateMuted">· pick names and terms; Red Panda Studio finds every page.</span></p>
-          <a href="index-maker.html" class="px-4 py-2 rounded-lg border border-borderCrisp hover:border-ink text-sm font-semibold">Make an index →</a>
-        </div>
+      <div class="lang-opt" onclick="saveAndGo('Nazm','Hindi','s4-legal')">
+        <div class="lang-native devanagari">हिन्दी</div>
+        <div class="lang-en">HI</div>
       </div>
-
-      <div data-panel="cover" class="tool-panel hidden space-y-4">
-        <img src="books/jekyll-and-hyde/jekyll-and-hyde-cover-wrap.jpg" alt="Full cover: back, spine and front" class="w-full rounded-lg shadow-sm">
-        <p class="text-sm"><span class="font-semibold">✓ Ready for the printer</span> <span class="text-slateMuted">· back, spine and front in one sheet · spine 5.6 mm, wide enough for the title. The red dashes only show where it is trimmed and folded.</span></p>
-<div class="rounded-xl bg-subtleSurface p-4 flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm"><span class="font-semibold">The author chooses the cover.</span> <span class="text-slateMuted">5 layouts × 6 colour sets. Nothing is printed until you pick one.</span></p>
-          <a href="cover-picker.html" class="px-4 py-2 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Choose your cover →</a>
-        </div>
+      <div class="lang-opt" onclick="saveAndGo('Nazm','Urdu','s4-legal')">
+        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
+        <div class="lang-en">UR</div>
       </div>
-
-      <div data-panel="download" class="tool-panel hidden space-y-5">
-        <div class="grid sm:grid-cols-2 gap-3 text-sm">
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde-complete-book.pdf" target="_blank" class="rounded-xl border border-borderCrisp hover:border-ink p-4"><div class="font-semibold">Complete book</div><div class="text-slateMuted text-xs mt-1">Cover, title page, copyright page and every chapter in one PDF, to read</div></a>
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde.epub" class="rounded-xl border border-borderCrisp hover:border-ink p-4"><div class="font-semibold">Ebook</div><div class="text-slateMuted text-xs mt-1">EPUB · checked, no errors</div></a>
-        </div>
-        <div class="rounded-xl bg-subtleSurface p-5 space-y-3">
-          <a href="books/jekyll-and-hyde/jekyll-and-hyde-all-files.zip" class="inline-block px-5 py-2.5 rounded-lg bg-ink hover:bg-inkHover text-pureWhite text-sm font-semibold">Download everything (.zip)</a>
-          <ul class="text-sm text-slateMuted space-y-1">
-            <li><span class="text-ink">Complete book</span> and <span class="text-ink">ebook</span></li>
-            <li><span class="text-ink">For your printer</span>: book pages and cover, with 3 mm bleed</li>
-            <li><span class="text-ink">For Amazon KDP</span>: paperback pages and cover in Amazon’s sizes, Kindle ebook and cover, and a details sheet to copy into the forms</li>
-          </ul>
-          <p class="text-xs text-slateMuted">No ISBN was given for this book, so no barcode was added. Amazon can add its own.</p>
-        </div>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native">Bilingual</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
       </div>
+    </div>
+  </div>
+</div>
 
-      <details class="text-sm text-slateMuted">
-        <summary class="inline-flex items-center gap-1.5 hover:text-ink"><span class="chev transition">›</span> What “ready for the printer” means</summary>
-        <ul class="mt-3 ml-5 space-y-1.5 list-disc">
-          <li>Every font is included in the file</li>
-          <li>Page size and the 3 mm trim edge are right on every page</li>
-          <li>Colours are print colours (CMYK), with no screen colours</li>
-          <li>Nothing is see-through, which printers can't handle</li>
-          <li>Pictures are sharp enough to print (300 DPI)</li>
-          <li>The file is marked as the PDF/X-1a print standard</li>
-        </ul>
-      </details>
-    </section>
+<!-- ═══════════════════════════════════════
+     SCREEN 3C — KAVITA ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-kavita">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Kavita</div>
+  </div>
 
-    <!-- 4. Spine calculator -->
-    <section class="pb-24">
-      <div class="rounded-2xl border border-borderCrisp p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-8 items-center">
-        <div class="sm:col-span-7 space-y-5">
-          <h2 class="text-2xl font-bold tracking-tight">How thick will my book be?</h2>
-          <p class="text-sm text-slateMuted">A quick calculator. When you make your book, you choose the size and paper in the last step and the cover is made to fit.</p>
-          <label class="block space-y-1.5"><span class="text-sm text-slateMuted">Pages</span>
-            <input id="pages-n" type="number" min="4" max="2000" step="2" value="120" class="w-full px-3 py-2.5 rounded-lg border border-borderCrisp bg-subtleSurface text-lg"></label>
-          <label class="block space-y-1.5"><span class="text-sm text-slateMuted">Paper</span>
-            <select id="paper" class="w-full px-3 py-2.5 rounded-lg border border-borderCrisp bg-subtleSurface"></select></label>
-          <div class="inline-flex bg-subtleSurface p-1 rounded-lg text-sm" id="binding-tabs">
-            <button data-v="0.5" class="px-4 py-1.5 rounded-md">Paperback</button>
-            <button data-v="6.0" class="px-4 py-1.5 rounded-md">Hardcover</button>
-          </div>
-        </div>
-        <div class="sm:col-span-5 text-center space-y-3">
-          <div class="flex items-stretch justify-center h-44">
-            <div class="w-20 rounded-l-sm" style="background:#182844"></div>
-            <div id="spine-vis" class="flex items-center justify-center transition-all" style="background:#0F1B30;color:#fff">
-              <span id="spine-text" class="[writing-mode:vertical-rl] text-[9px] font-bold tracking-[0.16em] uppercase">My Book</span>
-            </div>
-            <div class="w-20 rounded-r-sm" style="background:#182844"></div>
-          </div>
-          <div id="spine-mm" class="font-mono text-3xl"></div>
-          <p id="spine-msg" class="text-sm"></p>
-        </div>
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Ka<em>vita</em></div>
+      <div class="ghazal-devanagari">कविता</div>
+    </div>
+
+    <div class="lang-question">Which language?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveAndGo('Kavita','English','s4-legal')">
+        <div class="lang-native">English</div>
+        <div class="lang-en">EN</div>
       </div>
+      <div class="lang-opt" onclick="saveAndGo('Kavita','Hindi','s4-legal')">
+        <div class="lang-native devanagari">हिन्दी</div>
+        <div class="lang-en">HI</div>
+      </div>
+      <div class="lang-opt" onclick="saveAndGo('Kavita','Urdu','s4-legal')">
+        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
+        <div class="lang-en">UR</div>
+      </div>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native">Bilingual</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-      <details class="mt-4 text-sm">
-        <summary class="inline-flex items-center gap-1.5 text-slateMuted hover:text-ink"><span class="chev transition">›</span> Use my printer's numbers</summary>
-        <div class="mt-4 rounded-xl border border-borderCrisp p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <label class="space-y-1.5 block"><span class="text-slateMuted">Paper weight (GSM)</span><input id="gsm" type="number" min="20" max="400" placeholder="e.g. 70" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <label class="space-y-1.5 block"><span class="text-slateMuted">Bulk</span><input id="bulk" type="number" min="0.6" max="2.5" step="0.05" placeholder="e.g. 1.4" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <label class="space-y-1.5 block"><span class="text-slateMuted">or Pages per inch</span><input id="ppi" type="number" min="200" max="1500" placeholder="e.g. 444" class="w-full px-3 py-2 rounded-lg border border-borderCrisp bg-subtleSurface"></label>
-          <p class="sm:col-span-3 text-xs text-slateMuted">Fill in weight + bulk, <em>or</em> pages per inch. Your printer can give you either. Leave empty to use the paper above.</p>
-        </div>
-      </details>
-      <details class="mt-3 text-sm">
-        <summary class="inline-flex items-center gap-1.5 text-slateMuted hover:text-ink"><span class="chev transition">›</span> Compare all papers</summary>
-        <div id="compare" class="mt-4 rounded-xl border border-borderCrisp divide-y divide-hairline"></div>
-      </details>
-    </section>
-  </main>
+<!-- ═══════════════════════════════════════
+     SCREEN 3D — FREE VERSE ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-freeverse">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Free Verse</div>
+  </div>
 
-  <script src="paper-stocks.js"></script>
-  <script>
-    const el = (id) => document.getElementById(id);
-    const P = window.RP_PAPERS;
-    const MIN = 5.0;
-    const GROUPS = { thin: 'Thin', uncoated: 'Everyday (maplitho)', book: 'Book paper', premium: 'Premium', coated: 'Glossy / art paper' };
-    let allowance = 0.5;
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Free <em>Verse</em></div>
+    </div>
 
-    el('paper').innerHTML = Object.entries(GROUPS).map(([c, label]) =>
-      `<optgroup label="${label}">` + P.filter(p => p.category === c).map(p =>
-        `<option value="${p.id}" ${p.id === 'cream_bookwove_80' ? 'selected' : ''}>${p.label}</option>`).join('') + '</optgroup>').join('');
+    <div class="lang-question">Which language?</div>
 
-    function tabs(boxId, pick) {
-      document.querySelectorAll(`#${boxId} button`).forEach(b => {
-        const pad = boxId === 'binding-tabs' ? 'px-4' : 'px-3';
-        b.className = `${pad} py-1.5 rounded-md ` + (pick(b) ? 'bg-white shadow-sm font-semibold text-ink' : 'text-slateMuted hover:text-ink');
-      });
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveAndGo('Free Verse','English','s4-legal')">
+        <div class="lang-native">English</div>
+        <div class="lang-en">EN</div>
+      </div>
+      <div class="lang-opt" onclick="saveAndGo('Free Verse','Hindi','s4-legal')">
+        <div class="lang-native devanagari">हिन्दी</div>
+        <div class="lang-en">HI</div>
+      </div>
+      <div class="lang-opt" onclick="saveAndGo('Free Verse','Urdu','s4-legal')">
+        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
+        <div class="lang-en">UR</div>
+      </div>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native">Bilingual</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3E — FICTION ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-fiction">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Fiction</div>
+  </div>
+
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Fic<em>tion</em></div>
+    </div>
+
+    <div class="lang-question">What kind?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveProse('Fiction','Literary fiction')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Literary</div>
+        <div class="lang-en">fiction</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Fiction','Commercial fiction')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Commercial</div>
+        <div class="lang-en">fiction</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Fiction','Genre fiction')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Genre</div>
+        <div class="lang-en">fiction</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Fiction','Short stories')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Short</div>
+        <div class="lang-en">stories</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3F — NON-FICTION ENVIRONMENT
+════════════════════════════════════════ -->
+<div class="screen" id="s3-nonfiction">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Non-fiction</div>
+  </div>
+
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word">Non-<em>fiction</em></div>
+    </div>
+
+    <div class="lang-question">What kind?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveProse('Non-fiction','Memoir')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Memoir</div>
+        <div class="lang-en">personal</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Non-fiction','Essay collection')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Essays</div>
+        <div class="lang-en">collection</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Non-fiction','Guide / How-to')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Guide</div>
+        <div class="lang-en">how-to</div>
+      </div>
+      <div class="lang-opt" onclick="saveProse('Non-fiction','Academic')">
+        <div class="lang-native" style="font-size:15px; font-weight:600;">Academic</div>
+        <div class="lang-en">research</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 — LEGAL DECLARATION
+════════════════════════════════════════ -->
+<div class="screen" id="s4-legal">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" id="legal-trail-cat" onclick="goTo('s2-poetry')">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" id="legal-trail-env">Ghazal · Hindi</div>
+  </div>
+
+  <div class="legal-block">
+    <div class="eyebrow">Before you begin</div>
+    <h2 class="question" style="margin-bottom:12px;">A few things to confirm</h2>
+    <p class="legal-sub">This takes three seconds. We ask every author, every time.</p>
+
+    <div class="checks">
+      <div class="check-row" onclick="toggle('c1')">
+        <div class="check-box" id="c1"></div>
+        <span class="check-text">This is my original work. I wrote it.</span>
+      </div>
+      <div class="check-row" onclick="toggle('c2')">
+        <div class="check-box" id="c2"></div>
+        <span class="check-text">I have the right to publish this — no copyright conflicts, no plagiarism.</span>
+      </div>
+      <div class="check-row" onclick="toggle('c3')">
+        <div class="check-box" id="c3"></div>
+        <span class="check-text">I accept Red Panda's <span class="legal-link">terms of use</span>.</span>
+      </div>
+    </div>
+
+    <button class="continue-btn" id="continueBtn" disabled onclick="goTo('s5-studio')">
+      Continue to Studio →
+    </button>
+
+    <p class="legal-fine">Your declaration is timestamped and stored. <a href="#" class="legal-link">Learn why →</a></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5 — STUDIO PLACEHOLDER
+════════════════════════════════════════ -->
+<div class="screen" id="s5-studio">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" id="trail-type">Poetry</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" id="trail-subtype">Ghazal · Hindi</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip">Studio</div>
+  </div>
+  <div style="text-align:center; padding: 48px 24px;">
+    <div style="font-size:48px; margin-bottom:16px;">🐼</div>
+    <div class="eyebrow">Ready</div>
+    <h2 class="question" id="launch-heading">Launching Studio</h2>
+    <p style="color:var(--ink-3); font-size:15px; margin-bottom:32px;" id="launch-sub">Your workspace is being prepared</p>
+    <a id="launch-btn" href="app.html"
+      style="display:inline-block; background:#5B35E0; color:white; font-size:16px; font-weight:700;
+             padding:14px 32px; border-radius:50px; text-decoration:none; cursor:pointer;
+             transition: background 0.15s;">
+      Open Studio →
+    </a>
+    <p style="color:var(--ink-3); font-size:12px; margin-top:16px;"><a href="/" style="color:var(--ink-3);">← Red Panda Publications</a></p>
+  </div>
+</div>
+
+<script>
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (id === 's4-legal') { updateLegalTrail(); }
+    if (id === 's5-studio') { updateLaunchScreen(); }
+  }
+
+  function updateLegalTrail() {
+    try {
+      var type = localStorage.getItem('rp_type') || '';
+      var lang = localStorage.getItem('rp_language') || '';
+      var sub  = localStorage.getItem('rp_subtype') || '';
+      if (!type) return;
+      var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
+      var cat = isProse ? 'Prose' : 'Poetry';
+      var envBack = isProse ? 's2-prose' : 's2-poetry';
+      var envLabel = type + (lang ? ' · ' + lang : sub ? ' · ' + sub : '');
+      var catEl = document.getElementById('legal-trail-cat');
+      var envEl = document.getElementById('legal-trail-env');
+      if (catEl) { catEl.textContent = cat; catEl.onclick = function(){ goTo(envBack); }; }
+      if (envEl) { envEl.textContent = envLabel; }
+    } catch(e) {}
+  }
+
+  function updateLaunchScreen() {
+    try {
+      var type = localStorage.getItem('rp_type') || '';
+      var lang = localStorage.getItem('rp_language') || '';
+      var sub  = localStorage.getItem('rp_subtype') || '';
+      var label = type + (lang ? ' · ' + lang : sub ? ' · ' + sub : '');
+      var trailType = document.getElementById('trail-type');
+      var trailSub  = document.getElementById('trail-subtype');
+      var heading   = document.getElementById('launch-heading');
+      var subline   = document.getElementById('launch-sub');
+      if (type) {
+        var cat = ['Ghazal','Nazm','Kavita','Free Verse'].indexOf(type) >= 0 ? 'Poetry' : 'Prose';
+        trailType.textContent = cat;
+        trailSub.textContent  = label || type;
+        heading.textContent   = 'Launching Studio';
+        subline.textContent   = label + ' · 7-step workspace ready';
+      }
+    } catch(e) {}
+  }
+
+  function saveAndGo(type, lang, dest) {
+    try {
+      localStorage.setItem('rp_type', type);
+      if (lang) localStorage.setItem('rp_language', lang);
+      else localStorage.removeItem('rp_language');
+    } catch(e) {}
+    goTo(dest);
+  }
+
+  function saveProse(type, subtype) {
+    try {
+      localStorage.setItem('rp_type', type);
+      localStorage.setItem('rp_subtype', subtype);
+      localStorage.removeItem('rp_language');
+    } catch(e) {}
+    goTo('s4-legal');
+  }
+
+  var checked = {c1:false, c2:false, c3:false};
+
+  function toggle(id) {
+    checked[id] = !checked[id];
+    var box = document.getElementById(id);
+    if (checked[id]) {
+      box.style.background = '#5B35E0';
+      box.style.borderColor = '#5B35E0';
+      box.innerHTML = '<svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
+      box.style.background = 'white';
+      box.style.borderColor = 'rgba(91,53,224,0.3)';
+      box.innerHTML = '';
     }
-    function caliper() {
-      const g = +el('gsm').value, b = +el('bulk').value, ppi = +el('ppi').value;
-      if (ppi >= 200 && ppi <= 1500) return 50.8 / ppi;
-      if (g >= 20 && g <= 400 && b >= 0.6 && b <= 2.5) return g * b / 1000;
-      return P.find(p => p.id === el('paper').value).caliper_mm;
-    }
-    function update() {
-      const pages = Math.max(4, Math.min(2000, parseInt(el('pages-n').value, 10) || 4));
-      const leaves = Math.ceil(pages / 2);
-      const mm = leaves * caliper() + allowance;
-      const ok = mm >= MIN - 1e-9;
-      el('spine-mm').textContent = mm.toFixed(1) + ' mm';
-      el('spine-vis').style.width = Math.max(4, mm * 4) + 'px';
-      el('spine-text').style.visibility = ok ? 'visible' : 'hidden';
-      el('spine-msg').innerHTML = ok
-        ? '<span class="text-slateMuted">Thick enough to print the title on the spine.</span>'
-        : '<span class="text-claret">Too thin for spine text, so the spine stays plain.</span>';
-      el('compare').innerHTML = P.map(p => {
-        const s = leaves * p.caliper_mm + allowance;
-        return `<div class="px-4 py-2 flex justify-between"><span>${p.label}</span><span class="font-mono ${s >= MIN - 1e-9 ? '' : 'text-claret'}">${s.toFixed(1)} mm</span></div>`;
-      }).join('');
-    }
-    document.querySelectorAll('#binding-tabs button').forEach(b => b.onclick = () => {
-      allowance = parseFloat(b.dataset.v); tabs('binding-tabs', x => x === b); update();
-    });
-    document.querySelectorAll('#spread-tabs button').forEach(b => b.onclick = () => {
-      el('spread-img').src = b.dataset.img; tabs('spread-tabs', x => x === b);
-    });
-    function showTool(t) {
-      document.querySelectorAll('.tool-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== t));
-      tabs('tool-tabs', b => b.dataset.tool === t);
-    }
-    document.querySelectorAll('#tool-tabs button').forEach(b => b.onclick = () => showTool(b.dataset.tool));
-    showTool('import');
-    ['pages-n', 'paper', 'gsm', 'bulk', 'ppi'].forEach(id => el(id).addEventListener('input', update));
-    tabs('binding-tabs', b => b.dataset.v === '0.5');
-    tabs('spread-tabs', b => b.dataset.img.includes('opening'));
-    update();
-  </script>
+    var all = checked.c1 && checked.c2 && checked.c3;
+    var btn = document.getElementById('continueBtn');
+    btn.disabled = !all;
+    btn.style.background = all ? '#5B35E0' : '#D0C9F0';
+    btn.style.cursor = all ? 'pointer' : 'not-allowed';
+  }
+</script>
 </body>
 </html>

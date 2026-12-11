@@ -1017,8 +1017,8 @@
 <nav class="topnav">
   <div class="logo">Red Panda Studio</div>
   <div class="nav-divider"></div>
-  <div class="book-title">Untitled ghazal collection</div>
-  <div class="book-meta">Ghazal · Hindi</div>
+  <div class="book-title" id="rpBookTitle">Untitled ghazal collection</div>
+  <div class="book-meta" id="rpBookMeta">Ghazal · Hindi</div>
   <div class="nav-actions">
     <button class="btn-ghost">Save draft</button>
     <button class="btn-primary">Continue →</button>
@@ -1043,7 +1043,7 @@
         <div class="step-dot done"></div>
         <div class="step-info">
           <div class="step-name">Categorise</div>
-          <div class="step-desc">Ghazal · Hindi</div>
+          <div class="step-desc" id="rpStepMeta">Ghazal · Hindi</div>
         </div>
       </li>
 
@@ -1128,11 +1128,11 @@
         <div class="info-cards">
           <div class="info-card">
             <div class="info-card-label">Book type</div>
-            <div class="info-card-value"><span class="pill">Ghazal</span></div>
+            <div class="info-card-value"><span class="pill" id="rpTypePill">Ghazal</span></div>
           </div>
           <div class="info-card">
             <div class="info-card-label">Language</div>
-            <div class="info-card-value"><span class="pill">Hindi</span></div>
+            <div class="info-card-value"><span class="pill" id="rpLangPill">Hindi</span></div>
           </div>
         </div>
 
@@ -3484,5 +3484,41 @@
     .pv-keys { display: none; }
   }
 </style>
+
+<script>
+/* ── ENTRY FLOW HANDOFF ──────────────────────────────────────────────
+   Part 1 (index.html, Categorise) stores the author's choices in
+   localStorage on this same origin. Apply them here so the header,
+   sidebar and Step 1 cards show what they actually picked.          */
+(function () {
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  var type = get('rp_type');
+  var sub  = get('rp_subtype');
+  var lang = get('rp_language');
+
+  // Landed here without categorising: send them to the entry flow.
+  if (!type && !sub) { location.replace('index.html'); return; }
+
+  var label = sub || type;                       // e.g. "Ghazal", or "Prose"
+  var meta  = lang ? label + ' \u00b7 ' + lang : label;
+
+  function set(id, text) {
+    var el = document.getElementById(id);
+    if (el && text) el.textContent = text;
+  }
+
+  set('rpBookMeta', meta);
+  set('rpStepMeta', meta);
+  set('rpTypePill', label);
+  set('rpLangPill', lang || '\u2014');
+
+  var poetry = ['Ghazal', 'Nazm', 'Kavita', 'Poetry'].indexOf(label) >= 0;
+  set('rpBookTitle', get('rp_title') ||
+      ('Untitled ' + label.toLowerCase() + (poetry ? ' collection' : '')));
+
+  document.title = 'Red Panda Studio \u2014 ' + meta;
+})();
+</script>
 </body>
 </html>
