@@ -2722,7 +2722,7 @@
       var sub  = localStorage.getItem('rp_subtype') || '';
       if (!type) return;
 
-      var label = type + (lang ? ' - ' + lang : sub ? ' - ' + sub : '');
+      var label = (sub || type) + (lang ? ' \u00b7 ' + lang : '');
       var isProse    = ['Fiction','Non-fiction'].indexOf(type) >= 0;
       var isPoetry   = !isProse;
       var isGhazal   = type === 'Ghazal';
@@ -3508,7 +3508,7 @@
     if (el && text) el.textContent = text;
   }
 
-  set('rpBookMeta', meta);
+  /* #rpBookMeta is owned by loadEntryContext() above */
   set('rpStepMeta', meta);
   set('rpTypePill', label);
   set('rpLangPill', lang || '\u2014');
