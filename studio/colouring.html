@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Make a colouring book — Red Panda Studio</title>
+<script src="config.js"></script>
 <script src="access.js"></script>
 <script>RPAccess.guard("index.html");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,7 +241,6 @@ dialog::backdrop { background: rgba(20,22,26,.4); }
   <div class="dlg-f"><span>Photos from Unsplash: free to use and change, no credit needed in the book. Tap a photo to add it, tap again to remove it.</span><span class="right"><span id="q-msg"></span><button class="btn red small" id="q-done">Done</button></span></div>
 </dialog>
 
-<script src="config.js"></script>
 <script>
 const API = window.RW_API;
 const $ = (id) => document.getElementById(id);
