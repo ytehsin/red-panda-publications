@@ -770,6 +770,48 @@
 </div>
 
 <!-- ═══════════════════════════════════════
+     SCREEN 3C — PROSE LANGUAGE (shared by fiction and non-fiction)
+════════════════════════════════════════ -->
+<div class="screen" id="s3-prose-lang">
+  <div class="trail">
+    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
+    <div class="trail-arrow">›</div>
+    <div class="trail-chip" id="proseLangTrail">Fiction</div>
+  </div>
+
+  <div class="env-hero">
+    <div class="env-title-block">
+      <div class="eyebrow">Your environment</div>
+      <div class="ghazal-word" id="proseLangKind">Fiction</div>
+      <div class="ghazal-devanagari" id="proseLangSub">Literary fiction</div>
+    </div>
+
+    <div class="lang-question">Which language?</div>
+
+    <div class="lang-opts">
+      <div class="lang-opt" onclick="saveProseLang('English')">
+        <div class="lang-native">English</div>
+        <div class="lang-en">EN</div>
+      </div>
+      <div class="lang-opt" onclick="saveProseLang('Hindi')">
+        <div class="lang-native devanagari">हिन्दी</div>
+        <div class="lang-en">HI</div>
+      </div>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
+      </div>
+      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
+        <div class="lang-native">Bilingual</div>
+        <div class="lang-en"><span class="soon-badge">Soon</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
      SCREEN 4 — LEGAL DECLARATION
 ════════════════════════════════════════ -->
 <div class="screen" id="s4-legal">
@@ -896,8 +938,20 @@
     try {
       localStorage.setItem('rp_type', type);
       localStorage.setItem('rp_subtype', subtype);
-      localStorage.removeItem('rp_language');
     } catch(e) {}
+    // Prose asks for a language too. Without it a Hindi novel was carried
+    // through the whole studio as English.
+    var t = document.getElementById('proseLangTrail');
+    var k = document.getElementById('proseLangKind');
+    var u = document.getElementById('proseLangSub');
+    if (t) t.textContent = type;
+    if (k) k.textContent = type;
+    if (u) u.textContent = subtype;
+    goTo('s3-prose-lang');
+  }
+
+  function saveProseLang(lang) {
+    try { localStorage.setItem('rp_language', lang); } catch(e) {}
     goTo('s4-legal');
   }
 
