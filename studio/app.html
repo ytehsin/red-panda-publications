@@ -1197,9 +1197,9 @@
             <div class="sel-card-title">6 × 9″</div>
             <div class="sel-card-sub">Non-fiction · prose</div>
           </div>
-          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','8.5x8.5')">
+          <div class="sel-card soon" style="opacity:0.4; pointer-events:none;">
             <div class="sel-card-title">8.5 × 8.5″</div>
-            <div class="sel-card-sub">Illustrated</div>
+            <div class="sel-card-sub">Illustrated · <span class="soon-badge">Soon</span></div>
           </div>
         </div>
 
@@ -3685,7 +3685,8 @@
       rights_confirmed: true,          // the declaration in step 0 is this confirmation
       form: S.form || undefined
     };
-    try { var t = localStorage.getItem('rp_title'); if (t) body.title = t; } catch (e) {}
+    applyTypeset(body);     // step 2
+    applyDetails(body);     // step 4
 
     var r;
     try {
@@ -3732,6 +3733,44 @@
     building = false;
     allPills('<span class="dl-pill">Timed out</span>');
     toast('Still working', 'The book is taking unusually long. Try the download again shortly.');
+  }
+
+
+  // ── step 2: typeset ──────────────────────────────────────────────────
+  // The studio names page sizes by their inches; the engine has ids for them.
+  var TRIMS = {
+    '5x8':     'us_5x8',
+    '5.5x8.5': 'demy_5_5x8_5',
+    '6x9':     'us_6x9'
+    // 8.5x8.5 is square. Amazon does not print it for paperbacks, so the engine
+    // has no trim for it and the card is marked Soon rather than silently
+    // delivering a different size.
+  };
+
+  function applyTypeset(body) {
+    var t = (typeof typeset === 'object' && typeset) || {};
+    var trim = TRIMS[t.pageSize];
+    if (trim) body.trim = trim;
+    // Sher (or stanzas) per page is poetry only; the engine rejects it otherwise.
+    if (S && S.form === 'poetry' && t.sher) {
+      body.stanzas_per_page = Math.min(8, Math.max(1, t.sher));
+    }
+  }
+
+  // ── step 4: publishing details ───────────────────────────────────────
+  function applyDetails(body) {
+    var d = (typeof pubDetails === 'object' && pubDetails) || {};
+    if (d.title)  body.title  = d.title;
+    if (d.author) body.author = d.author;
+    if (d.isbn)   body.isbn   = d.isbn.replace(/[^0-9Xx]/g, '');
+    if (d.price) {
+      var n = parseFloat(String(d.price).replace(/[^0-9.]/g, ''));
+      if (!isNaN(n) && n > 0) body.price_inr = Math.round(n);
+    }
+    // The title also feeds the cover preview, so fall back to what step 0 stored.
+    if (!body.title) {
+      try { body.title = localStorage.getItem('rp_title') || undefined; } catch (e) {}
+    }
   }
 
   // every download button builds the one package the engine produces
