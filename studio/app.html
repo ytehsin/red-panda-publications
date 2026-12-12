@@ -3520,5 +3520,240 @@
   document.title = 'Red Panda Studio \u2014 ' + meta;
 })();
 </script>
+<script>
+/* ── ENGINE WIRING ─────────────────────────────────────────────────────────
+   Connects this UI to the Red Panda Studio engine — the same one make.html
+   drives. Replaces the simulated upload and download with the real session
+   API:  POST /api/sessions  ->  POST .../make  ->  poll  ->  GET .../download
+
+   The access pass is kept under the same localStorage key make.html uses, so
+   a code redeemed in either page works in both.                            */
+(function () {
+  var API = window.RW_API || 'https://redworm-api.onrender.com';
+  var S = null;                       // the live session, once a file is read
+  var PASS = null;
+  try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
+
+  // This UI and the engine name covers differently.
+  var LAYOUTS = {
+    'centered': 'field', 'top-title': 'monument', 'split': 'split',
+    'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit'
+  };
+  var COLOURS = {
+    'dawn': 'blush', 'forest': 'sage', 'ivory': 'paper',
+    'night': 'ink', 'rose': 'vermilion', 'slate': 'concrete'
+  };
+
+  function toast(t, m) {
+    if (typeof showToast === 'function') showToast(t, m); else console.log(t, m);
+  }
+  function call(path, opts) {
+    opts = opts || {};
+    if (PASS) {
+      opts.headers = Object.assign({ Authorization: 'Bearer ' + PASS }, opts.headers || {});
+    }
+    return fetch(API + path, opts);
+  }
+
+  // ── access ───────────────────────────────────────────────────────────
+  async function ensureAccess() {
+    try {
+      if (PASS && (await call('/api/access/check')).ok) return true;
+    } catch (e) { /* offline or asleep - fall through to the prompt */ }
+
+    var code = window.prompt(
+      'Red Panda Studio is in private beta.\n\nEnter your access code:'
+    );
+    if (!code) return false;
+    var r;
+    try {
+      r = await call('/api/access/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code.trim() })
+      });
+    } catch (e) {
+      toast('Cannot reach the engine', 'Check your connection and try again.');
+      return false;
+    }
+    if (!r.ok) {
+      var d = await r.json().catch(function () { return {}; });
+      toast('Access code', d.detail || 'That code was not accepted.');
+      return false;
+    }
+    PASS = (await r.json())['pass'];
+    try { localStorage.setItem('rw_pass', PASS); } catch (e) {}
+    return true;
+  }
+
+  // ── step 1: upload ───────────────────────────────────────────────────
+  var picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.docx,.txt,.epub';
+  picker.style.display = 'none';
+  document.body.appendChild(picker);
+
+  function setMeta(text) {
+    var el = document.getElementById('uploadFileMeta');
+    if (el) el.textContent = text;
+  }
+
+  async function sendFile(file) {
+    document.getElementById('uploadEmpty').style.display = 'none';
+    document.getElementById('uploadDone').style.display = 'block';
+    document.getElementById('uploadZone').classList.add('has-file');
+    document.getElementById('uploadFileName').textContent = file.name;
+    setMeta('Reading your manuscript…');
+
+    var fd = new FormData();
+    fd.append('file', file);
+    var r;
+    try {
+      r = await call('/api/sessions', { method: 'POST', body: fd });
+    } catch (e) {
+      setMeta('Could not reach the engine. It may be waking up — try again in a minute.');
+      return;
+    }
+    if (!r.ok) {
+      var err = await r.json().catch(function () { return {}; });
+      setMeta(err.detail || 'Red Panda Studio could not read this file.');
+      toast('Could not read it', err.detail || 'Try a .docx, .txt or .epub file.');
+      return;
+    }
+    S = await r.json();
+
+    var bits = [];
+    if (S.chapters && S.chapters.length) {
+      bits.push(S.chapters.length + (S.form === 'poetry' ? ' poems' : ' chapters'));
+    }
+    if (S.words) bits.push(S.words.toLocaleString() + ' words');
+    if (S.language) bits.push(S.language === 'hi' ? 'Hindi' : 'English');
+    setMeta('Found: ' + bits.join(' · '));
+
+    if (S.heartbeat_s) {
+      setInterval(function () {
+        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+      }, S.heartbeat_s * 1000);
+    }
+    toast('Manuscript read', 'Found ' + bits.join(', ') +
+      (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
+  }
+
+  picker.addEventListener('change', function () {
+    if (picker.files && picker.files[0]) sendFile(picker.files[0]);
+  });
+
+  window.simulateUpload = async function () {
+    if (document.getElementById('uploadDone').style.display !== 'none') return;
+    if (!(await ensureAccess())) return;
+    picker.click();
+  };
+
+  var originalReset = window.resetUpload;
+  window.resetUpload = function (e) {
+    S = null;
+    picker.value = '';
+    if (typeof originalReset === 'function') originalReset(e);
+  };
+
+  // drag and drop onto the same zone
+  var zone = document.getElementById('uploadZone');
+  if (zone) {
+    ['dragover', 'drop'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); });
+    });
+    zone.addEventListener('drop', async function (e) {
+      if (!e.dataTransfer.files || !e.dataTransfer.files[0]) return;
+      if (!(await ensureAccess())) return;
+      sendFile(e.dataTransfer.files[0]);
+    });
+  }
+
+  // ── step 7: make the book, then download it ──────────────────────────
+  function chosenCover() {
+    var c = (typeof coverState === 'object' && coverState) || {};
+    var layout = LAYOUTS[c.layout] || 'field';
+    // picture layouts need art on the session; fall back rather than fail
+    if ((layout === 'photo' || layout === 'picture') && !c.stockPhotoId && !c.imgFile) {
+      layout = 'block';
+    }
+    return layout + '/' + (COLOURS[c.colour] || 'ink');
+  }
+
+  function setPill(key, html) {
+    var el = document.getElementById('dl-' + key + '-status');
+    if (el) el.innerHTML = html;
+  }
+  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus', 'reveal'];
+  function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
+
+  var building = false;
+
+  async function buildAndDownload() {
+    if (!S) { toast('No manuscript yet', 'Upload your manuscript in step 1 first.'); return; }
+    if (building) return;
+    building = true;
+    allPills('<span class="dl-pill pending">Making…</span>');
+
+    var body = {
+      cover: chosenCover(),
+      rights_confirmed: true,          // the declaration in step 0 is this confirmation
+      form: S.form || undefined
+    };
+    try { var t = localStorage.getItem('rp_title'); if (t) body.title = t; } catch (e) {}
+
+    var r;
+    try {
+      r = await call('/api/sessions/' + S.id + '/make', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+    } catch (e) {
+      building = false; allPills('<span class="dl-pill">Failed</span>');
+      toast('Could not reach the engine', 'It may be waking up. Try again in a minute.');
+      return;
+    }
+    if (!r.ok) {
+      var err = await r.json().catch(function () { return {}; });
+      building = false; allPills('<span class="dl-pill">Failed</span>');
+      toast('Could not make the book', err.detail || 'Please check your choices.');
+      return;
+    }
+
+    // poll until the engine says it is done
+    for (var i = 0; i < 600; i++) {
+      await new Promise(function (res) { setTimeout(res, 2000); });
+      var st;
+      try { st = await (await call('/api/sessions/' + S.id)).json(); } catch (e) { continue; }
+      if (st.step) allPills('<span class="dl-pill pending">' + st.step + '</span>');
+      if (st.state === 'error') {
+        building = false; allPills('<span class="dl-pill">Failed</span>');
+        toast('Could not make the book', st.error || 'The engine reported a problem.');
+        return;
+      }
+      if (st.state === 'done') {
+        building = false;
+        allPills('<span class="dl-pill ready">Ready</span>');
+        var a = document.createElement('a');
+        a.href = API + '/api/sessions/' + S.id + '/download';
+        a.download = '';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('Your book is ready',
+          'One zip with the print PDF, EPUB, Amazon KDP set, printer files and cover.');
+        return;
+      }
+    }
+    building = false;
+    allPills('<span class="dl-pill">Timed out</span>');
+    toast('Still working', 'The book is taking unusually long. Try the download again shortly.');
+  }
+
+  // every download button builds the one package the engine produces
+  window.triggerDownload = function () { buildAndDownload(); };
+  window.triggerDownloadAll = function () { buildAndDownload(); };
+})();
+</script>
 </body>
+
 </html>
