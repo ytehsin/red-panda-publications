@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Panda Studio</title>
+<script src="access.js"></script>
+<script>RPAccess.guard("index.html");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -3532,8 +3534,7 @@
   var API = window.RW_API || 'https://redworm-api.onrender.com';
   var S = null;                       // the live session, once a file is read
   var beat = null;                    // heartbeat timer, cleared when the page closes
-  var PASS = null;
-  try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
+  var PASS = window.RPAccess ? RPAccess.pass() : null;
 
   // This UI and the engine name covers differently.
   var LAYOUTS = {
@@ -3557,34 +3558,14 @@
   }
 
   // ── access ───────────────────────────────────────────────────────────
+  // RPAccess.guard() has already sent anyone without a valid pass back to the
+  // gate, so by the time this page runs there is one. This only re-reads it and,
+  // if it has gone stale mid-session, returns the author to the gate.
   async function ensureAccess() {
-    try {
-      if (PASS && (await call('/api/access/check')).ok) return true;
-    } catch (e) { /* offline or asleep - fall through to the prompt */ }
-
-    var code = window.prompt(
-      'Red Panda Studio is in private beta.\n\nEnter your access code:'
-    );
-    if (!code) return false;
-    var r;
-    try {
-      r = await call('/api/access/redeem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code.trim() })
-      });
-    } catch (e) {
-      toast('Cannot reach the engine', 'Check your connection and try again.');
-      return false;
-    }
-    if (!r.ok) {
-      var d = await r.json().catch(function () { return {}; });
-      toast('Access code', d.detail || 'That code was not accepted.');
-      return false;
-    }
-    PASS = (await r.json())['pass'];
-    try { localStorage.setItem('rw_pass', PASS); } catch (e) {}
-    return true;
+    PASS = window.RPAccess ? RPAccess.pass() : PASS;
+    if (PASS) return true;
+    location.href = 'index.html';
+    return false;
   }
 
   // ── step 1: upload ───────────────────────────────────────────────────

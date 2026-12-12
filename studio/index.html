@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Panda Studio</title>
+<script src="config.js"></script>
+<script src="access.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -372,6 +374,42 @@
     line-height: 1.6;
   }
 
+
+  /* ── ACCESS GATE ── */
+  .code-row { margin-top: 38px; display: flex; gap: 10px; align-items: stretch; }
+  input.code {
+    width: 260px; padding: 16px 20px;
+    font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 600;
+    letter-spacing: 0.06em; text-align: center; text-transform: uppercase;
+    color: var(--ink); background: var(--white);
+    border: 1.5px solid rgba(91,53,224,0.18); border-radius: 14px;
+    outline: none; transition: all 0.18s ease;
+  }
+  input.code::placeholder { color: var(--purple-mid); font-weight: 500; letter-spacing: 0.08em; }
+  input.code:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--purple-soft); }
+  input.code.bad { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(255,107,71,0.12); }
+  button.go {
+    padding: 16px 26px; font-family: 'Inter', sans-serif; font-size: 15px;
+    font-weight: 700; color: var(--white); background: var(--purple);
+    border: none; border-radius: 14px; cursor: pointer; white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  button.go:hover:not(:disabled) { background: var(--purple-dark); }
+  button.go:disabled { opacity: 0.55; cursor: default; }
+  .msg {
+    margin-top: 16px; min-height: 22px; font-size: 13.5px; font-weight: 500;
+    text-align: center; display: flex; align-items: center; gap: 8px; color: var(--ink-3);
+  }
+  .msg.error { color: var(--coral); }
+  .msg.ok { color: var(--purple); }
+  .spinner {
+    width: 13px; height: 13px; border: 2px solid var(--purple-soft);
+    border-top-color: var(--purple); border-radius: 50%;
+    animation: spin 0.7s linear infinite; flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gate-foot { margin-top: 44px; font-size: 12.5px; color: var(--ink-3); text-align: center; line-height: 1.7; }
+  .gate-foot a { color: var(--ink-3); }
 </style>
 </head>
 <body>
@@ -383,7 +421,30 @@
 <!-- ═══════════════════════════════════════
      SCREEN 1 — WELCOME
 ════════════════════════════════════════ -->
-<div class="screen active" id="s1">
+<div class="screen active" id="s0-gate">
+  <h1 class="hero">You&#39;ll need an<br><em>access code</em></h1>
+
+  <p style="margin-top:18px; font-size:15px; line-height:1.6; color:var(--ink-3); text-align:center; max-width:420px;">
+    Red Panda Studio is in private beta. Each code works for one day
+    from the moment you first use it.
+  </p>
+
+  <div class="code-row">
+    <input class="code" id="gateCode" placeholder="RP-XXXX-XXXX" maxlength="12"
+           autocomplete="off" spellcheck="false" aria-label="Access code">
+    <button class="go" id="gateGo">Enter studio &rarr;</button>
+  </div>
+
+  <div class="msg" id="gateMsg"></div>
+
+  <p class="gate-foot">
+    Don&#39;t have one? Write to
+    <a href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a><br>
+    <a href="/">&larr; Red Panda Publications</a>
+  </p>
+</div>
+
+<div class="screen" id="s1">
   <h1 class="hero">What are you<br><em>building today?</em></h1>
 
   <div class="options two">
@@ -860,6 +921,68 @@
     btn.style.background = all ? '#5B35E0' : '#D0C9F0';
     btn.style.cursor = all ? 'pointer' : 'not-allowed';
   }
+/* ── ACCESS GATE ──────────────────────────────────────────────────────────
+   The first screen. A code is redeemed with the engine, which returns a signed
+   pass; it is stored and re-verified on every visit. Anyone already holding a
+   valid pass skips straight past this.                                      */
+(function () {
+  var input = document.getElementById('gateCode');
+  var go    = document.getElementById('gateGo');
+  var msg   = document.getElementById('gateMsg');
+  var slow  = null;
+
+  function show(kind, html) {
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+    msg.innerHTML = html;
+  }
+  function busy(on) {
+    go.disabled = on; input.disabled = on;
+    go.textContent = on ? 'Checking\u2026' : 'Enter studio \u2192';
+  }
+  function enter() { show('', ''); busy(false); input.value = ''; goTo('s1'); }
+
+  // Tidy as they type: RP-73K5-9N6B
+  input.addEventListener('input', function () {
+    var v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length > 2) v = v.slice(0, 2) + '-' + v.slice(2);
+    if (v.length > 7) v = v.slice(0, 7) + '-' + v.slice(7, 11);
+    input.value = v;
+    input.classList.remove('bad');
+    if (msg.classList.contains('error')) show('', '');
+  });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+
+  go.addEventListener('click', function () {
+    var code = input.value.trim();
+    if (!code) { input.focus(); input.classList.add('bad'); return; }
+    busy(true);
+    show('', '<span class="spinner"></span> Checking your code\u2026');
+    // The engine sleeps after 15 idle minutes. Say so rather than look frozen.
+    slow = setTimeout(function () {
+      show('', '<span class="spinner"></span> Waking the studio up \u2014 this can take a minute\u2026');
+    }, 3000);
+
+    RPAccess.redeem(code).then(function (problem) {
+      clearTimeout(slow);
+      if (!problem) {
+        show('ok', '\u2713 Welcome in.');
+        go.textContent = 'Opening\u2026';
+        setTimeout(enter, 500);
+        return;
+      }
+      busy(false);
+      input.classList.add('bad');
+      input.focus();
+      show('error', problem);
+    });
+  });
+
+  // Already have a valid pass? Don't ask again.
+  RPAccess.check().then(function (ok) {
+    if (ok === true) { enter(); } else { input.focus(); }
+  });
+})();
+
 </script>
 </body>
 </html>
