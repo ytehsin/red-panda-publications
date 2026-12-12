@@ -3531,6 +3531,7 @@
 (function () {
   var API = window.RW_API || 'https://redworm-api.onrender.com';
   var S = null;                       // the live session, once a file is read
+  var beat = null;                    // heartbeat timer, cleared when the page closes
   var PASS = null;
   try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
 
@@ -3624,14 +3625,17 @@
 
     var bits = [];
     if (S.chapters && S.chapters.length) {
-      bits.push(S.chapters.length + (S.form === 'poetry' ? ' poems' : ' chapters'));
+      var n = S.chapters.length;
+      bits.push(n + ' ' + (S.form === 'poetry' ? (n === 1 ? 'poem' : 'poems')
+                                               : (n === 1 ? 'chapter' : 'chapters')));
     }
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
     if (S.language) bits.push(S.language === 'hi' ? 'Hindi' : 'English');
     setMeta('Found: ' + bits.join(' · '));
 
     if (S.heartbeat_s) {
-      setInterval(function () {
+      if (beat) clearInterval(beat);
+      beat = setInterval(function () {
         call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
       }, S.heartbeat_s * 1000);
     }
@@ -3752,6 +3756,22 @@
   // every download button builds the one package the engine produces
   window.triggerDownload = function () { buildAndDownload(); };
   window.triggerDownloadAll = function () { buildAndDownload(); };
+
+  // The engine serves one book at a time. A session left open holds that slot and
+  // every other author is told the studio is busy, so give it back on the way out -
+  // the same DELETE make.html sends.
+  function release() {
+    if (beat) { clearInterval(beat); beat = null; }
+    if (!S) return;
+    var url = API + '/api/sessions/' + S.id;
+    try {
+      fetch(url, { method: 'DELETE', keepalive: true, headers: PASS
+        ? { Authorization: 'Bearer ' + PASS } : {} }).catch(function () {});
+    } catch (e) { /* leaving anyway */ }
+    S = null;
+  }
+  window.addEventListener('pagehide', release);
+  window.addEventListener('beforeunload', release);
 })();
 </script>
 </body>
