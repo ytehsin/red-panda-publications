@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Panda Studio</title>
+<script src="config.js"></script>
 <script src="access.js"></script>
 <script>RPAccess.guard("index.html");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="config.js"></script>
 <style>
   :root {
     --purple:      #5B35E0;
@@ -1185,13 +1185,15 @@
 
         <div class="field-label">Page size</div>
         <div class="selector-cards" id="pageSizeCards">
-          <div class="sel-card selected" onclick="selectCard('pageSizeCards',this,'pageSize','5x8')">
-            <div class="sel-card-title">5 × 8″</div>
-            <div class="sel-card-sub">Poetry · recommended</div>
-          </div>
-          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','5.5x8.5')">
+          <div class="sel-card selected" onclick="selectCard('pageSizeCards',this,'pageSize','5.5x8.5')">
             <div class="sel-card-title">5.5 × 8.5″</div>
-            <div class="sel-card-sub">Default · most books</div>
+            <div class="sel-card-sub">Demy octavo · recommended</div>
+          </div>
+          <!-- Un-grey this the moment redword PR #7 (the us_5x8 trim) is merged
+               and Render has redeployed. Until then the engine rejects 5 x 8. -->
+          <div class="sel-card soon" style="opacity:0.4; pointer-events:none;">
+            <div class="sel-card-title">5 × 8″</div>
+            <div class="sel-card-sub">Pocket · <span class="soon-badge">Soon</span></div>
           </div>
           <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','6x9')">
             <div class="sel-card-title">6 × 9″</div>
@@ -1276,9 +1278,9 @@
         <div class="qa-state" id="qa-ready">
           <div class="qa-run-card">
             <div class="qa-run-icon">🔍</div>
-            <div class="qa-run-title" id="qa-ready-title">Ready to scan</div>
-            <div class="qa-run-sub" id="qa-ready-sub">We will check language, radif consistency, Unicode integrity, and run a content moderation pass. Takes about 30 seconds.</div>
-            <button class="btn-qa-run" onclick="startQAScan()">Run QA scan →</button>
+            <div class="qa-run-title" id="qa-ready-title">Your report is ready</div>
+            <div class="qa-run-sub" id="qa-ready-sub">Spelling, grammar, punctuation, hidden characters and anything the print fonts cannot set.</div>
+            <button class="btn-qa-run" onclick="startQAScan()">See the report →</button>
           </div>
         </div>
 
@@ -1304,11 +1306,11 @@
             </div>
             <div class="qa-stat pass">
               <div class="qa-stat-num" id="qa-count-pass">0</div>
-              <div class="qa-stat-label">Checks passed</div>
+              <div class="qa-stat-label">Fixed already</div>
             </div>
             <div class="qa-stat info">
               <div class="qa-stat-num" id="qa-count-pages">0</div>
-              <div class="qa-stat-label">Pages est.</div>
+              <div class="qa-stat-label">Words</div>
             </div>
           </div>
 
@@ -1859,7 +1861,7 @@
     var blocks = parseInt((document.getElementById('qa-count-block') || {}).textContent || '0', 10) || 0;
     var flags  = parseInt((document.getElementById('qa-count-flag')  || {}).textContent || '0', 10) || 0;
     var passes = parseInt((document.getElementById('qa-count-pass')  || {}).textContent || '0', 10) || 0;
-    var pages  = (document.getElementById('qa-count-pages') || {}).textContent || '';
+    var words  = (document.getElementById('qa-count-pages') || {}).textContent || '';
     var now = new Date();
     var dateStr = now.toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' });
     var lines = [
@@ -1870,13 +1872,13 @@
       'Author:  ' + (author || '(unknown)'),
       'Type:    ' + (type || '(unset)') + (lang ? ' / ' + lang : ''),
       'Date:    ' + dateStr,
-      'Pages:   ' + (pages || 'est. unknown'),
+      'Words:   ' + (words || 'unknown'),
       '',
       'SUMMARY',
       '-------',
-      'Must fix:    ' + blocks,
-      'Suggestions: ' + flags,
-      'Passed:      ' + passes,
+      'Must fix:      ' + blocks,
+      'Suggestions:   ' + flags,
+      'Fixed already: ' + passes,
       '',
     ];
     var blockIssues = [];
@@ -2055,10 +2057,14 @@
     if (hasManuscript()) {
       document.getElementById('qa-no-manuscript').classList.remove('visible');
       document.getElementById('qa-ready').classList.add('visible');
-      var type = '';
-      try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
-      var envWord = type ? type.toLowerCase() : 'manuscript';
-      document.getElementById('qa-ready-sub').textContent = 'We will check language, radif consistency, Unicode integrity, and run a content moderation pass on your ' + envWord + '. Takes about 30 seconds.';
+      var sess  = qaSession();
+      var found = (sess && sess.proofreading && sess.proofreading.items) ? sess.proofreading.items.length : 0;
+      var auto  = (sess && sess.proofreading && sess.proofreading.auto_applied) || 0;
+      var sub = 'Spelling, grammar, punctuation, hidden characters and anything the print fonts cannot set.';
+      if (auto) sub += ' ' + auto + ' safe fix' + (auto !== 1 ? 'es were' : ' was') + ' already applied.';
+      sub += found ? ' ' + found + ' finding' + (found !== 1 ? 's' : '') + ' need your decision.'
+                   : ' Nothing needs your decision.';
+      document.getElementById('qa-ready-sub').textContent = sub;
       if (qaState.ran) {
         document.getElementById('qa-ready').classList.remove('visible');
         document.getElementById('qa-results').classList.add('visible');
@@ -2070,120 +2076,195 @@
   }
 
   function startQAScan() {
+    var sess = qaSession();
+    if (!sess || !sess.proofreading) {
+      showToast('Nothing read yet', 'Upload your manuscript in step 1, then come back.');
+      return;
+    }
     document.getElementById('qa-ready').classList.remove('visible');
     document.getElementById('qa-scanning').classList.add('visible');
+    document.getElementById('qa-scan-label').textContent = 'Opening the report...';
+    document.getElementById('qa-scan-sub').textContent = 'Your manuscript was checked while it was being read.';
 
-    var type = '';
-    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
-    var isGhazal = type === 'Ghazal';
-    var isHindi = (function(){ try { return localStorage.getItem('rp_language') === 'Hindi'; } catch(e){ return false; } })();
-
-    var scanSteps = [
-      ['Checking Unicode integrity...', 'Scanning for broken Devanagari conjuncts and legacy characters'],
-      ['Checking structure...', isGhazal ? 'Scanning radif consistency across all sher' : 'Scanning stanza and line structure'],
-      ['Language check...', 'Spelling, punctuation, repeated words'],
-      ['Content moderation...', 'Running content safety pass'],
-      ['Finalising report...', 'Collating issues by severity']
-    ];
-    var step = 0;
-    function nextStep() {
-      if (step >= scanSteps.length) {
-        document.getElementById('qa-scanning').classList.remove('visible');
-        renderQAResults(type, isGhazal, isHindi);
-        return;
-      }
-      document.getElementById('qa-scan-label').textContent = scanSteps[step][0];
-      document.getElementById('qa-scan-sub').textContent = scanSteps[step][1];
-      step++;
-      setTimeout(nextStep, 900);
-    }
-    setTimeout(nextStep, 300);
+    // Pull the real text too, so "Open full book" shows this book and not a sample.
+    pvLoadText().then(function () {
+      document.getElementById('qa-scanning').classList.remove('visible');
+      renderQAResults();
+    });
   }
 
-  function renderQAResults(type, isGhazal, isHindi) {
-    var isUrdu      = (function(){ try { return localStorage.getItem('rp_language') === 'Urdu'; } catch(e){ return false; } })();
-    var isProse     = ['Fiction','Non-fiction'].indexOf(type) >= 0;
-    var isPoetry    = !isProse;
-    var isDevanagari = isHindi || (type === 'Kavita') || (type === 'Nazm' && isHindi);
+  // The one engine category that genuinely stops a print file.
+  var QA_BLOCKING = "Characters the fonts can't print";
 
-    var blockIssues = [];
-    var flagIssues  = [];
+  // {finding id: 'change' | 'keep'} -- sent to the engine as proof_choices on build.
+  var qaChoices = {};
+  // {row element id: the group of findings that row stands for}
+  var qaGroupByRow = {};
+
+  // The live session lives inside the engine-wiring block at the foot of the page.
+  function qaSession() {
+    return (window.RWSession && window.RWSession.get()) || null;
+  }
+
+  // A new manuscript means a new report: drop everything held for the old one.
+  function qaResetForNewManuscript() {
+    qaChoices = {};
+    qaGroupByRow = {};
+    qaState = { ran: false, issues: [] };
+    pvRealParas = null;
+    ['qa-sec-block', 'qa-sec-flag', 'qa-sec-mod'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    ['qa-sec-block-body', 'qa-sec-flag-body', 'qa-sec-mod-body'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = '';
+    });
+    var clear = document.getElementById('qa-all-clear');
+    if (clear) clear.style.display = 'none';
+    var actions = document.getElementById('qa-actions-row');
+    if (actions) actions.style.display = '';
+    var results = document.getElementById('qa-results');
+    if (results) results.classList.remove('visible');
+  }
+
+  function qaEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Turn the engine's proofreading report into rows the panel can draw.
+  // The same finding often repeats (13 straight quotes in one chapter is normal),
+  // so identical findings become one row the author decides once, with a count.
+  function qaRowsFromEngine() {
+    var sess = qaSession();
+    var rep = (sess && sess.proofreading) || {};
+    var items = rep.items || [];
+    var groups = {};
+    var order = [];
+    items.forEach(function (it) {
+      var fixable = it.kind === 'fix' && it.replacement !== null && it.replacement !== undefined;
+      var isBlocker = it.category === QA_BLOCKING;
+      var key = (isBlocker ? 'B' : 'F') + '|' + (it.category || '') + '|' + (it.message || '');
+      var g = groups[key];
+      if (!g) {
+        g = groups[key] = {
+          key: key,
+          rowKey: (isBlocker ? 'b' : 'f') + order.length,
+          ids: [],
+          sections: [],
+          title: it.category || 'Suggestion',
+          desc: it.message || '',
+          // the first occurrence is what we show the words for
+          before: it.before || '',
+          original: it.original || '',
+          after: it.after || '',
+          replacement: fixable ? it.replacement : null,
+          fixable: fixable && !isBlocker,
+          type: isBlocker ? 'block' : 'flag'
+        };
+        order.push(g);
+      }
+      g.ids.push(it.id);
+      var sec = it.section || 'Untitled section';
+      if (g.sections.indexOf(sec) < 0) g.sections.push(sec);
+    });
+    order.forEach(function (g) {
+      g.count = g.ids.length;
+      g.loc = g.sections.slice(0, 3).join(', ')
+            + (g.sections.length > 3 ? ' and ' + (g.sections.length - 3) + ' more' : '');
+    });
+    return {
+      blockers: order.filter(function (g) { return g.type === 'block'; }),
+      flags:    order.filter(function (g) { return g.type === 'flag'; }),
+      autoApplied: rep.auto_applied || 0,
+      total: items.length
+    };
+  }
+
+  // The author's own words around the finding, with the bit in question marked.
+  function qaExcerpt(row) {
+    if (!row.original && !row.before && !row.after) return '';
+    var mid = '<span style="background:#FEF3C7;border-bottom:2px solid #D97706;padding:0 2px;">'
+            + qaEsc(row.original) + '</span>';
+    var out = qaEsc(row.before) + mid + qaEsc(row.after);
+    if (row.fixable) {
+      out += '<div style="margin-top:6px;color:#166534;">&rarr; <strong>'
+           + qaEsc(row.replacement) + '</strong></div>';
+    }
+    if (row.count > 1) {
+      out += '<div style="margin-top:6px;font-family:inherit;font-size:12px;color:#78716C;">'
+           + 'First of ' + row.count + ' places. One decision covers all of them.</div>';
+    }
+    return '<div class="qa-excerpt" style="font-family:Georgia,\'Tiro Devanagari Hindi\',serif;'
+         + 'font-size:13px;line-height:1.75;background:#FAFAF9;border-left:3px solid #E7E5E4;'
+         + 'padding:8px 10px;margin:6px 0;border-radius:4px;">' + out + '</div>';
+  }
+
+  function renderQAResults() {
+    var r = qaRowsFromEngine();
+    var blockIssues = r.blockers;
+    var flagIssues  = r.flags;
     var modIssues   = [];
 
-    // ── Script/encoding issues ──
-    if (isDevanagari || isHindi) {
-      blockIssues.push({ title: 'Legacy font characters detected', desc: '3 characters appear to use Kruti Dev encoding rather than Unicode Devanagari. These will not render correctly in print.', loc: 'Pages 4, 17, 31' });
-    }
-    if (isUrdu) {
-      blockIssues.push({ title: 'Broken Nastaliq sequence', desc: '2 words contain Unicode characters outside the standard Nastaliq range. These may not render in Nastaliq fonts.', loc: 'Pages 6, 22' });
-    }
-
-    // ── Poetry-specific issues ──
-    if (isGhazal) {
-      flagIssues.push({ title: 'Radif mismatch on sher 14', desc: 'The ending word on line 2 of sher 14 does not match the established radif pattern.', loc: 'Poem 3, sher 14' });
-      flagIssues.push({ title: 'Maqta not detected', desc: 'No sher containing the pen name was found. Traditionally the last sher of a ghazal includes the poet\'s takhallus.', loc: 'Poem 7' });
-    }
-    if (type === 'Nazm') {
-      flagIssues.push({ title: 'Uneven stanza lengths', desc: '3 nazms have significantly different line counts across stanzas. If intentional, ignore this.', loc: 'Poems 2, 9, 14' });
-    }
-    if (type === 'Kavita') {
-      flagIssues.push({ title: 'Mixed metre detected', desc: 'Poem 11 appears to mix structured and free metre. If intentional, ignore this suggestion.', loc: 'Poem 11' });
-    }
-
-    // ── Prose-specific issues ──
-    if (isProse) {
-      flagIssues.push({ title: 'Inconsistent chapter heading style', desc: '2 chapters use "Chapter X" headings while the rest use titled headings only. Pick one style throughout.', loc: 'Chapters 3, 7' });
-      flagIssues.push({ title: 'Orphaned line at chapter break', desc: 'The last line of Chapter 5 is a single word on a new page. Consider rephrasing to prevent the widow.', loc: 'Chapter 5, last page' });
-      if (type === 'Non-fiction') {
-        flagIssues.push({ title: 'Broken cross-reference', desc: '1 "See Chapter X" reference points to a chapter number that does not exist in the current structure.', loc: 'Chapter 4, para 3' });
-      }
-    }
-
-    // ── Universal language/style issues ──
-    if (isPoetry) {
-      var repeatedWord = isHindi ? '"aahista"' : (isUrdu ? '"dhire"' : '"softly"');
-      flagIssues.push({ title: 'Repeated word', desc: repeatedWord + ' appears 3 times in consecutive lines. Consider varying.', loc: 'Poem 5, lines 8-10' });
-      flagIssues.push({ title: 'Inconsistent punctuation', desc: 'Some poems end lines with a full stop, others do not. Pick one style throughout.', loc: 'Multiple poems' });
-    } else {
-      flagIssues.push({ title: 'Repeated word within paragraph', desc: '"however" appears 4 times in a single paragraph. Consider varying.', loc: 'Chapter 2, para 7' });
-      flagIssues.push({ title: 'Inconsistent quotation marks', desc: 'Mix of straight and curly quotes detected. These will be normalised during typesetting.', loc: 'Multiple chapters' });
-    }
-
     qaState.ran = true;
-    qaState.issues = blockIssues.concat(flagIssues).concat(modIssues);
+    qaState.issues = blockIssues.concat(flagIssues);
+    qaChoices = {};
+    qaGroupByRow = {};
 
-    var passCount = isProse ? (blockIssues.length === 0 ? 12 : 10) : (isDevanagari ? 11 : 14);
-    document.getElementById('qa-count-block').textContent = blockIssues.length;
-    document.getElementById('qa-count-flag').textContent = flagIssues.length;
-    document.getElementById('qa-count-pass').textContent = passCount;
-    document.getElementById('qa-count-pages').textContent = '96';
+    // Blockers are counted per place; suggestions per decision the author has to make.
+    var blockPlaces = blockIssues.reduce(function (n, g) { return n + g.count; }, 0);
+    document.getElementById('qa-count-block').textContent = blockPlaces;
+    document.getElementById('qa-count-flag').textContent  = flagIssues.length;
+    document.getElementById('qa-count-pass').textContent  = r.autoApplied;
+    var sess = qaSession();
+    document.getElementById('qa-count-pages').textContent =
+      (sess && typeof sess.words === 'number') ? sess.words.toLocaleString('en-IN') : '--';
 
-    function renderIssues(containerId, issues, type) {
+    function renderIssues(containerId, issues, kind) {
       var el = document.getElementById(containerId);
       el.innerHTML = '';
-      issues.forEach(function(issue, i) {
-        var id = containerId + '-issue-' + i;
-        var iconClass = type === 'block' ? 'X' : type === 'mod' ? '?' : '!';
-        var iconBg = type === 'block' ? '#FEE2E2' : type === 'mod' ? '#EDE9FE' : '#FEF3C7';
-        var iconColor = type === 'block' ? '#DC2626' : type === 'mod' ? '#7C3AED' : '#D97706';
+      issues.forEach(function (g) { qaGroupByRow[containerId + '-' + g.rowKey] = g; });
+      issues.forEach(function (issue) {
+        var rowId = containerId + '-' + issue.rowKey;
+        var iconClass = kind === 'block' ? 'X' : kind === 'mod' ? '?' : '!';
+        var iconBg    = kind === 'block' ? '#FEE2E2' : kind === 'mod' ? '#EDE9FE' : '#FEF3C7';
+        var iconColor = kind === 'block' ? '#DC2626' : kind === 'mod' ? '#7C3AED' : '#D97706';
         var row = document.createElement('div');
         row.className = 'qa-issue-row';
-        row.id = id;
+        row.id = rowId;
+        var actions;
+        if (kind === 'block') {
+          // Nothing to accept: the characters have to change in the manuscript itself.
+          actions = '<div class="qa-issue-loc" style="color:#DC2626;">'
+                  + 'Fix this in your manuscript and upload it again.</div>';
+        } else if (issue.fixable) {
+          var allWord = issue.count > 1 ? 'Accept all ' + issue.count : 'Accept the fix';
+          actions = '<div class="qa-issue-actions">'
+                  + '<button class="qa-btn qa-btn-accept" onclick="qaDecide(\'' + rowId + '\',\'change\')">' + allWord + '</button>'
+                  + '<button class="qa-btn qa-btn-skip" onclick="qaDecide(\'' + rowId + '\',\'keep\')">Keep as is</button>'
+                  + '</div>';
+        } else {
+          actions = '<div class="qa-issue-actions">'
+                  + '<button class="qa-btn qa-btn-skip" onclick="qaDecide(\'' + rowId + '\',\'keep\')">Got it</button>'
+                  + '</div>';
+        }
+        var titleText = qaEsc(issue.title)
+          + (issue.count > 1 ? ' <span style="font-weight:600;color:#78716C;">&times;' + issue.count + '</span>' : '');
         row.innerHTML =
           '<div class="qa-issue-icon" style="background:' + iconBg + ';color:' + iconColor + ';width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">' + iconClass + '</div>' +
           '<div class="qa-issue-body">' +
-            '<div class="qa-issue-title">' + issue.title + '</div>' +
-            '<div class="qa-issue-desc">' + issue.desc + '</div>' +
-            '<div class="qa-issue-loc">' + issue.loc + '</div>' +
-            '<div class="qa-issue-actions">' +
-              (type !== 'block' ? '<button class="qa-btn qa-btn-accept" onclick="acceptIssue(\'' + id + '\')">Accept</button>' : '') +
-              '<button class="qa-btn qa-btn-skip" onclick="skipIssue(\'' + id + '\')">Ignore</button>' +
-              (type === 'mod' ? '<button class="qa-btn qa-btn-dispute" onclick="disputeIssue(\'' + id + '\')">Dispute</button>' : '') +
-            '</div>' +
+            '<div class="qa-issue-title">' + titleText + '</div>' +
+            '<div class="qa-issue-desc">' + qaEsc(issue.desc) + '</div>' +
+            qaExcerpt(issue) +
+            '<div class="qa-issue-loc">' + qaEsc(issue.loc) + '</div>' +
+            actions +
           '</div>';
         el.appendChild(row);
       });
     }
+
 
     if (blockIssues.length > 0) {
       document.getElementById('qa-sec-block').style.display = '';
@@ -2208,29 +2289,47 @@
     document.getElementById('qa-results').classList.add('visible');
   }
 
-  function acceptIssue(id) {
-    var row = document.getElementById(id);
-    if (row) { row.style.opacity = '0.4'; row.style.pointerEvents = 'none'; row.querySelector('.qa-issue-title').style.textDecoration = 'line-through'; }
-    showToast('Accepted', 'Issue marked as resolved.');
-  }
-  function skipIssue(id) {
-    var row = document.getElementById(id);
-    if (row) { row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; }
-    showToast('Ignored', 'Issue skipped.');
-  }
-  function disputeIssue(id) {
-    var row = document.getElementById(id);
-    if (row) { row.style.border = '2px solid #7C3AED'; }
-    showToast('Disputed', 'Flagged as false positive. Admin will review.');
-  }
-  function acceptAllQA() {
-    document.querySelectorAll('.qa-issue-row').forEach(function(r) {
-      r.style.opacity = '0.4';
-      r.style.pointerEvents = 'none';
-      var t = r.querySelector('.qa-issue-title');
+  function qaMarkRow(rowId, choice) {
+    var row = document.getElementById(rowId);
+    if (!row) return;
+    row.style.pointerEvents = 'none';
+    row.style.opacity = choice === 'change' ? '0.45' : '0.35';
+    if (choice === 'change') {
+      var t = row.querySelector('.qa-issue-title');
       if (t) t.style.textDecoration = 'line-through';
+    }
+  }
+
+  // One decision covers every place that finding occurs.
+  // The engine applies the ids marked 'change' and leaves the rest of the text alone.
+  function qaDecide(rowId, choice) {
+    var g = qaGroupByRow[rowId];
+    if (!g) return;
+    g.ids.forEach(function (id) { qaChoices[id] = choice; });
+    qaMarkRow(rowId, choice);
+    if (choice === 'change') {
+      showToast(g.count > 1 ? g.count + ' places will be changed' : 'Will be changed',
+                'Applied when you build the book.');
+    } else {
+      showToast('Left as you wrote it', 'Your text stays as it is.');
+    }
+  }
+
+  function acceptAllQA() {
+    var places = 0;
+    Object.keys(qaGroupByRow).forEach(function (rowId) {
+      var g = qaGroupByRow[rowId];
+      if (!g || g.type !== 'flag' || !g.fixable) return;
+      g.ids.forEach(function (id) { qaChoices[id] = 'change'; });
+      places += g.count;
+      qaMarkRow(rowId, 'change');
     });
-    showToast('All suggestions accepted', 'Your manuscript is ready for typesetting.');
+    if (places === 0) {
+      showToast('Nothing to apply', 'None of these suggest a specific replacement.');
+    } else {
+      showToast(places + ' fix' + (places !== 1 ? 'es' : '') + ' accepted',
+                'Applied when you build the book.');
+    }
   }
   function toggleQASection(bodyId) {
     var body = document.getElementById(bodyId);
@@ -2267,7 +2366,9 @@
   }
 
   // ── TYPESET ──────────────────────────────────
-  var typeset = { pageSize: '5x8', density: 'standard', font: 'Tiro Devanagari Hindi', sher: 7 };
+  // 5.5 x 8.5in (demy octavo) is the Indian trade standard for poetry and prose alike —
+  // it is what Rekhta Publications print their ghazal and nazm collections at.
+  var typeset = { pageSize: '5.5x8.5', density: 'standard', font: 'Tiro Devanagari Hindi', sher: 7 };
 
   function selectCard(groupId, el, key, val) {
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
@@ -2561,7 +2662,7 @@
     var rvQA    = document.getElementById('rv-qa');
     if (rvTitle) rvTitle.textContent = title || '-';
     if (rvType)  rvType.textContent  = type + (lang ? ' - ' + lang : '');
-    if (rvSize)  rvSize.textContent  = typeset.pageSize || '5x8';
+    if (rvSize)  rvSize.textContent  = typeset.pageSize || '5.5x8.5';
     if (rvDens)  rvDens.textContent  = typeset.density || 'Standard';
     if (rvPages) rvPages.textContent = isProse ? '~180' : '~96';
     if (rvCover) rvCover.textContent = coverState.layout + ', ' + coverState.colour;
@@ -2766,13 +2867,8 @@
         typesetSub.textContent = 'We\'ve pre-set this for a ' + type.toLowerCase() + (lang ? ' (' + lang + ')' : '') + ' book. Review or customise.';
       }
 
-      // Page size default: prose → 5.5×8.5; poetry stays 5×8
-      if (isProse) {
-        document.querySelectorAll('#pageSizeCards .sel-card').forEach(function(c){ c.classList.remove('selected'); });
-        var cards = document.querySelectorAll('#pageSizeCards .sel-card');
-        if (cards[1]) cards[1].classList.add('selected');
-        typeset.pageSize = '5.5x8.5';
-      }
+      // Page size: 5.5 x 8.5in is the default for every category now, so there is
+      // nothing to switch here. Authors can still pick another size themselves.
 
       // Font section: show/hide/relabel based on language
       var fontSection = document.getElementById('fontSection');
@@ -3069,8 +3165,36 @@
     document.getElementById('pv-undo-btn') && (document.getElementById('pv-undo-btn').style.display = pvUndoStack.length ? '' : 'none');
   }
 
+  var pvRealParas = null;   // this book's own paragraphs, once fetched from the engine
+
+  // Fetch the book's real text, so the full-book view shows this manuscript
+  // and the moderation pass reads the author's words rather than a sample.
+  function pvLoadText() {
+    var sess = qaSession();
+    if (!sess || !sess.id) return Promise.resolve(false);
+    if (pvRealParas) return Promise.resolve(true);
+    var pass = window.RWSession ? window.RWSession.pass() : null;
+    return fetch(window.RWSession.api() + '/api/sessions/' + sess.id + '/text', {
+      headers: pass ? { Authorization: 'Bearer ' + pass } : {}
+    }).then(function (r) {
+      if (!r.ok) return false;
+      return r.json().then(function (data) {
+        var out = [];
+        (data.sections || []).forEach(function (sec) {
+          if (sec.title) { out.push(sec.title); out.push(''); }
+          (sec.paras || []).forEach(function (p) { out.push(p.text || ''); });
+          out.push('');
+        });
+        while (out.length && out[out.length - 1] === '') out.pop();
+        if (!out.length) return false;
+        pvRealParas = out;
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
   function pvGetParas() {
-    return SAMPLE_MANUSCRIPT_LINES;
+    return pvRealParas || SAMPLE_MANUSCRIPT_LINES;
   }
 
   function openProofreadView() {
@@ -3534,6 +3658,14 @@
   var API = window.RW_API || 'https://redworm-api.onrender.com';
   var S = null;                       // the live session, once a file is read
   var beat = null;                    // heartbeat timer, cleared when the page closes
+
+  // The session lives in here, but the QA panel above needs to read it.
+  // Accessors rather than a copy, so it never goes stale.
+  window.RWSession = {
+    get:  function () { return S; },
+    api:  function () { return API; },
+    pass: function () { return PASS; }
+  };
   var PASS = window.RPAccess ? RPAccess.pass() : null;
 
   // This UI and the engine name covers differently.
@@ -3603,6 +3735,7 @@
       return;
     }
     S = await r.json();
+    qaResetForNewManuscript();
 
     var bits = [];
     if (S.chapters && S.chapters.length) {
@@ -3611,7 +3744,9 @@
                                                : (n === 1 ? 'chapter' : 'chapters')));
     }
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
-    if (S.language) bits.push(S.language === 'hi' ? 'Hindi' : 'English');
+    if (S.language) {
+      bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
+    }
     setMeta('Found: ' + bits.join(' · '));
 
     if (S.heartbeat_s) {
@@ -3637,6 +3772,7 @@
   var originalReset = window.resetUpload;
   window.resetUpload = function (e) {
     S = null;
+    qaResetForNewManuscript();
     picker.value = '';
     if (typeof originalReset === 'function') originalReset(e);
   };
@@ -3686,6 +3822,7 @@
       form: S.form || undefined
     };
     applyTypeset(body);     // step 2
+    applyProof(body);       // step 3
     applyDetails(body);     // step 4
 
     var r;
@@ -3755,6 +3892,21 @@
     if (S && S.form === 'poetry' && t.sher) {
       body.stanzas_per_page = Math.min(8, Math.max(1, t.sher));
     }
+  }
+
+  // ── step 3: the author's decisions on the proofreading findings ──────
+  function applyProof(body) {
+    var choices = (typeof qaChoices === 'object' && qaChoices) || {};
+    var out = {};
+    var any = false;
+    for (var id in choices) {
+      if (!Object.prototype.hasOwnProperty.call(choices, id)) continue;
+      if (choices[id] !== 'change' && choices[id] !== 'keep') continue;
+      out[id] = choices[id];
+      any = true;
+    }
+    // Findings left undecided are simply not sent: the engine leaves those alone.
+    if (any) body.proof_choices = out;
   }
 
   // ── step 4: publishing details ───────────────────────────────────────
