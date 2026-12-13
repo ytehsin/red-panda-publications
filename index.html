@@ -134,20 +134,6 @@
   .mark-card h3{font-size:27px;font-weight:500;margin:10px 0 10px}
   .mark-card p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
 
-  /* ── Languages: a typographic statement, flat ───────────────────── */
-  .langs{display:grid;gap:0;border-top:1px solid var(--rule);margin-top:6px}
-  .lang{display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1px solid var(--rule)}
-  .lang b{font:600 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;
-          color:var(--purple);width:84px;flex:0 0 auto}
-  /* Devanagari and Arabic have no capitals, and letter-spacing breaks Arabic
-     joining — so those two labels are set in their own script instead. */
-  .lang b.hi,.lang b.ur{font-size:15px;letter-spacing:0;text-transform:none;font-weight:400}
-  .lang b.hi{font-family:"Tiro Devanagari Hindi",var(--serif)}
-  .lang b.ur{font-family:var(--serif);font-size:16px}
-  .lang span{font-family:var(--serif);font-size:25px;line-height:1.45;color:var(--ink)}
-  .lang .hi{font-family:"Tiro Devanagari Hindi",var(--serif)}
-  .lang .ur{direction:rtl;font-size:26px}
-
   /* ── Services ───────────────────────────────────────────────────── */
   .svc-grid{display:grid;gap:0;border-top:1px solid var(--rule)}
   @media(min-width:880px){.svc-grid{grid-template-columns:1fr 1fr}}
@@ -233,9 +219,7 @@
 <!-- ══════════════ MASTHEAD ══════════════ -->
 <header class="site">
   <div class="wrap hrow">
-    <a href="#" class="mark" onclick="go('home');return false">
-      <span class="glyph"><i></i></span> Red&nbsp;Panda
-    </a>
+    <a href="#" class="mark" onclick="go('home');return false">Red&nbsp;Panda</a>
     <nav class="main" id="nav">
       <button onclick="go('books')"   data-tab="books">Books</button>
       <button onclick="go('authors')" data-tab="authors">Authors</button>
@@ -302,18 +286,6 @@
           <div class="n">iii.</div><h3>Open to new voices</h3>
           <p>A reading window kept open year-round, for unagented work.</p>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Three languages, set rather than described -->
-  <section class="band">
-    <div class="wrap">
-      <div class="shead rv"><h2>Published in <em>three scripts</em></h2></div>
-      <div class="langs">
-        <div class="lang rv"><b>English</b><span>Stories worth keeping.</span></div>
-        <div class="lang rv"><b class="hi">हिन्दी</b><span class="hi">कहानियाँ जो रह जाती हैं।</span></div>
-        <div class="lang rv"><b class="ur">اردو</b><span class="ur">وہ کہانیاں جو رہ جاتی ہیں۔</span></div>
       </div>
     </div>
   </section>
