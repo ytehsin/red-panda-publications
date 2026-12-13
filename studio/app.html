@@ -2874,14 +2874,17 @@
       var fontSection = document.getElementById('fontSection');
       var fontLabel = document.getElementById('fontLabel');
       if (fontSection) {
-        if (isEnglish && isProse) {
-          fontSection.style.display = 'none'; // English prose: no Devanagari font picker needed
+        // The list holds Devanagari faces, so it is only shown where one of them
+        // will actually be used. English prose is set in Newsreader; Urdu is set in
+        // Noto Nastaliq Urdu, the only Nastaliq face the engine has — offering a
+        // choice there would be a choice that changes nothing.
+        if ((isEnglish && isProse) || isUrdu) {
+          fontSection.style.display = 'none';
         } else {
           fontSection.style.display = '';
           if (fontLabel) {
-            if (isUrdu)       fontLabel.textContent = 'Urdu / Nastaliq font';
-            else if (isHindi) fontLabel.textContent = 'Hindi font';
-            else              fontLabel.textContent = 'Script font';
+            if (isHindi) fontLabel.textContent = 'Hindi font';
+            else         fontLabel.textContent = 'Devanagari font';
           }
         }
       }
@@ -3884,6 +3887,14 @@
     // delivering a different size.
   };
 
+  // The picker shows the face's real name; the engine knows it by a key.
+  var FONTS = {
+    'Tiro Devanagari Hindi': 'tiro_devanagari_hindi',
+    'Noto Serif Devanagari': 'noto_serif_devanagari',
+    'Martel':                'martel',
+    'Hind':                  'hind'
+  };
+
   function applyTypeset(body) {
     var t = (typeof typeset === 'object' && typeset) || {};
     var trim = TRIMS[t.pageSize];
@@ -3891,6 +3902,14 @@
     // Sher (or stanzas) per page is poetry only; the engine rejects it otherwise.
     if (S && S.form === 'poetry' && t.sher) {
       body.stanzas_per_page = Math.min(8, Math.max(1, t.sher));
+    }
+    // The font list is hidden for English prose and for Urdu, where no Devanagari
+    // face is used; don't send a choice the book cannot honour.
+    var section = document.getElementById('fontSection');
+    var shown = section && section.style.display !== 'none';
+    if (shown && FONTS[t.font]) body.font = FONTS[t.font];
+    if (t.density === 'tight' || t.density === 'standard' || t.density === 'wide') {
+      body.density = t.density;
     }
   }
 
