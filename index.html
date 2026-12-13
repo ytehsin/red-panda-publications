@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Red Panda Publications — Books, beautifully made</title>
-<meta name="description" content="An independent literary press in New Delhi. Fiction, poetry, ghazals, essays and translation — and Red Panda Studio, the workbench that makes them.">
+<title>Red Panda Publications — Stories worth keeping</title>
+<meta name="description" content="An independent literary press in New Delhi. Fiction, poetry, ghazals, essays and translation, in English, Hindi and Urdu.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
 
 <!-- Layout utilities. showroom.js injects markup that uses these classes, so this
      stylesheet stays. Every colour and font in it is re-themed just below. -->
@@ -18,25 +18,22 @@
 
 <style>
   /* ─────────────────────────────────────────────────────────────────
-     Red Panda Studio design tokens — the same values as studio/app.html
+     Red Panda — the Studio's purple, set in the house's own type.
+     Headings Cormorant Garamond, interface Inter (DESIGN_DIRECTION.md).
+     Flat colour throughout: no gradients, no glows, no tinted shadows.
      ───────────────────────────────────────────────────────────────── */
   :root{
     --purple:#5B35E0; --purple-dark:#3D1FAD; --purple-soft:#EEE9FF; --purple-mid:#C4B5FD;
     --coral:#FF6B47;
     --ink:#1A1A2E; --ink-2:#4A4A6A; --ink-3:#8A8AAA;
-    --bg:#F9F8FF; --white:#fff;
-    --line:#E7E4F5;
-    --r:18px;
-    --shadow:0 1px 2px rgba(26,26,46,.04), 0 12px 32px -12px rgba(91,53,224,.18);
-    --shadow-lg:0 2px 4px rgba(26,26,46,.05), 0 28px 60px -20px rgba(91,53,224,.28);
+    --paper:#FFFFFF; --rule:#E4E1EE;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   }
 
-  /* ── Re-theme the built utility sheet. These are the only colour and font
-        classes showroom.js and the page use; everything else in home.css is
-        geometry and stays as it is. ───────────────────────────────────────── */
-  html, body, .font-sans, .font-fraunces, .font-playfair, .font-reader{
-    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif !important;
-  }
+  /* ── Re-theme the built utility sheet ───────────────────────────── */
+  html,body,.font-sans{font-family:var(--sans) !important}
+  .font-fraunces,.font-playfair,.font-reader{font-family:var(--serif) !important}
   .font-mono{font-family:ui-monospace,"SF Mono",Menlo,monospace !important}
   .text-ink,.text-\[\#141414\]{color:var(--ink) !important}
   .text-ink\/90{color:rgba(26,26,46,.9) !important}
@@ -45,225 +42,195 @@
   .text-slateMuted\/80{color:rgba(74,74,106,.8) !important}
   .text-slateMuted\/60{color:rgba(74,74,106,.6) !important}
   .text-pureWhite,.text-white{color:#fff !important}
-  .bg-ink,.group:hover .group-hover\:bg-claret{background-color:var(--purple) !important}
+  .bg-ink,.group:hover .group-hover\:bg-claret,.bg-claret{background-color:var(--purple) !important}
   .hover\:bg-inkHover:hover{background-color:var(--purple-dark) !important}
-  .bg-claret{background-color:var(--purple) !important}
-  .bg-subtleSurface{background-color:var(--bg) !important}
+  .bg-subtleSurface{background-color:#FAFAFD !important}
   .bg-pureWhite{background-color:#fff !important}
   .border-borderCrisp,.border-hairline,.divide-hairline>:not([hidden])~:not([hidden]),
-  .md\:divide-hairline>:not([hidden])~:not([hidden]){border-color:var(--line) !important}
+  .md\:divide-hairline>:not([hidden])~:not([hidden]){border-color:var(--rule) !important}
   .border-ink,.hover\:border-ink:hover,.focus\:border-ink:focus{border-color:var(--purple) !important}
   .border-claret,.border-claret\/50,.border-claret\/35{border-color:var(--purple-mid) !important}
   .accent-ink{accent-color:var(--purple) !important}
-  .selection\:bg-ink::selection,.selection\:bg-ink ::selection{background-color:var(--purple) !important}
-  ::selection{background:var(--purple);color:#fff}
+  ::selection{background:var(--purple-soft);color:var(--ink)}
 
-  /* ── Page shell ─────────────────────────────────────────────────── */
+  /* ── Shell ──────────────────────────────────────────────────────── */
   *{box-sizing:border-box}
-  body{margin:0;background:var(--white);color:var(--ink);
-       font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
   a{color:inherit;text-decoration:none}
-  h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:.95;font-weight:800}
-  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--purple)}
+  h1,h2,h3{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:-.005em;line-height:1.08}
+  .eyebrow{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.2em;
+           text-transform:uppercase;color:var(--purple)}
+  .rule{height:1px;background:var(--rule);border:0;margin:0}
 
-  /* buttons */
+  /* a quiet ornament, in place of a gradient */
+  .orn{display:flex;align-items:center;gap:14px;color:var(--purple-mid);font-size:13px}
+  .orn::before,.orn::after{content:"";height:1px;background:var(--rule);flex:1}
+
   .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;
-       font:600 14px/1 Inter,sans-serif;padding:14px 22px;border-radius:999px;transition:.2s}
-  .btn-p{background:var(--purple);color:#fff;box-shadow:0 8px 20px -8px rgba(91,53,224,.6)}
-  .btn-p:hover{background:var(--purple-dark);transform:translateY(-2px)}
-  .btn-g{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-  .btn-g:hover{box-shadow:inset 0 0 0 1.5px var(--purple);color:var(--purple)}
+       font:600 13px/1 var(--sans);letter-spacing:.02em;padding:13px 24px;border-radius:2px;transition:.18s}
+  .btn-p{background:var(--purple);color:#fff}
+  .btn-p:hover{background:var(--purple-dark)}
+  .btn-g{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+  .btn-g:hover{border-color:var(--purple);color:var(--purple)}
+  .lnk{font:600 13px var(--sans);color:var(--purple);border-bottom:1px solid var(--purple-mid);
+       padding-bottom:2px;transition:.18s}
+  .lnk:hover{border-bottom-color:var(--purple)}
 
-  /* ── Header ─────────────────────────────────────────────────────── */
-  header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.82);
-              backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-  .hrow{display:flex;align-items:center;justify-content:space-between;height:68px}
-  .mark{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.03em;font-size:17px}
-  .glyph{width:30px;height:30px;border-radius:9px;background:var(--purple);position:relative;flex:0 0 auto}
-  .glyph::before,.glyph::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+  /* ── Masthead ───────────────────────────────────────────────────── */
+  header.site{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:1px solid var(--rule)}
+  .hrow{display:flex;align-items:center;justify-content:space-between;height:78px}
+  .mark{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-weight:700;
+        font-size:25px;letter-spacing:.01em}
+  .glyph{width:28px;height:28px;border-radius:3px;background:var(--purple);position:relative;flex:0 0 auto}
+  .glyph::before,.glyph::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;
        background:var(--coral);top:5px}
-  .glyph::before{left:5px} .glyph::after{right:5px}
-  .glyph i{position:absolute;inset:11px 8px 6px;background:#fff;border-radius:0 0 9px 9px}
-  nav.main{display:none;gap:4px}
-  @media(min-width:900px){nav.main{display:flex}}
-  nav.main button{background:none;border:0;cursor:pointer;padding:9px 14px;border-radius:999px;
-       font:600 14px Inter,sans-serif;color:var(--ink-2);transition:.18s}
-  nav.main button:hover{color:var(--purple);background:var(--purple-soft)}
-  nav.main button[aria-current="true"]{color:var(--purple);background:var(--purple-soft)}
-  .hcta{display:flex;align-items:center;gap:10px}
-  .beta{font:700 9px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;
-        background:var(--coral);color:#fff;padding:4px 7px;border-radius:5px}
-  #burger{display:block;background:none;border:0;cursor:pointer;padding:8px}
-  @media(min-width:900px){#burger{display:none}}
-  #drawer{display:none;border-top:1px solid var(--line);background:#fff}
+  .glyph::before{left:4px} .glyph::after{right:4px}
+  .glyph i{position:absolute;inset:11px 7px 5px;background:#fff;border-radius:0 0 3px 3px}
+  nav.main{display:none;gap:30px}
+  @media(min-width:860px){nav.main{display:flex}}
+  nav.main button{background:none;border:0;cursor:pointer;padding:4px 0;color:var(--ink-2);
+       font:600 11px var(--sans);letter-spacing:.17em;text-transform:uppercase;
+       border-bottom:1.5px solid transparent;transition:.18s}
+  nav.main button:hover{color:var(--purple)}
+  nav.main button[aria-current="true"]{color:var(--purple);border-bottom-color:var(--purple)}
+  #burger{display:block;background:none;border:0;cursor:pointer;padding:8px;color:var(--ink)}
+  @media(min-width:860px){#burger{display:none}}
+  #drawer{display:none;border-top:1px solid var(--rule)}
   #drawer.open{display:block}
-  #drawer button{display:block;width:100%;text-align:left;background:none;border:0;
-       padding:15px 24px;font:600 15px Inter,sans-serif;border-bottom:1px solid var(--line);cursor:pointer}
+  #drawer button{display:block;width:100%;text-align:left;background:none;border:0;padding:16px 28px;
+       font:600 11px var(--sans);letter-spacing:.17em;text-transform:uppercase;
+       border-bottom:1px solid var(--rule);cursor:pointer;color:var(--ink-2)}
 
-  /* ── Hero ───────────────────────────────────────────────────────── */
-  .hero{position:relative;overflow:hidden;background:var(--bg)}
-  .hero-mesh{position:absolute;inset:0;pointer-events:none;opacity:.9}
-  .blob{position:absolute;border-radius:50%;filter:blur(70px);animation:drift 22s ease-in-out infinite}
-  .b1{width:460px;height:460px;background:rgba(91,53,224,.26);top:-150px;left:-110px}
-  .b2{width:380px;height:380px;background:rgba(255,107,71,.18);bottom:-150px;right:6%;animation-delay:-7s}
-  .b3{width:320px;height:320px;background:rgba(196,181,253,.38);top:34%;right:34%;animation-delay:-13s}
-  @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}
-    33%{transform:translate(42px,-30px) scale(1.09)}
-    66%{transform:translate(-30px,26px) scale(.94)}}
-  .grid-lines{position:absolute;inset:0;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),
-                     linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:64px 64px;mask-image:radial-gradient(circle at 50% 40%,#000,transparent 72%);
-    -webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 72%);opacity:.55}
-  .hero-in{position:relative;display:grid;gap:40px;padding:84px 0 92px;align-items:center}
-  @media(min-width:980px){.hero-in{grid-template-columns:1.05fr .95fr;padding:104px 0 112px}}
-  h1.big{font-size:clamp(46px,9vw,92px);letter-spacing:-.05em;line-height:.88}
-  h1.big em{font-style:normal;color:var(--purple);position:relative;white-space:nowrap}
-  h1.big em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.1em;
-       background:var(--coral);opacity:.9;border-radius:2px;
-       transform:scaleX(0);transform-origin:left;animation:swipe 1s .5s cubic-bezier(.2,.9,.2,1) forwards}
-  @keyframes swipe{to{transform:scaleX(1)}}
-  .hero p.lede{margin:22px 0 30px;font-size:17px;line-height:1.55;color:var(--ink-2);max-width:30ch}
-  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
-  .hero-stage{display:flex;justify-content:center;align-items:center;min-height:340px}
-  .hero-stage #hero-3d-mount{filter:drop-shadow(0 32px 50px rgba(26,26,46,.26))}
+  /* ── Hero: flat paper, no mesh ──────────────────────────────────── */
+  .hero{border-bottom:1px solid var(--rule)}
+  .hero-in{display:grid;gap:52px;padding:86px 0 90px;align-items:center}
+  @media(min-width:980px){.hero-in{grid-template-columns:1.1fr .9fr;padding:104px 0 108px}}
+  h1.big{font-size:clamp(50px,8vw,88px);font-weight:500;line-height:1.02;letter-spacing:-.015em}
+  h1.big em{font-style:italic;color:var(--purple)}
+  .hero p.lede{margin:26px 0 32px;font-family:var(--serif);font-size:22px;line-height:1.5;
+       color:var(--ink-2);max-width:34ch}
+  .hero-stage{display:flex;justify-content:center;align-items:center;min-height:330px}
 
-  /* little numeric band under the hero */
-  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
-  .ticker-in{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line)}
-  @media(min-width:760px){.ticker-in{grid-template-columns:repeat(4,1fr)}}
-  .tcell{background:#fff;padding:26px 22px}
-  .tnum{font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--purple)}
-  .tlab{font-size:12px;font-weight:600;color:var(--ink-3);margin-top:3px}
-
-  /* ── Generic section furniture ──────────────────────────────────── */
-  section.band{padding:88px 0}
-  .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:34px;flex-wrap:wrap}
-  .shead h2{font-size:clamp(30px,4.6vw,46px)}
+  /* ── Section furniture ──────────────────────────────────────────── */
+  section.band{padding:84px 0;border-bottom:1px solid var(--rule)}
+  .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;
+         margin-bottom:38px;flex-wrap:wrap}
+  .shead h2{font-size:clamp(34px,4.4vw,48px);font-weight:500}
+  .shead h2 em{font-style:italic;color:var(--purple)}
   .pills{display:flex;flex-wrap:wrap;gap:8px}
 
-  /* ── Three marks (minimal text, big numerals) ───────────────────── */
-  .trio{display:grid;gap:18px}
+  /* ── Three marks, set as a classical three-column rule ──────────── */
+  .trio{display:grid;gap:0;border-top:1px solid var(--rule)}
   @media(min-width:860px){.trio{grid-template-columns:repeat(3,1fr)}}
-  .mark-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);
-       padding:30px 26px 28px;overflow:hidden;transition:.25s}
-  .mark-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--purple-mid)}
-  .mark-card .n{font-size:64px;font-weight:900;letter-spacing:-.06em;color:var(--purple-soft);line-height:.8}
-  .mark-card h3{font-size:21px;margin:14px 0 8px}
-  .mark-card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
-  .mark-card svg{position:absolute;top:24px;right:22px;width:26px;height:26px;stroke:var(--purple);
-       fill:none;stroke-width:1.6;opacity:.8}
-
-  /* ── Studio band ────────────────────────────────────────────────── */
-  .studio{background:var(--ink);color:#fff;border-radius:0;position:relative;overflow:hidden}
-  .studio::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;
-       background:radial-gradient(circle,rgba(91,53,224,.65),transparent 68%);top:-250px;right:-160px}
-  .studio::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;
-       background:radial-gradient(circle,rgba(255,107,71,.32),transparent 68%);bottom:-220px;left:-120px}
-  .studio-in{position:relative;display:grid;gap:40px;padding:88px 0;align-items:center}
-  @media(min-width:940px){.studio-in{grid-template-columns:1fr 1fr}}
-  .studio h2{font-size:clamp(32px,5vw,52px);color:#fff}
-  .studio h2 em{font-style:normal;color:var(--purple-mid)}
-  .studio p{color:rgba(255,255,255,.72);font-size:16px;line-height:1.6;margin:18px 0 28px;max-width:34ch}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
-  .chip{font:600 12px Inter,sans-serif;padding:8px 13px;border-radius:999px;
-        background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16)}
-  /* the three-language proof, drawn not described */
-  .langs{display:grid;gap:12px}
-  .lang{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.055);
-        border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 18px}
-  .lang b{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-          color:var(--purple-mid);width:62px;flex:0 0 auto}
-  .lang span{font-size:19px;line-height:1.5}
-  .lang .ur{direction:rtl;font-size:21px}
-
-  /* ── Services (bottom) ──────────────────────────────────────────── */
-  .svc{background:var(--bg);border-top:1px solid var(--line)}
-  .svc-grid{display:grid;gap:18px}
-  @media(min-width:880px){.svc-grid{grid-template-columns:1fr 1fr}}
-  .svc-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);
-       padding:34px 30px;overflow:hidden;transition:.25s;display:flex;flex-direction:column}
-  .svc-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
-  .svc-card.live{border-color:var(--purple-mid)}
-  .svc-card .tag{position:absolute;top:22px;right:22px;font:700 9.5px/1 Inter,sans-serif;
-       letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
-  .tag.on{background:var(--purple);color:#fff}
-  .tag.soon{background:var(--purple-soft);color:var(--purple-dark)}
-  .svc-ico{width:46px;height:46px;border-radius:13px;background:var(--purple-soft);
-       display:flex;align-items:center;justify-content:center;margin-bottom:20px}
-  .svc-ico svg{width:24px;height:24px;stroke:var(--purple);fill:none;stroke-width:1.7}
-  .svc-card h3{font-size:25px;margin-bottom:10px}
-  .svc-card p{margin:0 0 22px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:40ch}
-  .svc-card .foot{margin-top:auto}
-  .svc-card.soon-card{background:linear-gradient(170deg,#fff,var(--purple-soft))}
-  .svc-card.soon-card .svc-ico{background:#fff}
-
-  /* ── Reveal on scroll ───────────────────────────────────────────── */
-  .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
-  .rv.in{opacity:1;transform:none}
-  @media(prefers-reduced-motion:reduce){
-    .rv{opacity:1;transform:none;transition:none}
-    .blob{animation:none}
-    h1.big em::after{animation:none;transform:scaleX(1)}
+  .mark-card{padding:34px 34px 34px 0;border-bottom:1px solid var(--rule)}
+  @media(min-width:860px){
+    .mark-card{border-bottom:0;border-right:1px solid var(--rule);padding:38px 34px}
+    .mark-card:first-child{padding-left:0}
+    .mark-card:last-child{border-right:0;padding-right:0}
   }
+  .mark-card .n{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--purple)}
+  .mark-card h3{font-size:27px;font-weight:500;margin:10px 0 10px}
+  .mark-card p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
+
+  /* ── Languages: a typographic statement, flat ───────────────────── */
+  .langs{display:grid;gap:0;border-top:1px solid var(--rule);margin-top:6px}
+  .lang{display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1px solid var(--rule)}
+  .lang b{font:600 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;
+          color:var(--purple);width:84px;flex:0 0 auto}
+  /* Devanagari and Arabic have no capitals, and letter-spacing breaks Arabic
+     joining — so those two labels are set in their own script instead. */
+  .lang b.hi,.lang b.ur{font-size:15px;letter-spacing:0;text-transform:none;font-weight:400}
+  .lang b.hi{font-family:"Tiro Devanagari Hindi",var(--serif)}
+  .lang b.ur{font-family:var(--serif);font-size:16px}
+  .lang span{font-family:var(--serif);font-size:25px;line-height:1.45;color:var(--ink)}
+  .lang .hi{font-family:"Tiro Devanagari Hindi",var(--serif)}
+  .lang .ur{direction:rtl;font-size:26px}
+
+  /* ── Services ───────────────────────────────────────────────────── */
+  .svc-grid{display:grid;gap:0;border-top:1px solid var(--rule)}
+  @media(min-width:880px){.svc-grid{grid-template-columns:1fr 1fr}}
+  .svc-card{padding:38px 0;border-bottom:1px solid var(--rule)}
+  @media(min-width:880px){
+    .svc-card{border-bottom:0;padding:40px 44px 40px 0}
+    .svc-card:last-child{border-left:1px solid var(--rule);padding:40px 0 40px 44px}
+  }
+  .svc-card .tag{display:inline-block;font:600 9.5px var(--sans);letter-spacing:.17em;
+       text-transform:uppercase;padding:4px 9px;border-radius:2px;margin-bottom:16px}
+  .tag.on{background:var(--purple);color:#fff}
+  .tag.soon{background:transparent;color:var(--ink-3);border:1px solid var(--rule)}
+  .svc-card h3{font-size:30px;font-weight:500;margin-bottom:12px}
+  .svc-card p{margin:0 0 24px;font-size:15px;line-height:1.68;color:var(--ink-2);max-width:42ch}
+
+  /* ── Reveal ─────────────────────────────────────────────────────── */
+  .rv{opacity:0;transform:translateY(14px);
+      transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 
   /* ── Views ──────────────────────────────────────────────────────── */
   .site-view[hidden]{display:none}
-  .page-head{padding:66px 0 30px}
-  .page-head h2{font-size:clamp(34px,6vw,60px)}
-  .page-head p{margin:16px 0 0;color:var(--ink-2);font-size:16px;max-width:52ch}
+  .page-head{padding:72px 0 34px}
+  .page-head h2{font-size:clamp(38px,5.6vw,58px);font-weight:500}
+  .page-head h2 em{font-style:italic;color:var(--purple)}
+  .page-head p{margin:18px 0 0;color:var(--ink-2);font-family:var(--serif);font-size:20px;max-width:54ch}
 
   /* journal */
-  .j-list{display:grid;gap:16px}
-  @media(min-width:800px){.j-list{grid-template-columns:repeat(3,1fr)}}
-  .j-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;
-       cursor:pointer;transition:.25s;text-align:left;width:100%;font-family:inherit}
-  .j-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--purple-mid)}
-  .j-card .ru{font:700 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--purple)}
-  .j-card h3{font-size:19px;margin:12px 0 10px;line-height:1.25}
-  .j-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
-  .j-card .dt{margin-top:16px;font-size:11.5px;color:var(--ink-3);font-weight:600}
+  .j-list{display:grid;gap:0;border-top:1px solid var(--rule)}
+  .j-card{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;
+       font-family:inherit;padding:30px 0;border-bottom:1px solid var(--rule);transition:.18s}
+  .j-card:hover h3{color:var(--purple)}
+  .j-card .ru{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}
+  .j-card h3{font-size:30px;font-weight:500;margin:12px 0 10px;transition:.18s;max-width:24ch}
+  .j-card p{margin:0;font-size:15px;line-height:1.68;color:var(--ink-2);max-width:62ch}
+  .j-card .dt{margin-top:14px;font:600 11px var(--sans);letter-spacing:.1em;
+       text-transform:uppercase;color:var(--ink-3)}
 
   /* journal reader */
-  #reader{position:fixed;inset:0;z-index:95;display:none;background:rgba(26,26,46,.45);
-       backdrop-filter:blur(4px);padding:24px;overflow-y:auto}
+  #reader{position:fixed;inset:0;z-index:95;display:none;background:rgba(26,26,46,.4);
+       padding:22px;overflow-y:auto}
   #reader.open{display:block}
-  .reader-in{max-width:720px;margin:40px auto;background:#fff;border-radius:22px;padding:46px 40px;
-       box-shadow:var(--shadow-lg)}
-  .reader-in h2{font-size:34px;margin-bottom:14px;line-height:1.08}
-  .reader-in .body p{font-size:17px;line-height:1.8;color:var(--ink-2);margin:0 0 20px}
-  #reader-close{float:right;background:var(--purple-soft);color:var(--purple-dark);border:0;
-       border-radius:999px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .reader-in{max-width:700px;margin:44px auto;background:#fff;border:1px solid var(--rule);
+       border-radius:2px;padding:52px 46px}
+  .reader-in h2{font-size:40px;font-weight:500;margin-bottom:12px}
+  .reader-in .body p{font-family:var(--serif);font-size:20px;line-height:1.72;
+       color:var(--ink);margin:0 0 20px}
+  #reader-close{float:right;background:none;color:var(--ink-2);border:0;
+       font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px}
+  #reader-close:hover{color:var(--purple)}
 
   /* about */
-  .about-grid{display:grid;gap:18px}
+  .about-grid{display:grid;gap:0;border-top:1px solid var(--rule)}
   @media(min-width:860px){.about-grid{grid-template-columns:repeat(3,1fr)}}
-  .fact{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
-  .fact .k{font:700 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--purple)}
-  .fact .v{font-size:19px;font-weight:700;margin-top:10px;letter-spacing:-.02em}
-  .fact .s{font-size:13.5px;color:var(--ink-2);margin-top:6px;line-height:1.55}
+  .fact{padding:32px 0;border-bottom:1px solid var(--rule)}
+  @media(min-width:860px){
+    .fact{border-bottom:0;border-right:1px solid var(--rule);padding:34px 32px}
+    .fact:first-child{padding-left:0} .fact:last-child{border-right:0;padding-right:0}
+  }
+  .fact .k{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}
+  .fact .v{font-family:var(--serif);font-size:25px;font-weight:500;margin-top:12px}
+  .fact .s{font-size:14.5px;color:var(--ink-2);margin-top:8px;line-height:1.65}
 
   /* ── Footer ─────────────────────────────────────────────────────── */
-  footer.site{background:var(--ink);color:#fff;padding:66px 0 34px}
-  .f-top{display:grid;gap:34px;margin-bottom:44px}
-  @media(min-width:860px){.f-top{grid-template-columns:1.4fr 1fr 1fr}}
-  footer.site .mark{color:#fff;margin-bottom:14px}
-  footer.site .glyph i{background:var(--ink)}
-  .f-note{font-size:14px;line-height:1.65;color:rgba(255,255,255,.62);max-width:36ch}
-  .f-col h4{font:700 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;
-       color:var(--purple-mid);margin:0 0 14px}
-  .f-col a,.f-col p{display:block;font-size:14px;color:rgba(255,255,255,.72);margin:0 0 10px;line-height:1.5}
-  .f-col a:hover{color:#fff}
-  .f-bot{border-top:1px solid rgba(255,255,255,.12);padding-top:26px;display:flex;
-       justify-content:space-between;gap:18px;flex-wrap:wrap;
-       font-size:12px;color:rgba(255,255,255,.5);line-height:1.7}
-  .f-bot a{text-decoration:underline;text-underline-offset:2px}
+  footer.site{padding:70px 0 36px;border-top:1px solid var(--rule)}
+  .f-top{display:grid;gap:40px;margin-bottom:48px}
+  @media(min-width:860px){.f-top{grid-template-columns:1.5fr 1fr 1fr}}
+  .f-note{font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--ink-2);
+       max-width:34ch;margin:16px 0 0}
+  .f-col h4{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;
+       color:var(--purple);margin:0 0 16px}
+  .f-col a,.f-col p{display:block;font-size:14px;color:var(--ink-2);margin:0 0 11px;line-height:1.55}
+  .f-col a:hover{color:var(--purple)}
+  .f-bot{border-top:1px solid var(--rule);padding-top:26px;display:flex;justify-content:space-between;
+       gap:20px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);line-height:1.75}
+  .f-bot a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+  .f-bot a:hover{color:var(--purple)}
 </style>
 </head>
-<body class="antialiased selection:bg-ink selection:text-pureWhite">
+<body class="antialiased">
 
-<!-- ══════════════ HEADER ══════════════ -->
+<!-- ══════════════ MASTHEAD ══════════════ -->
 <header class="site">
   <div class="wrap hrow">
     <a href="#" class="mark" onclick="go('home');return false">
@@ -275,13 +242,10 @@
       <button onclick="go('journal')" data-tab="journal">Journal</button>
       <button onclick="go('about')"   data-tab="about">About</button>
     </nav>
-    <div class="hcta">
-      <a class="btn btn-p" href="studio/">Open Studio <span class="beta">Beta</span></a>
-      <button id="burger" aria-label="Menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
-          <path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
-    </div>
+    <button id="burger" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
+        <path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
   </div>
   <div id="drawer">
     <button onclick="go('books')">Books</button>
@@ -294,37 +258,20 @@
 <!-- ══════════════ HOME ══════════════ -->
 <main id="site-view-home" class="site-view">
 
-  <!-- Hero -->
   <div class="hero">
-    <div class="hero-mesh">
-      <div class="grid-lines"></div>
-      <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-    </div>
     <div class="wrap hero-in">
       <div>
-        <div class="eyebrow rv">Independent press · New Delhi</div>
-        <h1 class="big rv" style="margin-top:18px">Books,<br><em>beautifully</em><br>made.</h1>
-        <p class="lede rv">Fiction, poetry, ghazals and translation — in English, Hindi and Urdu.</p>
-        <div class="hero-ctas rv">
-          <button class="btn btn-p" onclick="document.getElementById('showroom-sec').scrollIntoView({behavior:'smooth'})">
-            See the books
+        <div class="eyebrow rv">An independent press · New Delhi</div>
+        <h1 class="big rv" style="margin-top:22px">Stories worth keeping,<br><em>beautifully made.</em></h1>
+        <p class="lede rv">Fiction, poetry, ghazals, essays and translation — in English, Hindi and Urdu.</p>
+        <div class="rv">
+          <button class="btn btn-p"
+                  onclick="document.getElementById('showroom-sec').scrollIntoView({behavior:'smooth'})">
+            Browse the catalogue
           </button>
-          <a class="btn btn-g" href="studio/">Make a book →</a>
         </div>
       </div>
       <div class="hero-stage rv"><div id="hero-3d-mount"></div></div>
-    </div>
-  </div>
-
-  <!-- Numeric band -->
-  <div class="ticker">
-    <div class="wrap">
-      <div class="ticker-in">
-        <div class="tcell"><div class="tnum" data-count="3">3</div><div class="tlab">Scripts set properly</div></div>
-        <div class="tcell"><div class="tnum" data-count="50">50</div><div class="tlab">Thousand words a book</div></div>
-        <div class="tcell"><div class="tnum" data-count="4">4</div><div class="tlab">Trim sizes, print-ready</div></div>
-        <div class="tcell"><div class="tnum">∞</div><div class="tlab">Rights kept by the author</div></div>
-      </div>
     </div>
   </div>
 
@@ -332,7 +279,7 @@
   <section class="band" id="showroom-sec">
     <div class="wrap">
       <div class="shead rv">
-        <h2>The <span style="color:var(--purple)">Showroom</span></h2>
+        <h2>The <em>Showroom</em></h2>
         <div class="pills" id="rw-home-pills"></div>
       </div>
       <div id="home-books-grid" class="grid gap-8"></div>
@@ -340,84 +287,61 @@
   </section>
 
   <!-- Three marks -->
-  <section class="band" style="padding-top:20px">
+  <section class="band">
     <div class="wrap">
       <div class="trio">
         <div class="mark-card rv">
-          <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2Z"/><path d="M8 7h7M8 11h7"/></svg>
-          <div class="n">01</div><h3>Edited closely</h3>
-          <p>Read line by line, with the author in the room.</p>
+          <div class="n">i.</div><h3>Edited with patience</h3>
+          <p>Every manuscript read closely and shaped alongside its author.</p>
         </div>
         <div class="mark-card rv">
-          <svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 17h14"/><circle cx="12" cy="12" r="3"/></svg>
-          <div class="n">02</div><h3>Bound to last</h3>
-          <p>Sewn signatures, archival paper, cloth boards.</p>
+          <div class="n">ii.</div><h3>Bound to endure</h3>
+          <p>Sewn signatures, archival paper, and boards made to age well.</p>
         </div>
         <div class="mark-card rv">
-          <svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg>
-          <div class="n">03</div><h3>Open to makers</h3>
-          <p>Our tools, in any author's hands.</p>
+          <div class="n">iii.</div><h3>Open to new voices</h3>
+          <p>A reading window kept open year-round, for unagented work.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Studio band -->
-  <section class="studio">
-    <div class="wrap studio-in">
-      <div>
-        <div class="eyebrow rv" style="color:var(--purple-mid)">Red Panda Studio · Beta</div>
-        <h2 class="rv" style="margin-top:16px">Manuscript in.<br><em>Finished book</em> out.</h2>
-        <p class="rv">Upload a Word file. Get a print-ready interior, a cover, an EPUB and the Amazon files.</p>
-        <div class="chips rv">
-          <span class="chip">Typesetting</span><span class="chip">Proofreading</span>
-          <span class="chip">Covers</span><span class="chip">EPUB</span>
-          <span class="chip">KDP files</span><span class="chip">Mockups</span>
-        </div>
-        <a class="btn btn-p rv" href="studio/">Open Red Panda Studio →</a>
-      </div>
-      <div class="langs rv">
-        <div class="lang"><b>English</b><span>Stories worth keeping.</span></div>
-        <div class="lang"><b>हिन्दी</b><span style="font-family:'Tiro Devanagari Hindi',serif">कहानियाँ जो रह जाती हैं।</span></div>
-        <div class="lang"><b>اردو</b><span class="ur">وہ کہانیاں جو رہ جاتی ہیں۔</span></div>
+  <!-- Three languages, set rather than described -->
+  <section class="band">
+    <div class="wrap">
+      <div class="shead rv"><h2>Published in <em>three scripts</em></h2></div>
+      <div class="langs">
+        <div class="lang rv"><b>English</b><span>Stories worth keeping.</span></div>
+        <div class="lang rv"><b class="hi">हिन्दी</b><span class="hi">कहानियाँ जो रह जाती हैं।</span></div>
+        <div class="lang rv"><b class="ur">اردو</b><span class="ur">وہ کہانیاں جو رہ جاتی ہیں۔</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ══════ SERVICES ══════ -->
-  <section class="band svc" id="services">
+  <!-- Services -->
+  <section class="band" id="services" style="border-bottom:0">
     <div class="wrap">
       <div class="shead rv">
         <div>
           <div class="eyebrow">What we offer</div>
-          <h2 style="margin-top:12px">Our <span style="color:var(--purple)">services</span></h2>
+          <h2 style="margin-top:14px">Our <em>services</em></h2>
         </div>
       </div>
       <div class="svc-grid">
-
-        <div class="svc-card live rv">
-          <span class="tag on">Live now</span>
-          <div class="svc-ico">
-            <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2Z"/><path d="M8 7h7M8 11h5"/></svg>
-          </div>
+        <div class="svc-card rv">
+          <span class="tag on">Available now</span>
           <h3>Red Panda Studio</h3>
-          <p>Our book-making workbench. Typesetting, proofreading, covers and
-             print-ready files — in English, Hindi and Urdu.</p>
-          <div class="foot"><a class="btn btn-p" href="studio/">Open the Studio →</a></div>
+          <p>Our own book-making workbench — typesetting, proofreading, covers and
+             print-ready files, in English, Hindi and Urdu.</p>
+          <a class="lnk" href="studio/">Open the Studio →</a>
         </div>
-
-        <div class="svc-card soon-card rv">
+        <div class="svc-card rv">
           <span class="tag soon">Coming soon</span>
-          <div class="svc-ico">
-            <svg viewBox="0 0 24 24"><path d="M4 5h7M7.5 5v3c0 3-1.5 5-3.5 6"/><path d="M6 14c3 0 5-1 6.5-3"/>
-              <path d="M13 19l3.5-9 3.5 9M14.4 16h4.2"/></svg>
-          </div>
           <h3>AI-assisted book translation</h3>
-          <p>Whole books carried across languages with the voice intact — alongside
+          <p>Whole books carried across languages with the voice intact, alongside
              the Studio, so a translated manuscript goes straight to print.</p>
-          <div class="foot"><span class="btn btn-g" style="cursor:default;opacity:.75">In development</span></div>
+          <span class="lnk" style="color:var(--ink-3);border-bottom-color:var(--rule);cursor:default">In development</span>
         </div>
-
       </div>
     </div>
   </section>
@@ -427,11 +351,11 @@
 <section id="site-view-books" class="site-view" hidden>
   <div class="wrap page-head">
     <div class="eyebrow">Catalogue</div>
-    <h2 style="margin-top:12px">Every book in print</h2>
-    <p>Clothbound first editions and trade paperbacks.</p>
+    <h2 style="margin-top:14px">Complete <em>catalogue</em></h2>
+    <p>Clothbound first editions and trade paperbacks in print.</p>
   </div>
   <div class="wrap" style="padding-bottom:88px">
-    <div class="pills book-view-pills" id="rw-books-pills" style="margin-bottom:30px"></div>
+    <div class="pills book-view-pills" id="rw-books-pills" style="margin-bottom:34px"></div>
     <div id="full-books-grid" class="grid gap-8"></div>
   </div>
 </section>
@@ -440,8 +364,8 @@
 <section id="site-view-authors" class="site-view" hidden>
   <div class="wrap page-head">
     <div class="eyebrow">House list</div>
-    <h2 style="margin-top:12px">Our authors</h2>
-    <p>Novelists, poets, essayists and translators.</p>
+    <h2 style="margin-top:14px">House <em>authors</em></h2>
+    <p>Novelists, poets, essayists and translators published by Red Panda.</p>
   </div>
   <div class="wrap" style="padding-bottom:88px">
     <div id="authors-roster-grid" class="grid gap-8"></div>
@@ -452,8 +376,8 @@
 <section id="site-view-journal" class="site-view" hidden>
   <div class="wrap page-head">
     <div class="eyebrow">Writing</div>
-    <h2 style="margin-top:12px">The Journal</h2>
-    <p>Craft, translation and the making of books.</p>
+    <h2 style="margin-top:14px">The <em>Journal</em></h2>
+    <p>Essays on craft, translation dispatches, and long-form conversations.</p>
   </div>
   <div class="wrap" style="padding-bottom:88px">
     <div class="j-list" id="journal-list"></div>
@@ -464,8 +388,8 @@
 <section id="site-view-about" class="site-view" hidden>
   <div class="wrap page-head">
     <div class="eyebrow">Who we are</div>
-    <h2 style="margin-top:12px">An independent house<br>for lasting literature.</h2>
-    <p>Founded in New Delhi. A focused annual list, and the tools to make it.</p>
+    <h2 style="margin-top:14px">An independent house<br>for <em>lasting literature.</em></h2>
+    <p>Founded in New Delhi, publishing a focused annual list.</p>
   </div>
   <div class="wrap" style="padding-bottom:88px">
     <div class="about-grid">
@@ -474,13 +398,13 @@
       <div class="fact rv"><div class="k">The list</div><div class="v">Small, on purpose</div>
         <div class="s">Literary fiction, poetry, ghazals, essays and translation.</div></div>
       <div class="fact rv"><div class="k">Our view</div><div class="v">Tools serve craft</div>
-        <div class="s">Red Panda Studio is built so authors keep command of their own books.</div></div>
+        <div class="s">We build our own, so authors keep command of their books.</div></div>
     </div>
   </div>
 </section>
 
 <!-- Book detail: 360 spin and the open two-page spread -->
-  <div id="monograph-modal" class="fixed inset-0 z-50 bg-ink/35 backdrop-blur-xs hidden items-center justify-center p-4 sm:p-8">
+<div id="monograph-modal" class="fixed inset-0 z-50 bg-ink/35 backdrop-blur-xs hidden items-center justify-center p-4 sm:p-8">
     <div class="bg-pureWhite border border-borderCrisp rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
       
       <!-- Modal Top Header -->
@@ -551,14 +475,14 @@
     </div>
   </div>
 
-
 <!-- Journal reader -->
 <div id="reader" onclick="if(event.target===this)closeReader()">
   <div class="reader-in">
     <button id="reader-close" onclick="closeReader()">Close ✕</button>
-    <div class="ru eyebrow" id="reader-rubric"></div>
+    <div class="eyebrow" id="reader-rubric"></div>
     <h2 id="reader-title" style="margin-top:14px"></h2>
-    <div class="dt" id="reader-date" style="color:var(--ink-3);font-size:12.5px;font-weight:600;margin-bottom:26px"></div>
+    <div id="reader-date" style="color:var(--ink-3);font:600 11px Inter,sans-serif;
+         letter-spacing:.1em;text-transform:uppercase;margin-bottom:30px"></div>
     <div class="body" id="reader-body"></div>
   </div>
 </div>
@@ -569,7 +493,7 @@
     <div class="f-top">
       <div>
         <div class="mark"><span class="glyph"><i></i></span> Red&nbsp;Panda</div>
-        <p class="f-note">An independent literary press in New Delhi, and the workbench that makes its books.</p>
+        <p class="f-note">An independent literary press in New Delhi, publishing stories worth keeping.</p>
       </div>
       <div class="f-col">
         <h4>Read</h4>
@@ -579,8 +503,7 @@
         <a href="#" onclick="go('about');return false">About</a>
       </div>
       <div class="f-col">
-        <h4>Make</h4>
-        <a href="studio/">Red Panda Studio</a>
+        <h4>The house</h4>
         <a href="#services" onclick="go('home');setTimeout(function(){document.getElementById('services').scrollIntoView({behavior:'smooth'})},60);return false">Services</a>
         <p style="margin-top:16px">Editorial Desk<br>Connaught Place, New Delhi 110001</p>
         <p>Reading window: open year-round for unagented work.</p>
@@ -675,27 +598,9 @@
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     document.querySelectorAll('.rv:not(.in)').forEach((el,i) => {
-      el.style.transitionDelay = Math.min(i,6) * 60 + 'ms';
+      el.style.transitionDelay = Math.min(i,5) * 70 + 'ms';
       io.observe(el);
     });
-  }
-
-  /* ── Count up the numeric band ───────────────────────────────────── */
-  function countUp(){
-    document.querySelectorAll('.tnum[data-count]').forEach(el => {
-      const to = +el.dataset.count, t0 = performance.now(), ms = 900;
-      (function step(now){
-        const p = Math.min(1, (now - t0) / ms);
-        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-      })(t0);
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    const tk = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { countUp(); tk.disconnect(); }
-    }), { threshold: 0.4 });
-    tk.observe(document.querySelector('.ticker'));
   }
 
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -704,8 +609,7 @@
   if (['books','authors','journal','about'].includes(start)) go(start);
 </script>
 
-<!-- The showroom renders the books, the authors and the 3D covers, and brings its
-     own CSS and animations. It must load after its mount points exist. -->
+<!-- The book renderer must be defined before showroom.js wraps it. -->
 <script src="book-render.js"></script>
 <script src="showroom-data.js"></script>
 <script src="showroom.js"></script>
