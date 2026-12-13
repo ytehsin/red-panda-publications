@@ -1,0 +1,334 @@
+/* Red Panda Publications — the 3D book renderer's stylesheet.
+ * The hardcover, its jacket, the cloth and buckram weaves, the open two-page
+ * spread and the page-turn animation. Lifted out of the old index.html when the
+ * site was redesigned; book-render.js and showroom.js both depend on it.
+ */
+/* =====================================================================
+       1. PURE WHITE GALLERY BASE & TYPOGRAPHY
+       ===================================================================== */
+
+    /* =====================================================================
+       2. HYPER-REALISTIC 6-FACE CSS 3D CLOTHBOUND HARDCOVER ENGINE
+       ===================================================================== */
+    .book-stage-3d {
+      perspective: 1700px;
+    }
+
+    .hardcover-3d {
+      width: 214px;
+      height: 318px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateY(-24deg) rotateX(5deg);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      --mx: 42%;
+      --my: 28%;
+    }
+
+    .hardcover-3d.is-tracking {
+      transition: transform 0.09s linear;
+    }
+
+    /* Phones: two books per row, so each 3D book is drawn smaller (lettering scales with it).
+       A transform (not the old `zoom`) keeps the 3D maths and touch positions right; the
+       negative margins give back the space the shrunken book no longer needs. */
+    @media (max-width: 639px) {
+      #home-books-grid .book-stage-3d, #full-books-grid .book-stage-3d {
+        transform: scale(0.68); margin: calc(318px * -0.16) calc(214px * -0.16);
+      }
+      #hero-3d-mount { transform: scale(0.85); margin-block: calc(376px * -0.075); }
+    }
+    .book-card-wrap:focus-visible { outline: 2px solid #8B1E24; outline-offset: 6px; border-radius: 6px; }
+
+    /* Larger Hero Scale for Featured Hardcover */
+    .hero-book-scale {
+      width: 254px;
+      height: 376px;
+    }
+    .hero-book-scale .hc-spine {
+      width: 40px;
+      left: -20px;
+    }
+    .hero-book-scale .hc-front {
+      transform: translateZ(20px);
+    }
+    .hero-book-scale .hc-back {
+      transform: rotateY(180deg) translateZ(20px);
+    }
+    .hero-book-scale .hc-foreedge {
+      width: 37px;
+      right: -15.5px;
+    }
+    .hero-book-scale .hc-top,
+    .hero-book-scale .hc-bottom {
+      height: 37px;
+    }
+    .hero-book-scale .hc-top { top: -15.5px; }
+    .hero-book-scale .hc-bottom { bottom: -15.5px; }
+
+    /* Fine Woven Bookbinding Buckram Grain */
+    .buckram-weave {
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 3px),
+        radial-gradient(circle at 28% 18%, rgba(255,255,255,0.12), transparent 68%);
+    }
+
+    /* Realistic Multi-Layered Soft Studio Floor Shadow Over Pure #FFFFFF */
+    .book-studio-shadow {
+      position: absolute;
+      bottom: -22px;
+      left: -6px;
+      right: -18px;
+      height: 34px;
+      background:
+        radial-gradient(ellipse at 44% 48%, rgba(20, 20, 20, 0.34) 0%, rgba(20, 20, 20, 0.14) 44%, rgba(20, 20, 20, 0.03) 68%, transparent 80%);
+      filter: blur(8px);
+      transform: translateZ(-26px);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    .book-card-wrap:hover .hardcover-3d:not(.is-tracking) {
+      transform: rotateY(-33deg) rotateX(7deg) translateY(-7px);
+    }
+    .book-card-wrap:hover .book-studio-shadow {
+      transform: translateZ(-32px) scaleX(1.09) translateX(6px);
+      opacity: 0.88;
+    }
+
+    /* FACE 1: Overhanging Front Cloth Board */
+    .hc-front {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(19px);
+      border-radius: 2px 5px 5px 2px;
+      box-shadow:
+        inset 2px 0 4px rgba(255,255,255,0.22),
+        inset -1.5px 0 3px rgba(0,0,0,0.28),
+        inset 0 1.5px 2px rgba(255,255,255,0.2),
+        inset 0 -2px 3px rgba(0,0,0,0.26);
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
+
+    /* Authentic French Hinge Groove (12px from Spine Shoulder) */
+    .hc-front::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 12px;
+      width: 3px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.38) 0%, rgba(255,255,255,0.22) 100%);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* Rounded Spine Shoulder Highlight */
+    .hc-front::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.1) 100%);
+      z-index: 29;
+      pointer-events: none;
+    }
+
+    /* Cursor-Tracking Foil & Cloth Sheen */
+    .hc-specular {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle 200px at var(--mx) var(--my), rgba(255,255,255,0.24), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 35;
+      mix-blend-mode: soft-light;
+    }
+    .book-card-wrap:hover .hc-specular,
+    .hardcover-3d:hover .hc-specular {
+      opacity: 1;
+    }
+
+    /* FACE 2: Back Cloth Board */
+    .hc-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg) translateZ(19px);
+      border-radius: 5px 2px 2px 5px;
+      box-shadow:
+        inset -3px 0 7px rgba(0,0,0,0.32),
+        inset 1px 1px 2px rgba(255,255,255,0.18);
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
+
+    /* FACE 3: Cylindrical Rounded Cloth Spine */
+    .hc-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 38px;
+      left: -19px;
+      transform: rotateY(-90deg);
+      border-radius: 2px;
+      background-image: linear-gradient(90deg,
+        rgba(255,255,255,0.2) 0%,
+        rgba(255,255,255,0.05) 30%,
+        rgba(0,0,0,0.08) 65%,
+        rgba(0,0,0,0.38) 100%
+      );
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 4px rgba(0,0,0,0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* FACE 4: Recessed Cream Paper Block — Fore-Edge */
+    .hc-foreedge {
+      position: absolute;
+      top: 3.5px;
+      bottom: 3.5px;
+      width: 35px;
+      right: -14.5px;
+      transform: rotateY(90deg);
+      background:
+        repeating-linear-gradient(90deg,
+          #F6F2E7 0px,
+          #E4DDD0 1.1px,
+          #FBF9F2 2.2px
+        );
+      box-shadow:
+        inset 0 4px 6px rgba(0,0,0,0.14),
+        inset 0 -4px 6px rgba(0,0,0,0.14),
+        inset 4px 0 8px rgba(0,0,0,0.14);
+    }
+
+    /* FACE 5: Recessed Top Paper Block + Crimson/Gold Silk Headband */
+    .hc-top {
+      position: absolute;
+      left: 2px;
+      right: 3.5px;
+      height: 35px;
+      top: -14.5px;
+      transform: rotateX(90deg);
+      background:
+        repeating-linear-gradient(0deg,
+          #F5F1E6 0px,
+          #E0D8C8 1.2px,
+          #FAF7F0 2.4px
+        );
+      box-shadow: inset 0 0 7px rgba(0,0,0,0.16);
+    }
+    .hc-top::before,
+    .hc-bottom::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 3px;
+      bottom: 3px;
+      width: 5px;
+      background: repeating-linear-gradient(0deg, #8B1E24 0px, #8B1E24 2px, #D4AF63 2px, #D4AF63 4px);
+    }
+
+    /* FACE 6: Recessed Bottom Paper Block */
+    .hc-bottom {
+      position: absolute;
+      left: 2px;
+      right: 3.5px;
+      height: 35px;
+      bottom: -14.5px;
+      transform: rotateX(-90deg);
+      background:
+        repeating-linear-gradient(0deg,
+          #EDE7D9 0px,
+          #D6CEBC 1.2px,
+          #F4F0E6 2.4px
+        );
+      box-shadow: inset 0 0 9px rgba(0,0,0,0.22);
+    }
+
+    /* =====================================================================
+       3. CURVED TWO-PAGE OPEN SPREAD & 3D PAGE TURN ANIMATION
+       ===================================================================== */
+    .open-spread-shell {
+      background: #EAE8E3;
+      padding: 6px 9px 9px 9px;
+      border-radius: 6px;
+      box-shadow:
+        0 24px 54px rgba(20, 20, 20, 0.12),
+        0 4px 14px rgba(20, 20, 20, 0.06);
+      border: 1px solid #DFDDD7;
+      position: relative;
+    }
+
+    .open-page-stack {
+      background:
+        linear-gradient(90deg,
+          #D8D2C5 0px, #F5F2EA 2px, #D8D2C5 4px, #FAF8F3 7px,
+          #FDFCF9 11px,
+          #FDFCF9 calc(100% - 11px),
+          #FAF8F3 calc(100% - 7px), #D8D2C5 calc(100% - 4px), #F5F2EA calc(100% - 2px), #D8D2C5 100%
+        );
+      border-radius: 3px;
+      position: relative;
+      perspective: 1800px;
+    }
+
+    .spread-verso {
+      background: linear-gradient(90deg, #F9F7F1 0%, #FDFCF9 76%, #EFECE3 95%, #DCD6C8 100%);
+    }
+    .spread-recto {
+      background: linear-gradient(90deg, #DCD6C8 0%, #EFECE3 5%, #FDFCF9 24%, #F9F7F1 100%);
+    }
+
+    .page-flip-leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      right: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .page-flip-leaf.turn-forward {
+      animation: leafForward 0.62s cubic-bezier(0.42, 0.05, 0.2, 1) forwards;
+    }
+    .page-flip-leaf.turn-backward {
+      animation: leafBackward 0.62s cubic-bezier(0.42, 0.05, 0.2, 1) forwards;
+    }
+    @keyframes leafForward {
+      0% { transform: rotateY(0deg); box-shadow: -4px 0 14px rgba(0,0,0,0.06); }
+      50% { box-shadow: -24px 0 36px rgba(0,0,0,0.16); }
+      100% { transform: rotateY(-180deg); box-shadow: -2px 0 8px rgba(0,0,0,0.04); }
+    }
+    @keyframes leafBackward {
+      0% { transform: rotateY(-180deg); }
+      50% { box-shadow: -24px 0 36px rgba(0,0,0,0.16); }
+      100% { transform: rotateY(0deg); }
+    }
+
+    /* Subtle Range Inputs */
+    input[type="range"] {
+      accent-color: #141414;
+      height: 4px;
+      cursor: pointer;
+    }
+
+    /* Smooth Workspace Reveal */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .workspace-transition {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
