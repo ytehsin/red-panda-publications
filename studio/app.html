@@ -1757,7 +1757,7 @@
           <div class="download-asset-card" id="dl-mockup">
             <div class="dl-asset-icon">&#128247;</div>
             <div class="dl-asset-name">3D Mockups</div>
-            <div class="dl-asset-desc">4 angles, transparent BG</div>
+            <div class="dl-asset-desc">6 angles, JPG and transparent PNG</div>
             <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
             <button class="dl-btn" onclick="triggerDownload('mockup')">Download mockups</button>
           </div>
@@ -1775,12 +1775,15 @@
             <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill ready">Ready</span></div>
             <button class="dl-btn" onclick="triggerDownload('aplus')">Download A+ images</button>
           </div>
-          <div class="download-asset-card" id="dl-reveal">
+          <!-- The engine draws the book as stills only. mockups.py has no GIF or
+               MP4 path, so this card said "Ready" for a file that has never
+               existed. Un-grey it when the engine actually renders one. -->
+          <div class="download-asset-card" id="dl-reveal" style="opacity:0.45;">
             <div class="dl-asset-icon">&#127909;</div>
             <div class="dl-asset-name">Animated reveal</div>
-            <div class="dl-asset-desc">MP4 book reveal for social</div>
-            <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('reveal')">Download video</button>
+            <div class="dl-asset-desc">A turning-book video for social</div>
+            <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill locked">Soon</span></div>
+            <button class="dl-btn" disabled style="cursor:default;opacity:0.6;">Not ready yet</button>
           </div>
         </div>
 
@@ -2877,12 +2880,8 @@
   }
 
   function triggerDownloadAll() {
-    var keys = ['pdf','epub','mockup','social','aplus'];
-    var type = '';
-    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
-    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
-    if (!isProse) keys.push('reveal');
-    keys.forEach(function(k) { triggerDownload(k); });
+    // 'reveal' is deliberately absent: the engine produces no video.
+    ['pdf','epub','mockup','social','aplus'].forEach(function(k) { triggerDownload(k); });
     showToast('Downloading everything', 'All assets are being prepared as a zip.');
   }
 
