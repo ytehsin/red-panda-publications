@@ -1807,10 +1807,10 @@
       <div class="toast-tip" id="toast-tip">Use a .docx file with one ghazal per page for best results. The engine reads Devanagari and auto-detects sher count.</div>
       <div class="toast-divider"></div>
       <div class="toast-book">
-        <strong>Type:</strong> Ghazal<br>
-        <strong>Language:</strong> Hindi<br>
-        <strong>Pages:</strong> —<br>
-        <strong>Sher:</strong> —
+        <strong>Type:</strong> <span id="tipType">—</span><br>
+        <strong>Language:</strong> <span id="tipLang">—</span><br>
+        <strong>Words:</strong> <span id="tipWords">—</span><br>
+        <strong>Chapters:</strong> <span id="tipParts">—</span>
       </div>
     </div>
   </div>
@@ -1823,14 +1823,17 @@
   var sidebarOpen = true;
   var toastTimer = null;
 
+  // These are shown to the author as statements of fact, so they have to be true.
+  // They previously promised radif checks, which nothing does, and a social video
+  // in the download, which the engine has never produced.
   var tips = {
-    1: "Use a .docx file with one ghazal per page for best results. The engine reads Devanagari and auto-detects sher count.",
-    2: "5x8\" is the standard for Urdu and Hindi poetry collections. You can change this later but it affects page count and spine width.",
-    3: "The QA pass checks radif consistency across all sher and flags any broken Devanagari conjuncts automatically.",
+    1: "A .docx works best. The engine reads the file itself - title, author, chapters and language - and tells you what it found.",
+    2: "5.5 x 8.5\" (demy octavo) is the Indian trade standard, and what Rekhta print their poetry at. Page size changes the page count and the spine width.",
+    3: "The report comes from your own manuscript: spelling, grammar, punctuation, repeated words and anything the print fonts cannot set. Identical findings are grouped, so one decision covers every place it occurs.",
     4: "ISBN-13 is required for Amazon KDP. We validate the checksum and generate the barcode for you.",
-    5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from page count.",
+    5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
     6: "Check the first and last pages carefully - these are what readers see first on Amazon.",
-    7: "The zip includes Amazon A+ images and social video - ready to post on the same day you download."
+    7: "The zip has the print-ready interior and cover, an EPUB, the KDP files, cover images, mockups and Amazon A+ images."
   };
 
   var stepLabels = {
@@ -1938,10 +1941,33 @@
     setTimeout(function() { document.body.removeChild(a); }, 500);
   }
 
+  // The little card under every tip used to read "Ghazal / Hindi" on every book,
+  // whatever the author was actually making. It now shows this book.
+  function refreshTipFacts() {
+    function put(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = (v === undefined || v === null || v === '') ? '—' : v;
+    }
+    var sess = (typeof qaSession === 'function') ? qaSession() : null;
+    var type = '', lang = '';
+    try {
+      type = localStorage.getItem('rp_subtype') || localStorage.getItem('rp_type') || '';
+      lang = localStorage.getItem('rp_language') || '';
+    } catch (e) {}
+    if (!lang && sess && sess.language) {
+      lang = sess.language === 'hi' ? 'Hindi' : sess.language === 'ur' ? 'Urdu' : 'English';
+    }
+    put('tipType', type);
+    put('tipLang', lang);
+    put('tipWords', sess && typeof sess.words === 'number' ? sess.words.toLocaleString('en-IN') : '');
+    put('tipParts', sess && sess.chapters ? sess.chapters.length : '');
+  }
+
   function showToast(label, tip) {
     if (toastTimer) clearTimeout(toastTimer);
     document.getElementById('toast-label').textContent = label || 'Tip';
     document.getElementById('toast-tip').textContent = tip;
+    refreshTipFacts();
     var t = document.getElementById('toast');
     t.classList.add('visible');
     toastTimer = setTimeout(function() { closeToast(); }, 6000);
@@ -2104,6 +2130,14 @@
   // The live session lives inside the engine-wiring block at the foot of the page.
   function qaSession() {
     return (window.RWSession && window.RWSession.get()) || null;
+  }
+  function rwApi() {
+    return (window.RWSession && window.RWSession.api())
+        || window.RW_API || 'https://redworm-api.onrender.com';
+  }
+  function rwAuth() {
+    var p = window.RWSession && window.RWSession.pass();
+    return p ? { Authorization: 'Bearer ' + p } : {};
   }
 
   // A new manuscript means a new report: drop everything held for the old one.
@@ -2561,9 +2595,20 @@
     if (!q) { showToast('Enter a search term', 'Type what you want on the cover.'); return; }
     var grid = document.getElementById('coverSearchGrid');
     if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">Searching...</span>';
-    var apiBase = window.RW_API || window.RP_API || 'https://redworm-api.onrender.com';
-    fetch(apiBase + '/api/stock?q=' + encodeURIComponent(q))
-      .then(function(r) { return r.json(); })
+    // Stock search is session-scoped: /api/sessions/{id}/stock, not /api/stock.
+    // It was calling a route the engine has never had, so every search 404'd.
+    var sess = qaSession();
+    if (!sess || !sess.id) {
+      if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">'
+        + 'Upload your manuscript first — photo search belongs to your book.</span>';
+      return;
+    }
+    fetch(rwApi() + '/api/sessions/' + sess.id + '/stock?q=' + encodeURIComponent(q),
+          { headers: rwAuth() })
+      .then(function(r) {
+        if (!r.ok) throw new Error('stock search ' + r.status);
+        return r.json();
+      })
       .then(function(d) {
         var photos = d.photos || [];
         var attrib = document.getElementById('coverSearchAttrib');
@@ -2591,6 +2636,32 @@
     coverState.stockPhotoId = id;
     coverState.stockPhotoThumb = thumb;
     try { localStorage.setItem('rp_cover_stock_id', id); } catch(e) {}
+
+    // Choosing a photo has to reach the engine, which fetches the full-size file
+    // and keeps it as this book's cover art. Without this the thumbnail appeared
+    // on screen and the finished book came back with no photo on it at all.
+    var sess = qaSession();
+    if (sess && sess.id) {
+      showToast('Fetching the photo', 'Getting the full-size file for your cover...');
+      fetch(rwApi() + '/api/sessions/' + sess.id + '/stock-pick', {
+        method: 'POST',
+        headers: Object.assign({'Content-Type': 'application/json'}, rwAuth()),
+        body: JSON.stringify({ id: id })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('stock-pick ' + r.status);
+        return r.json();
+      }).then(function(d) {
+        var dpi = d && d.dpi ? Math.round(d.dpi) : null;
+        if (dpi && dpi < 300) {
+          showToast('Photo is a little soft', dpi + ' dpi at this size. It will print, but a sharper one would be better.');
+        } else {
+          showToast('Photo ready', 'By ' + author + ' on Unsplash. Free to use on your cover.');
+        }
+      }).catch(function() {
+        coverState.stockPhotoId = '';
+        showToast('Could not use that photo', 'The engine could not fetch it. Try another, or upload your own.');
+      });
+    }
     document.getElementById('coverSearchWrap').style.display = 'none';
     var wrap = document.getElementById('coverImgPreviewWrap');
     var fname = document.getElementById('coverImgFilename');
@@ -2603,7 +2674,6 @@
       thumbEl.style.backgroundPosition = 'center';
       thumbEl.textContent = '';
     }
-    showToast('Photo selected', 'By ' + author + ' on Unsplash. Free to use on your cover.');
     updateCoverPreview();
   }
 
