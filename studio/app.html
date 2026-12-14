@@ -922,6 +922,15 @@
   .layout-bleed { background: rgba(91,53,224,0.35); }
   .clt-bleed-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
   .layout-minimal { justify-content: flex-start; padding-top: 14px; }
+  .layout-picture { justify-content: flex-start; padding-top: 12px; }
+  .clt-pic-box { width: 62%; aspect-ratio: 1/1; background: var(--purple-mid);
+                 border-radius: 2px; }
+  /* the live preview, when the chosen layout actually uses a picture */
+  .cover-preview-front.has-photo .cover-preview-title,
+  .cover-preview-front.has-photo .cover-preview-author { position: relative; z-index: 2; }
+  .cover-preview-front.has-picture { justify-content: flex-end; padding-bottom: 18%; }
+  .lnk-inline { background: none; border: 0; padding: 0; font: inherit; font-weight: 700;
+                color: #9A3412; text-decoration: underline; cursor: pointer; }
   .clt-minimal-line { width: 70%; height: 1.5px; background: rgba(91,53,224,0.4); }
   .layout-ornate { background: #f0ebf8; }
   .clt-ornate-border { border: 1.5px solid rgba(91,53,224,0.4); border-radius: 3px; width: 80%; height: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
@@ -1592,6 +1601,14 @@
             </div>
             <div class="cover-layout-name">Minimal</div>
           </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'picture')" data-layout="picture">
+            <div class="cover-layout-thumb layout-picture">
+              <div class="clt-pic-box"></div>
+              <div class="clt-title sm" style="margin-top:6px;"></div>
+              <div class="clt-author sm" style="margin-top:3px;"></div>
+            </div>
+            <div class="cover-layout-name">Picture</div>
+          </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
             <div class="cover-layout-thumb layout-ornate">
               <div class="clt-ornate-border">
@@ -1631,6 +1648,9 @@
             <div class="cover-img-label">Search photos</div>
           </div>
         </div>
+        <div id="coverImgNote" style="display:none; margin-top:12px; padding:12px 14px;
+             background:#FFF7ED; border:1px solid #FDBA74; border-radius:10px;
+             font-size:13px; line-height:1.55; color:#7C2D12;"></div>
         <div id="coverImgPreviewWrap" style="display:none; margin-top:12px;">
           <div class="cover-img-preview-row">
             <div class="cover-img-thumb" id="coverImgThumb"></div>
@@ -1737,43 +1757,38 @@
       <div class="step-panel" id="panel-7">
         <div class="panel-eyebrow">Step 7</div>
         <h1 class="panel-title">Download</h1>
-        <p class="panel-sub" id="download-panel-sub">Your package is ready. Download everything below.</p>
+        <p class="panel-sub" id="download-panel-sub">The engine builds one zip holding everything below.</p>
 
         <div class="download-asset-grid" id="downloadAssetGrid">
           <div class="download-asset-card" id="dl-pdf">
             <div class="dl-asset-icon">&#128196;</div>
             <div class="dl-asset-name">Print-ready PDF</div>
-            <div class="dl-asset-desc">KDP-compliant, bleed included</div>
+            <div class="dl-asset-desc">Complete book, printer files, KDP paperback interior</div>
             <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('pdf')">Download PDF</button>
           </div>
           <div class="download-asset-card" id="dl-epub">
             <div class="dl-asset-icon">&#128217;</div>
             <div class="dl-asset-name">EPUB</div>
-            <div class="dl-asset-desc">Kindle, Apple Books compatible</div>
+            <div class="dl-asset-desc">Kindle and Apple Books, plus the KDP Kindle file</div>
             <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('epub')">Download EPUB</button>
           </div>
           <div class="download-asset-card" id="dl-mockup">
             <div class="dl-asset-icon">&#128247;</div>
-            <div class="dl-asset-name">3D Mockups</div>
+            <div class="dl-asset-name">3D mockups</div>
             <div class="dl-asset-desc">6 angles, JPG and transparent PNG</div>
             <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('mockup')">Download mockups</button>
           </div>
           <div class="download-asset-card" id="dl-social">
             <div class="dl-asset-icon">&#127757;</div>
-            <div class="dl-asset-name">Social assets</div>
-            <div class="dl-asset-desc">Square, story, banner sizes</div>
+            <div class="dl-asset-name">Social images</div>
+            <div class="dl-asset-desc">Square, story, wide banner and thumbnail</div>
             <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('social')">Download social</button>
           </div>
           <div class="download-asset-card" id="dl-aplus">
             <div class="dl-asset-icon">&#11088;</div>
             <div class="dl-asset-name">Amazon A+</div>
-            <div class="dl-asset-desc">Module images for KDP A+ Content</div>
+            <div class="dl-asset-desc">Header, wide banner and three square modules</div>
             <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('aplus')">Download A+ images</button>
           </div>
           <!-- The engine draws the book as stills only. mockups.py has no GIF or
                MP4 path, so this card said "Ready" for a file that has never
@@ -1783,12 +1798,11 @@
             <div class="dl-asset-name">Animated reveal</div>
             <div class="dl-asset-desc">A turning-book video for social</div>
             <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill locked">Soon</span></div>
-            <button class="dl-btn" disabled style="cursor:default;opacity:0.6;">Not ready yet</button>
           </div>
         </div>
 
         <div class="download-all-row">
-          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Download everything (.zip)</button>
+          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Build and download (.zip)</button>
         </div>
 
         <div class="step-nav">
@@ -2497,7 +2511,7 @@
 
   /* ── READ FROM ENTRY FLOW (localStorage) ── */
   /* ── COVER STATE + FUNCTIONS ── */
-  var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
+  var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgDataUrl: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
 
   var coverColours = {
     night:   { bg: 'linear-gradient(135deg,#1a1035 0%,#2d1b69 100%)', spine: '#1a1035', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
@@ -2544,6 +2558,7 @@
     if (mode === 'none' && none) none.classList.add('selected');
     if (mode === 'upload' && upload) upload.classList.add('selected');
     if (mode === 'generate' && generate) generate.classList.add('selected');
+    updateCoverPreview();   // keeps the preview and the "layout ignores it" note in step
   }
 
   function triggerCoverUpload() {
@@ -2563,12 +2578,15 @@
       if (thumb) thumb.textContent = '&#128444;';
       var reader = new FileReader();
       reader.onload = function(ev) {
+        // keep the data URL so the live preview can draw it too, not just this thumb
+        coverState.imgDataUrl = ev.target.result;
         if (thumb) {
           thumb.style.backgroundImage = 'url(' + ev.target.result + ')';
           thumb.style.backgroundSize = 'cover';
           thumb.style.backgroundPosition = 'center';
           thumb.textContent = '';
         }
+        updateCoverPreview();
       };
       reader.readAsDataURL(file);
       showToast('Image uploaded', file.name + ' added to cover.');
@@ -2682,6 +2700,7 @@
 
   function removeCoverImg() {
     coverState.imgFile = '';
+    coverState.imgDataUrl = '';
     coverState.imgGenerated = false;
     coverState.stockPhotoId = '';
     coverState.stockPhotoThumb = '';
@@ -2700,11 +2719,91 @@
     var stitle = document.getElementById('coverSpineTitle');
     var title = pubDetails.title || (function(){ try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch(e){ return 'Your Book Title'; } })();
     var author = pubDetails.author || (function(){ try { return localStorage.getItem('rp_author') || 'Author Name'; } catch(e){ return 'Author Name'; } })();
-    if (front) { front.style.background = c.bg; }
     if (spine) { spine.style.background = c.spine; }
     if (ptitle) { ptitle.textContent = title; ptitle.style.color = c.text; }
     if (pauthor) { pauthor.textContent = author; pauthor.style.color = c.sub; }
     if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
+
+    // Only two of the engine's templates put a picture on the cover: "photo"
+    // fills it, "picture" sets a square above the title. The preview used to
+    // draw neither, so a chosen photo simply never appeared anywhere.
+    var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
+    var usesImage = USES_IMAGE[coverState.layout] || '';
+    if (front) {
+      front.style.background = c.bg;
+      front.style.backgroundImage = '';
+      front.classList.remove('has-photo', 'has-picture');
+      if (img && usesImage === 'fill') {
+        // The scrim must be a plain colour ramp: c.bg is itself a linear-gradient,
+        // and a gradient nested in a gradient's colour stop is invalid CSS, which
+        // the browser drops silently - taking the photo with it.
+        front.style.backgroundImage =
+          'linear-gradient(to bottom, rgba(0,0,0,0) 45%, rgba(0,0,0,0.70) 100%), url("' + img + '")';
+        front.style.backgroundSize = 'cover, cover';
+        front.style.backgroundRepeat = 'no-repeat, no-repeat';
+        front.style.backgroundPosition = 'center, center';
+        front.classList.add('has-photo');
+      } else if (img && usesImage === 'square') {
+        // the picture sits on the cover colour, so keep that as the layer beneath
+        front.style.backgroundImage = 'url("' + img + '"), ' + c.bg;
+        front.style.backgroundSize = '72% auto, cover';
+        front.style.backgroundRepeat = 'no-repeat, no-repeat';
+        front.style.backgroundPosition = 'center 15%, center';
+        front.classList.add('has-picture');
+      } else {
+        front.style.backgroundRepeat = '';
+        front.style.backgroundSize = '';
+        front.style.backgroundPosition = '';
+      }
+    }
+    updateCoverImageNote(!!img, usesImage);
+    paintLayoutThumbs(img);
+  }
+
+  // Show the chosen picture inside the thumbnails of the two layouts that use it.
+  // The grid then answers "will my photo appear?" at a glance, instead of six
+  // identical purple placeholders that look blank whatever you pick.
+  function paintLayoutThumbs(img) {
+    var bleed = document.querySelector('#coverLayoutGrid .layout-bleed');
+    var box = document.querySelector('#coverLayoutGrid .clt-pic-box');
+    [[bleed, 'cover', 'center'], [box, 'cover', 'center']].forEach(function (pair) {
+      var el = pair[0];
+      if (!el) return;
+      if (img) {
+        el.style.backgroundImage = 'url("' + img + '")';
+        el.style.backgroundSize = pair[1];
+        el.style.backgroundPosition = pair[2];
+        el.style.backgroundRepeat = 'no-repeat';
+      } else {
+        el.style.backgroundImage = '';
+        el.style.backgroundSize = '';
+        el.style.backgroundPosition = '';
+      }
+    });
+  }
+
+  // Which layouts actually use the cover image, and how.
+  var USES_IMAGE = { 'full-bleed': 'fill', 'picture': 'square' };
+
+  // A photo chosen under a layout that ignores it was silently dropped at build
+  // time. Say so, and offer the two layouts that would use it.
+  function updateCoverImageNote(hasImage, usesImage) {
+    var note = document.getElementById('coverImgNote');
+    if (!note) return;
+    if (hasImage && !usesImage) {
+      note.style.display = 'block';
+      note.innerHTML = '<strong>This layout does not use a cover image.</strong> '
+        + 'Your picture will not appear on the book. Choose '
+        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'full-bleed\')">Full bleed</button> or '
+        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'picture\')">Picture</button> to use it.';
+    } else {
+      note.style.display = 'none';
+    }
+  }
+
+  function pickImageLayout(layout) {
+    var card = document.querySelector('#coverLayoutGrid .cover-layout-card[data-layout="' + layout + '"]');
+    if (card) { selectCoverLayout(card, layout); card.scrollIntoView({block:'nearest', behavior:'smooth'}); }
   }
 
   /* ── REVIEW STATE + FUNCTIONS ── */
@@ -2863,27 +2962,14 @@
     var sub = document.getElementById('download-panel-sub');
     if (sub) sub.textContent = isProse
       ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, and Amazon A+ images.'
-      : 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, animated reveal, and Amazon A+ images.';
+      : 'One zip with the print-ready PDF, EPUB, 3D mockups, social images, Amazon KDP set and printer files.';
     var revealCard = document.getElementById('dl-reveal');
     if (revealCard) revealCard.style.display = isProse ? 'none' : '';
   }
 
-  function triggerDownload(key) {
-    var status = document.getElementById('dl-' + key + '-status');
-    if (status) status.innerHTML = '<span class="dl-pill pending">Preparing...</span>';
-    downloadState.triggered[key] = true;
-    var label = { pdf:'PDF', epub:'EPUB', mockup:'3D mockups', social:'Social assets', aplus:'A+ images', reveal:'Video reveal' }[key] || key;
-    setTimeout(function() {
-      if (status) status.innerHTML = '<span class="dl-pill ready">Downloaded</span>';
-      showToast('Downloaded', label + ' saved to your downloads.');
-    }, 1200);
-  }
-
-  function triggerDownloadAll() {
-    // 'reveal' is deliberately absent: the engine produces no video.
-    ['pdf','epub','mockup','social','aplus'].forEach(function(k) { triggerDownload(k); });
-    showToast('Downloading everything', 'All assets are being prepared as a zip.');
-  }
+  // Both of these are reassigned to buildAndDownload() further down, where the
+  // real work happens. They used to be fake: a 1.2s timer, a "Downloaded" pill
+  // and a toast saying the file was saved, with no network call at all.
 
   /* ── END STEPS 5-7 ── */
 
@@ -3743,7 +3829,8 @@
   // This UI and the engine name covers differently.
   var LAYOUTS = {
     'centered': 'field', 'top-title': 'monument', 'split': 'split',
-    'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit'
+    'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit',
+    'picture': 'picture'
   };
   var COLOURS = {
     'dawn': 'blush', 'forest': 'sage', 'ivory': 'paper',
@@ -3873,11 +3960,25 @@
     return layout + '/' + (COLOURS[c.colour] || 'ink');
   }
 
+  // The engine keeps books in memory only, so any restart - including every
+  // deploy - clears them. Say so plainly instead of leaving a dead screen.
+  function showSessionEnded() {
+    toast('Your session ended',
+      'The engine restarted, which clears books in progress. Your manuscript needs uploading again - nothing else is lost.');
+    var sub = document.getElementById('download-panel-sub');
+    if (sub) {
+      sub.innerHTML = '<strong>Your session ended before the book was finished.</strong> '
+        + 'The engine restarts on every update, and that clears books in progress. '
+        + '<button type="button" class="lnk-inline" onclick="showStep(1)">Upload your manuscript again</button> '
+        + 'to start over - your typeset, proofing and cover choices are still filled in.';
+    }
+  }
+
   function setPill(key, html) {
     var el = document.getElementById('dl-' + key + '-status');
     if (el) el.innerHTML = html;
   }
-  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus', 'reveal'];
+  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus'];  // not 'reveal': that card is Soon
   function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
 
   var building = false;
@@ -3916,11 +4017,42 @@
       return;
     }
 
-    // poll until the engine says it is done
+    // Poll until the engine says it is done.
+    //
+    // This loop used to read only the JSON body and never the HTTP status. When
+    // the engine lost the session - it restarts on every deploy, and a restart
+    // wipes every book in progress - the poll got a 404 whose body has no
+    // `state` and no `step`. Neither branch below fired, so the pill stayed
+    // frozen on the last step text and the loop kept asking for twenty minutes
+    // before saying "Timed out". Silent, and indistinguishable from slow.
+    var consecutiveFailures = 0;
     for (var i = 0; i < 600; i++) {
       await new Promise(function (res) { setTimeout(res, 2000); });
+      var pr;
+      try {
+        pr = await call('/api/sessions/' + S.id);
+      } catch (e) {
+        if (++consecutiveFailures < 8) continue;    // a blip; keep waiting
+        building = false; allPills('<span class="dl-pill">Lost contact</span>');
+        toast('Lost contact with the engine',
+          'Your connection dropped, or the engine went down. Your book is still on it - try the download again.');
+        return;
+      }
+      if (pr.status === 404) {
+        building = false; allPills('<span class="dl-pill">Session ended</span>');
+        showSessionEnded();
+        return;
+      }
+      if (!pr.ok) {
+        if (++consecutiveFailures < 8) continue;
+        building = false; allPills('<span class="dl-pill">Failed</span>');
+        toast('The engine is not answering',
+          'It replied ' + pr.status + ' several times running. Give it a minute and try again.');
+        return;
+      }
+      consecutiveFailures = 0;
       var st;
-      try { st = await (await call('/api/sessions/' + S.id)).json(); } catch (e) { continue; }
+      try { st = await pr.json(); } catch (e) { continue; }
       if (st.step) allPills('<span class="dl-pill pending">' + st.step + '</span>');
       if (st.state === 'error') {
         building = false; allPills('<span class="dl-pill">Failed</span>');
@@ -3941,7 +4073,8 @@
     }
     building = false;
     allPills('<span class="dl-pill">Timed out</span>');
-    toast('Still working', 'The book is taking unusually long. Try the download again shortly.');
+    toast('Gave up waiting',
+      'Twenty minutes with no answer. Press Download again - if your session has ended you will be asked to re-upload.');
   }
 
 
