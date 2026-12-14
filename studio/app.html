@@ -922,6 +922,15 @@
   .layout-bleed { background: rgba(91,53,224,0.35); }
   .clt-bleed-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
   .layout-minimal { justify-content: flex-start; padding-top: 14px; }
+  .layout-picture { justify-content: flex-start; padding-top: 12px; }
+  .clt-pic-box { width: 62%; aspect-ratio: 1/1; background: var(--purple-mid);
+                 border-radius: 2px; }
+  /* the live preview, when the chosen layout actually uses a picture */
+  .cover-preview-front.has-photo .cover-preview-title,
+  .cover-preview-front.has-photo .cover-preview-author { position: relative; z-index: 2; }
+  .cover-preview-front.has-picture { justify-content: flex-end; padding-bottom: 18%; }
+  .lnk-inline { background: none; border: 0; padding: 0; font: inherit; font-weight: 700;
+                color: #9A3412; text-decoration: underline; cursor: pointer; }
   .clt-minimal-line { width: 70%; height: 1.5px; background: rgba(91,53,224,0.4); }
   .layout-ornate { background: #f0ebf8; }
   .clt-ornate-border { border: 1.5px solid rgba(91,53,224,0.4); border-radius: 3px; width: 80%; height: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
@@ -1592,6 +1601,14 @@
             </div>
             <div class="cover-layout-name">Minimal</div>
           </div>
+          <div class="cover-layout-card" onclick="selectCoverLayout(this,'picture')" data-layout="picture">
+            <div class="cover-layout-thumb layout-picture">
+              <div class="clt-pic-box"></div>
+              <div class="clt-title sm" style="margin-top:6px;"></div>
+              <div class="clt-author sm" style="margin-top:3px;"></div>
+            </div>
+            <div class="cover-layout-name">Picture</div>
+          </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
             <div class="cover-layout-thumb layout-ornate">
               <div class="clt-ornate-border">
@@ -1631,6 +1648,9 @@
             <div class="cover-img-label">Search photos</div>
           </div>
         </div>
+        <div id="coverImgNote" style="display:none; margin-top:12px; padding:12px 14px;
+             background:#FFF7ED; border:1px solid #FDBA74; border-radius:10px;
+             font-size:13px; line-height:1.55; color:#7C2D12;"></div>
         <div id="coverImgPreviewWrap" style="display:none; margin-top:12px;">
           <div class="cover-img-preview-row">
             <div class="cover-img-thumb" id="coverImgThumb"></div>
@@ -2497,7 +2517,7 @@
 
   /* ── READ FROM ENTRY FLOW (localStorage) ── */
   /* ── COVER STATE + FUNCTIONS ── */
-  var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
+  var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgDataUrl: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
 
   var coverColours = {
     night:   { bg: 'linear-gradient(135deg,#1a1035 0%,#2d1b69 100%)', spine: '#1a1035', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
@@ -2544,6 +2564,7 @@
     if (mode === 'none' && none) none.classList.add('selected');
     if (mode === 'upload' && upload) upload.classList.add('selected');
     if (mode === 'generate' && generate) generate.classList.add('selected');
+    updateCoverPreview();   // keeps the preview and the "layout ignores it" note in step
   }
 
   function triggerCoverUpload() {
@@ -2563,12 +2584,15 @@
       if (thumb) thumb.textContent = '&#128444;';
       var reader = new FileReader();
       reader.onload = function(ev) {
+        // keep the data URL so the live preview can draw it too, not just this thumb
+        coverState.imgDataUrl = ev.target.result;
         if (thumb) {
           thumb.style.backgroundImage = 'url(' + ev.target.result + ')';
           thumb.style.backgroundSize = 'cover';
           thumb.style.backgroundPosition = 'center';
           thumb.textContent = '';
         }
+        updateCoverPreview();
       };
       reader.readAsDataURL(file);
       showToast('Image uploaded', file.name + ' added to cover.');
@@ -2682,6 +2706,7 @@
 
   function removeCoverImg() {
     coverState.imgFile = '';
+    coverState.imgDataUrl = '';
     coverState.imgGenerated = false;
     coverState.stockPhotoId = '';
     coverState.stockPhotoThumb = '';
@@ -2700,11 +2725,91 @@
     var stitle = document.getElementById('coverSpineTitle');
     var title = pubDetails.title || (function(){ try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch(e){ return 'Your Book Title'; } })();
     var author = pubDetails.author || (function(){ try { return localStorage.getItem('rp_author') || 'Author Name'; } catch(e){ return 'Author Name'; } })();
-    if (front) { front.style.background = c.bg; }
     if (spine) { spine.style.background = c.spine; }
     if (ptitle) { ptitle.textContent = title; ptitle.style.color = c.text; }
     if (pauthor) { pauthor.textContent = author; pauthor.style.color = c.sub; }
     if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
+
+    // Only two of the engine's templates put a picture on the cover: "photo"
+    // fills it, "picture" sets a square above the title. The preview used to
+    // draw neither, so a chosen photo simply never appeared anywhere.
+    var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
+    var usesImage = USES_IMAGE[coverState.layout] || '';
+    if (front) {
+      front.style.background = c.bg;
+      front.style.backgroundImage = '';
+      front.classList.remove('has-photo', 'has-picture');
+      if (img && usesImage === 'fill') {
+        // The scrim must be a plain colour ramp: c.bg is itself a linear-gradient,
+        // and a gradient nested in a gradient's colour stop is invalid CSS, which
+        // the browser drops silently - taking the photo with it.
+        front.style.backgroundImage =
+          'linear-gradient(to bottom, rgba(0,0,0,0) 45%, rgba(0,0,0,0.70) 100%), url("' + img + '")';
+        front.style.backgroundSize = 'cover, cover';
+        front.style.backgroundRepeat = 'no-repeat, no-repeat';
+        front.style.backgroundPosition = 'center, center';
+        front.classList.add('has-photo');
+      } else if (img && usesImage === 'square') {
+        // the picture sits on the cover colour, so keep that as the layer beneath
+        front.style.backgroundImage = 'url("' + img + '"), ' + c.bg;
+        front.style.backgroundSize = '72% auto, cover';
+        front.style.backgroundRepeat = 'no-repeat, no-repeat';
+        front.style.backgroundPosition = 'center 15%, center';
+        front.classList.add('has-picture');
+      } else {
+        front.style.backgroundRepeat = '';
+        front.style.backgroundSize = '';
+        front.style.backgroundPosition = '';
+      }
+    }
+    updateCoverImageNote(!!img, usesImage);
+    paintLayoutThumbs(img);
+  }
+
+  // Show the chosen picture inside the thumbnails of the two layouts that use it.
+  // The grid then answers "will my photo appear?" at a glance, instead of six
+  // identical purple placeholders that look blank whatever you pick.
+  function paintLayoutThumbs(img) {
+    var bleed = document.querySelector('#coverLayoutGrid .layout-bleed');
+    var box = document.querySelector('#coverLayoutGrid .clt-pic-box');
+    [[bleed, 'cover', 'center'], [box, 'cover', 'center']].forEach(function (pair) {
+      var el = pair[0];
+      if (!el) return;
+      if (img) {
+        el.style.backgroundImage = 'url("' + img + '")';
+        el.style.backgroundSize = pair[1];
+        el.style.backgroundPosition = pair[2];
+        el.style.backgroundRepeat = 'no-repeat';
+      } else {
+        el.style.backgroundImage = '';
+        el.style.backgroundSize = '';
+        el.style.backgroundPosition = '';
+      }
+    });
+  }
+
+  // Which layouts actually use the cover image, and how.
+  var USES_IMAGE = { 'full-bleed': 'fill', 'picture': 'square' };
+
+  // A photo chosen under a layout that ignores it was silently dropped at build
+  // time. Say so, and offer the two layouts that would use it.
+  function updateCoverImageNote(hasImage, usesImage) {
+    var note = document.getElementById('coverImgNote');
+    if (!note) return;
+    if (hasImage && !usesImage) {
+      note.style.display = 'block';
+      note.innerHTML = '<strong>This layout does not use a cover image.</strong> '
+        + 'Your picture will not appear on the book. Choose '
+        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'full-bleed\')">Full bleed</button> or '
+        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'picture\')">Picture</button> to use it.';
+    } else {
+      note.style.display = 'none';
+    }
+  }
+
+  function pickImageLayout(layout) {
+    var card = document.querySelector('#coverLayoutGrid .cover-layout-card[data-layout="' + layout + '"]');
+    if (card) { selectCoverLayout(card, layout); card.scrollIntoView({block:'nearest', behavior:'smooth'}); }
   }
 
   /* ── REVIEW STATE + FUNCTIONS ── */
@@ -3743,7 +3848,8 @@
   // This UI and the engine name covers differently.
   var LAYOUTS = {
     'centered': 'field', 'top-title': 'monument', 'split': 'split',
-    'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit'
+    'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit',
+    'picture': 'picture'
   };
   var COLOURS = {
     'dawn': 'blush', 'forest': 'sage', 'ivory': 'paper',
