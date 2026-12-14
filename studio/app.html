@@ -1757,43 +1757,38 @@
       <div class="step-panel" id="panel-7">
         <div class="panel-eyebrow">Step 7</div>
         <h1 class="panel-title">Download</h1>
-        <p class="panel-sub" id="download-panel-sub">Your package is ready. Download everything below.</p>
+        <p class="panel-sub" id="download-panel-sub">The engine builds one zip holding everything below.</p>
 
         <div class="download-asset-grid" id="downloadAssetGrid">
           <div class="download-asset-card" id="dl-pdf">
             <div class="dl-asset-icon">&#128196;</div>
             <div class="dl-asset-name">Print-ready PDF</div>
-            <div class="dl-asset-desc">KDP-compliant, bleed included</div>
+            <div class="dl-asset-desc">Complete book, printer files, KDP paperback interior</div>
             <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('pdf')">Download PDF</button>
           </div>
           <div class="download-asset-card" id="dl-epub">
             <div class="dl-asset-icon">&#128217;</div>
             <div class="dl-asset-name">EPUB</div>
-            <div class="dl-asset-desc">Kindle, Apple Books compatible</div>
+            <div class="dl-asset-desc">Kindle and Apple Books, plus the KDP Kindle file</div>
             <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('epub')">Download EPUB</button>
           </div>
           <div class="download-asset-card" id="dl-mockup">
             <div class="dl-asset-icon">&#128247;</div>
-            <div class="dl-asset-name">3D Mockups</div>
+            <div class="dl-asset-name">3D mockups</div>
             <div class="dl-asset-desc">6 angles, JPG and transparent PNG</div>
             <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('mockup')">Download mockups</button>
           </div>
           <div class="download-asset-card" id="dl-social">
             <div class="dl-asset-icon">&#127757;</div>
-            <div class="dl-asset-name">Social assets</div>
-            <div class="dl-asset-desc">Square, story, banner sizes</div>
+            <div class="dl-asset-name">Social images</div>
+            <div class="dl-asset-desc">Square, story, wide banner and thumbnail</div>
             <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('social')">Download social</button>
           </div>
           <div class="download-asset-card" id="dl-aplus">
             <div class="dl-asset-icon">&#11088;</div>
             <div class="dl-asset-name">Amazon A+</div>
-            <div class="dl-asset-desc">Module images for KDP A+ Content</div>
+            <div class="dl-asset-desc">Header, wide banner and three square modules</div>
             <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill ready">Ready</span></div>
-            <button class="dl-btn" onclick="triggerDownload('aplus')">Download A+ images</button>
           </div>
           <!-- The engine draws the book as stills only. mockups.py has no GIF or
                MP4 path, so this card said "Ready" for a file that has never
@@ -1803,12 +1798,11 @@
             <div class="dl-asset-name">Animated reveal</div>
             <div class="dl-asset-desc">A turning-book video for social</div>
             <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill locked">Soon</span></div>
-            <button class="dl-btn" disabled style="cursor:default;opacity:0.6;">Not ready yet</button>
           </div>
         </div>
 
         <div class="download-all-row">
-          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Download everything (.zip)</button>
+          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Build and download (.zip)</button>
         </div>
 
         <div class="step-nav">
@@ -2968,27 +2962,14 @@
     var sub = document.getElementById('download-panel-sub');
     if (sub) sub.textContent = isProse
       ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, and Amazon A+ images.'
-      : 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, animated reveal, and Amazon A+ images.';
+      : 'One zip with the print-ready PDF, EPUB, 3D mockups, social images, Amazon KDP set and printer files.';
     var revealCard = document.getElementById('dl-reveal');
     if (revealCard) revealCard.style.display = isProse ? 'none' : '';
   }
 
-  function triggerDownload(key) {
-    var status = document.getElementById('dl-' + key + '-status');
-    if (status) status.innerHTML = '<span class="dl-pill pending">Preparing...</span>';
-    downloadState.triggered[key] = true;
-    var label = { pdf:'PDF', epub:'EPUB', mockup:'3D mockups', social:'Social assets', aplus:'A+ images', reveal:'Video reveal' }[key] || key;
-    setTimeout(function() {
-      if (status) status.innerHTML = '<span class="dl-pill ready">Downloaded</span>';
-      showToast('Downloaded', label + ' saved to your downloads.');
-    }, 1200);
-  }
-
-  function triggerDownloadAll() {
-    // 'reveal' is deliberately absent: the engine produces no video.
-    ['pdf','epub','mockup','social','aplus'].forEach(function(k) { triggerDownload(k); });
-    showToast('Downloading everything', 'All assets are being prepared as a zip.');
-  }
+  // Both of these are reassigned to buildAndDownload() further down, where the
+  // real work happens. They used to be fake: a 1.2s timer, a "Downloaded" pill
+  // and a toast saying the file was saved, with no network call at all.
 
   /* ── END STEPS 5-7 ── */
 
@@ -3979,11 +3960,25 @@
     return layout + '/' + (COLOURS[c.colour] || 'ink');
   }
 
+  // The engine keeps books in memory only, so any restart - including every
+  // deploy - clears them. Say so plainly instead of leaving a dead screen.
+  function showSessionEnded() {
+    toast('Your session ended',
+      'The engine restarted, which clears books in progress. Your manuscript needs uploading again - nothing else is lost.');
+    var sub = document.getElementById('download-panel-sub');
+    if (sub) {
+      sub.innerHTML = '<strong>Your session ended before the book was finished.</strong> '
+        + 'The engine restarts on every update, and that clears books in progress. '
+        + '<button type="button" class="lnk-inline" onclick="showStep(1)">Upload your manuscript again</button> '
+        + 'to start over - your typeset, proofing and cover choices are still filled in.';
+    }
+  }
+
   function setPill(key, html) {
     var el = document.getElementById('dl-' + key + '-status');
     if (el) el.innerHTML = html;
   }
-  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus', 'reveal'];
+  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus'];  // not 'reveal': that card is Soon
   function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
 
   var building = false;
@@ -4022,11 +4017,42 @@
       return;
     }
 
-    // poll until the engine says it is done
+    // Poll until the engine says it is done.
+    //
+    // This loop used to read only the JSON body and never the HTTP status. When
+    // the engine lost the session - it restarts on every deploy, and a restart
+    // wipes every book in progress - the poll got a 404 whose body has no
+    // `state` and no `step`. Neither branch below fired, so the pill stayed
+    // frozen on the last step text and the loop kept asking for twenty minutes
+    // before saying "Timed out". Silent, and indistinguishable from slow.
+    var consecutiveFailures = 0;
     for (var i = 0; i < 600; i++) {
       await new Promise(function (res) { setTimeout(res, 2000); });
+      var pr;
+      try {
+        pr = await call('/api/sessions/' + S.id);
+      } catch (e) {
+        if (++consecutiveFailures < 8) continue;    // a blip; keep waiting
+        building = false; allPills('<span class="dl-pill">Lost contact</span>');
+        toast('Lost contact with the engine',
+          'Your connection dropped, or the engine went down. Your book is still on it - try the download again.');
+        return;
+      }
+      if (pr.status === 404) {
+        building = false; allPills('<span class="dl-pill">Session ended</span>');
+        showSessionEnded();
+        return;
+      }
+      if (!pr.ok) {
+        if (++consecutiveFailures < 8) continue;
+        building = false; allPills('<span class="dl-pill">Failed</span>');
+        toast('The engine is not answering',
+          'It replied ' + pr.status + ' several times running. Give it a minute and try again.');
+        return;
+      }
+      consecutiveFailures = 0;
       var st;
-      try { st = await (await call('/api/sessions/' + S.id)).json(); } catch (e) { continue; }
+      try { st = await pr.json(); } catch (e) { continue; }
       if (st.step) allPills('<span class="dl-pill pending">' + st.step + '</span>');
       if (st.state === 'error') {
         building = false; allPills('<span class="dl-pill">Failed</span>');
@@ -4047,7 +4073,8 @@
     }
     building = false;
     allPills('<span class="dl-pill">Timed out</span>');
-    toast('Still working', 'The book is taking unusually long. Try the download again shortly.');
+    toast('Gave up waiting',
+      'Twenty minutes with no answer. Press Download again - if your session has ended you will be asked to re-upload.');
   }
 
 
