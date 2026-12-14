@@ -3821,6 +3821,7 @@
   // Accessors rather than a copy, so it never goes stale.
   window.RWSession = {
     get:  function () { return S; },
+    set:  function (v) { S = v; },   // session revival replaces it wholesale
     api:  function () { return API; },
     pass: function () { return PASS; }
   };
@@ -3871,7 +3872,13 @@
     if (el) el.textContent = text;
   }
 
+  // The engine holds books in memory, and a restart - a deploy, or Render
+  // recycling a free instance - throws them away. Keeping the file here means
+  // that is a hiccup we can recover from rather than a dead end for the author.
+  var LAST_FILE = null;
+
   async function sendFile(file) {
+    LAST_FILE = file;
     document.getElementById('uploadEmpty').style.display = 'none';
     document.getElementById('uploadDone').style.display = 'block';
     document.getElementById('uploadZone').classList.add('has-file');
@@ -3981,6 +3988,43 @@
   var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus'];  // not 'reveal': that card is Soon
   function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
 
+  // Re-create a session the engine has forgotten, with the same manuscript and
+  // the same answers. Returns true when the book is back on the engine.
+  async function reviveSession() {
+    if (!LAST_FILE) return false;
+    var fd = new FormData();
+    fd.append('file', LAST_FILE);
+    var r;
+    try { r = await call('/api/sessions', { method: 'POST', body: fd }); } catch (e) { return false; }
+    if (!r || !r.ok) return false;
+    S = await r.json();
+    if (window.RWSession && RWSession.set) RWSession.set(S);
+    if (beat) clearInterval(beat);
+    if (S.heartbeat_s) {
+      beat = setInterval(function () {
+        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+      }, S.heartbeat_s * 1000);
+    }
+    return true;
+  }
+
+  // POST /make with every choice from steps 2-4.
+  async function postMake() {
+    var body = {
+      cover: chosenCover(),
+      rights_confirmed: true,
+      form: S.form || undefined
+    };
+    applyTypeset(body);
+    applyProof(body);
+    applyDetails(body);
+    return call('/api/sessions/' + S.id + '/make', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  }
+
   var building = false;
 
   async function buildAndDownload() {
@@ -3989,30 +4033,30 @@
     building = true;
     allPills('<span class="dl-pill pending">Making…</span>');
 
-    var body = {
-      cover: chosenCover(),
-      rights_confirmed: true,          // the declaration in step 0 is this confirmation
-      form: S.form || undefined
-    };
-    applyTypeset(body);     // step 2
-    applyProof(body);       // step 3
-    applyDetails(body);     // step 4
-
+    var revived = false;
     var r;
     try {
-      r = await call('/api/sessions/' + S.id + '/make', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
+      r = await postMake();
     } catch (e) {
       building = false; allPills('<span class="dl-pill">Failed</span>');
       toast('Could not reach the engine', 'It may be waking up. Try again in a minute.');
       return;
     }
-    if (!r.ok) {
-      var err = await r.json().catch(function () { return {}; });
-      building = false; allPills('<span class="dl-pill">Failed</span>');
+    // The engine may already have forgotten this book before we even asked it
+    // to build - the author spends minutes on steps 2 to 6, and any restart in
+    // that window clears the session. Put it back and ask again.
+    if (r && r.status === 404) {
+      revived = true;
+      allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+      if (await reviveSession()) {
+        r = await postMake().catch(function () { return null; });
+      }
+    }
+    if (!r || !r.ok) {
+      var err = r ? await r.json().catch(function () { return {}; }) : {};
+      building = false;
+      if (r && r.status === 404) { allPills('<span class="dl-pill">Session ended</span>'); showSessionEnded(); return; }
+      allPills('<span class="dl-pill">Failed</span>');
       toast('Could not make the book', err.detail || 'Please check your choices.');
       return;
     }
@@ -4039,6 +4083,18 @@
         return;
       }
       if (pr.status === 404) {
+        // The engine restarted and lost the book. Put it back and start the
+        // build again - once - so a restart costs the author a wait, not the
+        // whole session.
+        if (!revived) {
+          revived = true;
+          allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+          var ok = await reviveSession();
+          if (ok) {
+            var again = await postMake().catch(function () { return null; });
+            if (again && again.ok) { consecutiveFailures = 0; continue; }
+          }
+        }
         building = false; allPills('<span class="dl-pill">Session ended</span>');
         showSessionEnded();
         return;
@@ -4060,12 +4116,35 @@
         return;
       }
       if (st.state === 'done') {
+        // Fetch the zip rather than pointing an <a> at it. A bare link cannot
+        // tell success from failure, so when the session died between "done"
+        // and the click the author got a page of raw JSON:
+        //   {"detail":"This session has ended. Please upload your manuscript again."}
+        // Fetching lets us see the 404 and rebuild instead.
+        allPills('<span class="dl-pill pending">Fetching your zip…</span>');
+        var zip;
+        try { zip = await call('/api/sessions/' + S.id + '/download'); } catch (e) { zip = null; }
+        if (zip && zip.status === 404 && !revived) {
+          revived = true;
+          allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+          if (await reviveSession()) {
+            var retry = await postMake().catch(function () { return null; });
+            if (retry && retry.ok) { consecutiveFailures = 0; continue; }
+          }
+        }
+        if (!zip || !zip.ok) {
+          building = false; allPills('<span class="dl-pill">Session ended</span>');
+          showSessionEnded();
+          return;
+        }
+        var blob = await zip.blob();
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'book-all-files.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
         building = false;
         allPills('<span class="dl-pill ready">Ready</span>');
-        var a = document.createElement('a');
-        a.href = API + '/api/sessions/' + S.id + '/download';
-        a.download = '';
-        document.body.appendChild(a); a.click(); a.remove();
         toast('Your book is ready',
           'One zip with the print PDF, EPUB, Amazon KDP set, printer files and cover.');
         return;
