@@ -904,36 +904,25 @@
   .cover-layout-card.selected { border-color: var(--purple); background: var(--purple-soft); }
   .cover-layout-name { font-size: 11px; font-weight: 700; color: var(--ink-2); margin-top: 6px; letter-spacing: 0.03em; }
   .cover-layout-thumb { width: 100%; aspect-ratio: 2/3; border-radius: 5px; overflow: hidden; background: #e8e0f0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .clt-title { width: 60%; height: 6px; border-radius: 3px; background: rgba(91,53,224,0.5); }
-  .clt-title.top { position: absolute; top: 10px; width: 65%; }
-  .clt-title.sm { width: 50%; height: 4px; background: rgba(91,53,224,0.5); border-radius: 2px; }
-  .clt-title.inv { width: 60%; height: 6px; background: rgba(255,255,255,0.85); border-radius: 3px; }
-  .clt-rule { width: 40%; height: 1.5px; background: rgba(91,53,224,0.35); border-radius: 1px; }
-  .clt-rule.sm { width: 35%; height: 1px; background: rgba(91,53,224,0.35); }
-  .clt-author { width: 45%; height: 4px; border-radius: 2px; background: rgba(91,53,224,0.3); }
-  .clt-author.bottom { position: absolute; bottom: 10px; width: 45%; background: rgba(91,53,224,0.3); height: 4px; border-radius: 2px; }
-  .clt-author.sm { width: 35%; height: 3px; background: rgba(91,53,224,0.3); border-radius: 2px; }
-  .clt-author.inv { width: 45%; height: 4px; background: rgba(255,255,255,0.7); border-radius: 2px; margin-top: 6px; }
-  .clt-img-block { width: 55%; height: 35%; background: rgba(91,53,224,0.2); border-radius: 3px; }
-  .layout-top { justify-content: flex-end; padding-bottom: 12px; gap: 0; }
-  .layout-split { flex-direction: row; gap: 0; }
-  .clt-split-left { width: 48%; height: 100%; background: rgba(91,53,224,0.25); border-radius: 0; }
-  .clt-split-right { width: 52%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .layout-bleed { background: rgba(91,53,224,0.35); }
-  .clt-bleed-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-  .layout-minimal { justify-content: flex-start; padding-top: 14px; }
-  .layout-picture { justify-content: flex-start; padding-top: 12px; }
-  .clt-pic-box { width: 62%; aspect-ratio: 1/1; background: var(--purple-mid);
-                 border-radius: 2px; }
-  /* the live preview, when the chosen layout actually uses a picture */
-  .cover-preview-front.has-photo .cover-preview-title,
-  .cover-preview-front.has-photo .cover-preview-author { position: relative; z-index: 2; }
-  .cover-preview-front.has-picture { justify-content: flex-end; padding-bottom: 18%; }
+  /* A layout thumbnail is a miniature of the real cover: the author's own
+     title, name, colour and picture, arranged the way that engine template
+     arranges them. Abstract grey bars could not answer "will my picture
+     appear, and where?" - which is the whole job of this grid. */
+  /* relative, not absolute: this is the positioning context its own children
+     anchor to, and it must stay inside whatever box it is painted into -
+     absolute+inset:0 escaped to the page when that box was not positioned. */
+  .ctm { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .ctm-img { position: absolute; background-size: cover; background-position: center; }
+  .ctm-flat { position: absolute; }
+  .ctm-t, .ctm-a { position: absolute; left: 8%; right: 8%; text-align: center;
+                   line-height: 1.15; overflow: hidden; word-break: break-word; }
+  .ctm-t { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; }
+  .ctm-a { letter-spacing: 0.1em; text-transform: uppercase; }
+  .ctm-t.lft, .ctm-a.lft { text-align: left; }
+  .ctm-big { position: absolute; font-family: 'Cormorant Garamond', Georgia, serif; line-height: 0.74; }
+  .ctm-bar { position: absolute; }
   .lnk-inline { background: none; border: 0; padding: 0; font: inherit; font-weight: 700;
                 color: #9A3412; text-decoration: underline; cursor: pointer; }
-  .clt-minimal-line { width: 70%; height: 1.5px; background: rgba(91,53,224,0.4); }
-  .layout-ornate { background: #f0ebf8; }
-  .clt-ornate-border { border: 1.5px solid rgba(91,53,224,0.4); border-radius: 3px; width: 80%; height: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 
   .cover-colour-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .cover-colour-swatch { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
@@ -1558,65 +1547,31 @@
         <div class="field-label" style="margin-bottom:10px;">Layout</div>
         <div class="cover-layout-grid" id="coverLayoutGrid">
           <div class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
-            <div class="cover-layout-thumb layout-centered">
-              <div class="clt-title"></div>
-              <div class="clt-rule"></div>
-              <div class="clt-author"></div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="centered"></div>
             <div class="cover-layout-name">Centred</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'top-title')" data-layout="top-title">
-            <div class="cover-layout-thumb layout-top">
-              <div class="clt-title top"></div>
-              <div class="clt-img-block"></div>
-              <div class="clt-author bottom"></div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="top-title"></div>
             <div class="cover-layout-name">Title top</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'split')" data-layout="split">
-            <div class="cover-layout-thumb layout-split">
-              <div class="clt-split-left"></div>
-              <div class="clt-split-right">
-                <div class="clt-title sm"></div>
-                <div class="clt-rule sm"></div>
-                <div class="clt-author sm"></div>
-              </div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="split"></div>
             <div class="cover-layout-name">Split</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'full-bleed')" data-layout="full-bleed">
-            <div class="cover-layout-thumb layout-bleed">
-              <div class="clt-bleed-overlay">
-                <div class="clt-title inv"></div>
-                <div class="clt-author inv"></div>
-              </div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="full-bleed"></div>
             <div class="cover-layout-name">Full bleed</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'minimal')" data-layout="minimal">
-            <div class="cover-layout-thumb layout-minimal">
-              <div class="clt-minimal-line"></div>
-              <div class="clt-title sm" style="margin-top:4px;"></div>
-              <div class="clt-author sm" style="margin-top:3px;"></div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="minimal"></div>
             <div class="cover-layout-name">Minimal</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'picture')" data-layout="picture">
-            <div class="cover-layout-thumb layout-picture">
-              <div class="clt-pic-box"></div>
-              <div class="clt-title sm" style="margin-top:6px;"></div>
-              <div class="clt-author sm" style="margin-top:3px;"></div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="picture"></div>
             <div class="cover-layout-name">Picture</div>
           </div>
           <div class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
-            <div class="cover-layout-thumb layout-ornate">
-              <div class="clt-ornate-border">
-                <div class="clt-title sm"></div>
-                <div class="clt-rule sm"></div>
-                <div class="clt-author sm"></div>
-              </div>
-            </div>
+            <div class="cover-layout-thumb" data-thumb="ornate"></div>
             <div class="cover-layout-name">Ornate</div>
           </div>
         </div>
@@ -1648,9 +1603,6 @@
             <div class="cover-img-label">Search photos</div>
           </div>
         </div>
-        <div id="coverImgNote" style="display:none; margin-top:12px; padding:12px 14px;
-             background:#FFF7ED; border:1px solid #FDBA74; border-radius:10px;
-             font-size:13px; line-height:1.55; color:#7C2D12;"></div>
         <div id="coverImgPreviewWrap" style="display:none; margin-top:12px;">
           <div class="cover-img-preview-row">
             <div class="cover-img-thumb" id="coverImgThumb"></div>
@@ -1678,8 +1630,6 @@
             <span id="coverSpineTitle"></span>
           </div>
           <div class="cover-preview-front" id="coverFront">
-            <div class="cover-preview-title" id="coverPreviewTitle"></div>
-            <div class="cover-preview-author" id="coverPreviewAuthor"></div>
           </div>
         </div>
         <div class="cover-preview-label">Live preview (approximate)</div>
@@ -2513,13 +2463,17 @@
   /* ── COVER STATE + FUNCTIONS ── */
   var coverState = { layout: 'centered', colour: 'night', imgMode: 'none', imgFile: '', imgDataUrl: '', imgGenerated: false, stockPhotoId: '', stockPhotoThumb: '' };
 
+  // The engine's own palettes, read from cover/options.py. The preview used to
+  // show purple and teal gradients while the book printed flat black, pink or
+  // green, so the colour an author picked was never the colour they got.
+  // scrim/scrimLight match the washes the engine applies to the picture.
   var coverColours = {
-    night:   { bg: 'linear-gradient(135deg,#1a1035 0%,#2d1b69 100%)', spine: '#1a1035', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
-    dawn:    { bg: 'linear-gradient(135deg,#f5e6d0 0%,#e8b89a 100%)', spine: '#8b5e3c', text: '#3a2010', sub: '#8b6040' },
-    forest:  { bg: 'linear-gradient(135deg,#1a3328 0%,#2d6a4f 100%)', spine: '#1a3328', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
-    rose:    { bg: 'linear-gradient(135deg,#4a1535 0%,#9b2d6a 100%)', spine: '#4a1535', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
-    slate:   { bg: 'linear-gradient(135deg,#1e293b 0%,#475569 100%)', spine: '#1e293b', text: '#fff', sub: 'rgba(255,255,255,0.65)' },
-    ivory:   { bg: 'linear-gradient(135deg,#faf7f0 0%,#e8e0d0 100%)', spine: '#c8b89a', text: '#2d2010', sub: '#8b7050' }
+    night:    { bg: '#000000', spine: '#000000', text: '#f7f2e4', sub: '#e0dcce', accent: '#ff260d', scrim: 'rgba(0,0,0,0.80)', scrimLight: 'rgba(0,0,0,0.45)' },
+    dawn:     { bg: '#ffd6e0', spine: '#f5bfce', text: '#700738', sub: '#7a083d', accent: '#144dff', scrim: 'rgba(255,214,224,0.80)', scrimLight: 'rgba(255,214,224,0.45)' },
+    forest:   { bg: '#c9ebc4', spine: '#aed8aa', text: '#13361f', sub: '#184427', accent: '#e0553f', scrim: 'rgba(201,235,196,0.80)', scrimLight: 'rgba(201,235,196,0.45)' },
+    rose:     { bg: '#ff2e14', spine: '#e6220b', text: '#000000', sub: '#0d0d0d', accent: '#faf5e6', scrim: 'rgba(255,46,20,0.80)', scrimLight: 'rgba(255,46,20,0.45)' },
+    slate:    { bg: '#d5dad5', spine: '#c0c4c0', text: '#0d0d0d', sub: '#1f1f1f', accent: '#ffe00d', scrim: 'rgba(213,218,213,0.80)', scrimLight: 'rgba(213,218,213,0.45)' },
+    ivory:    { bg: '#faf5e8', spine: '#ede6d8', text: '#141414', sub: '#333333', accent: '#ff260d', scrim: 'rgba(250,245,232,0.80)', scrimLight: 'rgba(250,245,232,0.45)' },
   };
 
   function initCoverPanel() {
@@ -2710,100 +2664,111 @@
     selectCoverImg('none');
   }
 
+  // ── one renderer for the cover, used at two sizes ────────────────────────
+  // The grid and the big preview used to be drawn by different code, which is
+  // how the grid could show identical placeholders while the preview showed
+  // something else. Both call this now, so they cannot disagree.
+  function buildCoverArt(layoutKey, img, k) {
+    k = k || 1;
+    var px = function (n) { return (n * k).toFixed(2) + 'px'; };
+    var c = coverColours[coverState.colour] || coverColours.night;
+    var stored = function (key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+    };
+    var title = (pubDetails && pubDetails.title) || stored('rp_title', 'Your Book Title');
+    var author = (pubDetails && pubDetails.author) || stored('rp_author', 'Author Name');
+    var esc = function (x) { return String(x).replace(/[&<>"]/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); };
+    var T = esc(title), A = esc(author);
+    var pic = function (style) { return img
+      ? '<div class="ctm-img" style="' + style + 'background-image:url(\'' + img + '\')"></div>' : ''; };
+    var flat = function (style, colour) {
+      return '<div class="ctm-flat" style="' + style + 'background:' + colour + '"></div>'; };
+    var wash = function (style, tint) { return img
+      ? '<div class="ctm-img" style="' + style + 'background-image:linear-gradient(' + tint + ',' + tint + '),url(\'' + img + '\')"></div>' : ''; };
+    // the first akshara, taken the same way the engine's "initial" template takes it
+    var first = (title.match(/[ऀ-ॿ][ऺ-ॏ॑-ॗॢॣ]*/) || [title.trim().charAt(0)])[0];
+
+    var build = {
+      // field: the picture becomes the whole field, washed toward the colour
+      'centered': function () {
+        return wash('inset:0;', c.scrim)
+          + '<div class="ctm-t" style="top:38%;font-size:' + px(9) + ';color:' + c.text + '">' + T + '</div>'
+          + '<div class="ctm-a" style="bottom:9%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      },
+      // monument: capitals up top, a rule, the picture as the plinth below
+      'top-title': function () {
+        return '<div class="ctm-t lft" style="top:6%;font-size:' + px(13) + ';font-weight:700;color:' + c.text + '">' + T + '</div>'
+          + flat('left:8%;right:8%;top:33%;height:' + px(1.5) + ';', c.accent)
+          + (img ? pic('left:0;right:0;top:40%;height:42%;') : flat('left:0;right:0;top:40%;height:42%;', c.accent))
+          + '<div class="ctm-a lft" style="bottom:6%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      },
+      // split: the tall strip is the picture
+      'split': function () {
+        return (img ? pic('left:0;top:0;bottom:0;width:32%;') : flat('left:0;top:0;bottom:0;width:32%;', c.accent))
+          + '<div class="ctm-a lft" style="left:38%;right:6%;top:7%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>'
+          + '<div class="ctm-t lft" style="left:38%;right:6%;bottom:22%;font-size:' + px(8) + ';color:' + c.text + '">' + T + '</div>';
+      },
+      // photo: the picture fills the cover above a band of colour
+      'full-bleed': function () {
+        return (img ? pic('left:0;right:0;top:0;height:66%;') : flat('left:0;right:0;top:0;height:66%;', c.accent))
+          + flat('left:0;right:0;bottom:0;height:34%;', c.bg)
+          + '<div class="ctm-t lft" style="top:70%;font-size:' + px(9) + ';color:' + c.text + '">' + T + '</div>'
+          + '<div class="ctm-a lft" style="bottom:6%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      },
+      // initial: a horizon of picture, the giant first letter standing on it
+      'minimal': function () {
+        return wash('left:0;right:0;bottom:0;height:46%;', c.scrimLight)
+          + '<div class="ctm-big" style="right:-8%;bottom:-10%;font-size:' + px(150) + ';color:' + c.accent + '">' + esc(first) + '</div>'
+          + '<div class="ctm-t lft" style="top:7%;font-size:' + px(8) + ';color:' + c.text + '">' + T + '</div>'
+          + '<div class="ctm-a lft" style="top:26%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      },
+      // orbit: the disc is a circular crop of the picture
+      'ornate': function () {
+        var disc = 'left:17%;top:12%;width:66%;height:44%;border-radius:50%;';
+        return (img ? pic(disc) : flat(disc, c.accent))
+          + '<div class="ctm-t" style="top:62%;font-size:' + px(9) + ';color:' + c.text + '">' + T + '</div>'
+          + '<div class="ctm-a" style="bottom:8%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      },
+      // picture: a square of picture with the title beneath
+      'picture': function () {
+        var sq = 'left:12%;top:9%;width:76%;height:50%;';
+        return (img ? pic(sq) : flat(sq, c.accent))
+          + '<div class="ctm-t lft" style="top:63%;font-size:' + px(8) + ';color:' + c.text + '">' + T + '</div>'
+          + '<div class="ctm-a lft" style="bottom:7%;font-size:' + px(4.5) + ';color:' + c.sub + '">' + A + '</div>';
+      }
+    };
+    var fn = build[layoutKey];
+    return fn ? '<div class="ctm">' + fn() + '</div>' : '';
+  }
+
+  function paintLayoutThumbs(img) {
+    var c = coverColours[coverState.colour] || coverColours.night;
+    document.querySelectorAll('#coverLayoutGrid [data-thumb]').forEach(function (el) {
+      el.style.background = c.bg;
+      el.innerHTML = buildCoverArt(el.getAttribute('data-thumb'), img, 1);
+    });
+  }
+
   function updateCoverPreview() {
     var c = coverColours[coverState.colour] || coverColours.night;
     var front = document.getElementById('coverFront');
     var spine = document.getElementById('coverSpine');
-    var ptitle = document.getElementById('coverPreviewTitle');
-    var pauthor = document.getElementById('coverPreviewAuthor');
     var stitle = document.getElementById('coverSpineTitle');
-    var title = pubDetails.title || (function(){ try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch(e){ return 'Your Book Title'; } })();
-    var author = pubDetails.author || (function(){ try { return localStorage.getItem('rp_author') || 'Author Name'; } catch(e){ return 'Author Name'; } })();
-    if (spine) { spine.style.background = c.spine; }
-    if (ptitle) { ptitle.textContent = title; ptitle.style.color = c.text; }
-    if (pauthor) { pauthor.textContent = author; pauthor.style.color = c.sub; }
-    if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
-
-    // Only two of the engine's templates put a picture on the cover: "photo"
-    // fills it, "picture" sets a square above the title. The preview used to
-    // draw neither, so a chosen photo simply never appeared anywhere.
     var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
-    var usesImage = USES_IMAGE[coverState.layout] || '';
+    var title = (pubDetails && pubDetails.title)
+      || (function () { try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch (e) { return 'Your Book Title'; } })();
+
+    if (spine) { spine.style.background = c.spine; }
+    if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
     if (front) {
       front.style.background = c.bg;
-      front.style.backgroundImage = '';
-      front.classList.remove('has-photo', 'has-picture');
-      if (img && usesImage === 'fill') {
-        // The scrim must be a plain colour ramp: c.bg is itself a linear-gradient,
-        // and a gradient nested in a gradient's colour stop is invalid CSS, which
-        // the browser drops silently - taking the photo with it.
-        front.style.backgroundImage =
-          'linear-gradient(to bottom, rgba(0,0,0,0) 45%, rgba(0,0,0,0.70) 100%), url("' + img + '")';
-        front.style.backgroundSize = 'cover, cover';
-        front.style.backgroundRepeat = 'no-repeat, no-repeat';
-        front.style.backgroundPosition = 'center, center';
-        front.classList.add('has-photo');
-      } else if (img && usesImage === 'square') {
-        // the picture sits on the cover colour, so keep that as the layer beneath
-        front.style.backgroundImage = 'url("' + img + '"), ' + c.bg;
-        front.style.backgroundSize = '72% auto, cover';
-        front.style.backgroundRepeat = 'no-repeat, no-repeat';
-        front.style.backgroundPosition = 'center 15%, center';
-        front.classList.add('has-picture');
-      } else {
-        front.style.backgroundRepeat = '';
-        front.style.backgroundSize = '';
-        front.style.backgroundPosition = '';
-      }
+      // 195px is the width a thumbnail lays out at, so k is simply how many
+      // times larger this preview is: type and the giant initial scale with it.
+      var w = front.getBoundingClientRect().width || 195;
+      front.innerHTML = buildCoverArt(coverState.layout, img, w / 195);
     }
-    updateCoverImageNote(!!img, usesImage);
     paintLayoutThumbs(img);
-  }
-
-  // Show the chosen picture inside the thumbnails of the two layouts that use it.
-  // The grid then answers "will my photo appear?" at a glance, instead of six
-  // identical purple placeholders that look blank whatever you pick.
-  function paintLayoutThumbs(img) {
-    var bleed = document.querySelector('#coverLayoutGrid .layout-bleed');
-    var box = document.querySelector('#coverLayoutGrid .clt-pic-box');
-    [[bleed, 'cover', 'center'], [box, 'cover', 'center']].forEach(function (pair) {
-      var el = pair[0];
-      if (!el) return;
-      if (img) {
-        el.style.backgroundImage = 'url("' + img + '")';
-        el.style.backgroundSize = pair[1];
-        el.style.backgroundPosition = pair[2];
-        el.style.backgroundRepeat = 'no-repeat';
-      } else {
-        el.style.backgroundImage = '';
-        el.style.backgroundSize = '';
-        el.style.backgroundPosition = '';
-      }
-    });
-  }
-
-  // Which layouts actually use the cover image, and how.
-  var USES_IMAGE = { 'full-bleed': 'fill', 'picture': 'square' };
-
-  // A photo chosen under a layout that ignores it was silently dropped at build
-  // time. Say so, and offer the two layouts that would use it.
-  function updateCoverImageNote(hasImage, usesImage) {
-    var note = document.getElementById('coverImgNote');
-    if (!note) return;
-    if (hasImage && !usesImage) {
-      note.style.display = 'block';
-      note.innerHTML = '<strong>This layout does not use a cover image.</strong> '
-        + 'Your picture will not appear on the book. Choose '
-        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'full-bleed\')">Full bleed</button> or '
-        + '<button type="button" class="lnk-inline" onclick="pickImageLayout(\'picture\')">Picture</button> to use it.';
-    } else {
-      note.style.display = 'none';
-    }
-  }
-
-  function pickImageLayout(layout) {
-    var card = document.querySelector('#coverLayoutGrid .cover-layout-card[data-layout="' + layout + '"]');
-    if (card) { selectCoverLayout(card, layout); card.scrollIntoView({block:'nearest', behavior:'smooth'}); }
   }
 
   /* ── REVIEW STATE + FUNCTIONS ── */
