@@ -25,6 +25,7 @@ h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; 
 .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
 .tile { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; cursor: pointer; }
+#c-counts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } #c-counts .tile { cursor: default; padding: 12px 14px; }
 .tile .n { font-size: 30px; font-weight: 800; line-height: 1.1; }
 .tile .l { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 input, select, textarea { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid #DADDE3; background: #fff; }
@@ -54,7 +55,13 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
 .kv div:nth-child(odd) { color: var(--muted); }
 .ms { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-family: Georgia, serif; }
 .ms h4 { font-family: system-ui, sans-serif; margin: 14px 0 6px; } .ms p { margin: 0 0 8px; }
-.st-unused { color: var(--ok); } .st-used { color: #9A8F85; } .st-in { color: var(--warn); }
+.st-unused { color: var(--ok); } .st-used { color: #9A8F85; } .st-in { color: var(--warn); } .st-off { color: var(--bad); font-weight: 600; }
+.sh-cover { width: 44px; height: 66px; object-fit: cover; border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.2); display: block; } .sh-cover.big { width: 110px; height: 165px; margin: 8px 0; }
+.shf-files { padding: 12px 14px; background: #FAFAFB; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+.shf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 14px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); } .fld.wide { grid-column: 1 / -1; } .fld input:not([type=checkbox]), .fld textarea, .fld select { color: var(--ink); width: 100%; }
+.shf-files .fld { margin-top: 10px; } .langs { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px; } tr.off td { opacity: .6; }
+tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { width: 100%; min-width: 160px; }
 .center { max-width: 420px; margin: 60px auto; }
 </style>
 </head>
@@ -68,6 +75,7 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
       <button data-tab="mod">Moderation <span class="count hidden" id="nav-mod"></span></button>
       <button data-tab="decl">Declarations</button>
       <button data-tab="scrape">Scraper log</button>
+      <button data-tab="show">Showroom</button>
       <button data-tab="codes">Invite codes</button>
     </nav>
     <span class="spacer"></span>
@@ -148,12 +156,28 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
     <p class="small muted" id="s-none"></p></div>
   </section>
 
-  <!-- 6. INVITE CODES -->
+  <!-- 6. SHOWROOM -->
+  <section id="tab-show" class="tab hidden">
+    <h1>Showroom</h1>
+    <p class="muted small">The books on the website's showroom. Add a book from its cover image, its finished PDF, or both: from a PDF the cover is drawn from page 1, and the page count and a short excerpt are read from the book. Changes reach the website a minute or two after you save.</p>
+    <div class="row"><button class="btn" id="sh-add">Add a book</button><input id="sh-q" placeholder="Search title or author" style="max-width:240px"><a class="btn ghost sm" href="../" target="_blank" rel="noopener">Open the website</a></div>
+    <div class="card scroll"><table><thead><tr><th></th><th>Book</th><th>Genre</th><th>Pages</th><th>Price</th><th>On site</th><th></th></tr></thead><tbody id="sh-list"></tbody></table>
+    <p class="small muted" id="sh-none"></p></div>
+  </section>
+
+  <!-- 7. INVITE CODES -->
   <section id="tab-codes" class="tab hidden">
     <h1>Invite codes</h1>
-    <p class="muted small">Give one code per person. Each code works for one day from its first use. “Used” is remembered only while the engine is awake: after a restart a used code could open one more day.</p>
-    <div class="row"><a class="btn" href="../studio/app.html">Make a book</a><button class="btn ghost" id="copy">Copy unused codes</button><span id="copy-msg" class="small muted"></span></div>
-    <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th></tr></thead><tbody id="codes"></tbody></table></div>
+    <p class="muted small">Give one code per person and write down who got it. A code works for one day from its first use. Turning a code off stops it at once, even for someone already using it; you can turn it back on.</p>
+    <div class="grid" id="c-counts"></div>
+    <div class="row">
+      <input id="c-q" placeholder="Search code or note" style="max-width:220px">
+      <select id="c-state"><option value="">All codes</option><option value="unused">Unused</option><option value="in use">In use</option><option value="used">Used</option><option value="turned off">Turned off</option><option value="noted">Has a note</option><option value="free">Unused, no note</option></select>
+      <button class="btn ghost" id="copy">Copy unused codes without a note</button><span id="copy-msg" class="small muted"></span>
+    </div>
+    <div class="row"><label class="small">Add <input id="c-add-n" type="number" min="1" max="100" value="10" style="width:70px"> more codes</label><button class="btn sm" id="c-add">Add</button><span id="c-add-msg" class="small muted"></span><span style="flex:1"></span><a class="btn ghost sm" href="../studio/app.html">Make a book</a></div>
+    <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th><th>Given to (note)</th><th></th></tr></thead><tbody id="codes"></tbody></table>
+    <p class="small muted" id="c-none"></p></div>
   </section>
 </main>
 
@@ -168,7 +192,7 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
   var PASS = null; try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
   var LAST_VISIT_KEY = 'rp_admin_last_visit';
   var since = ''; try { since = localStorage.getItem(LAST_VISIT_KEY) || ''; } catch (e) {}
-  var DATA = { books: [], flags: [], decl: [], scrape: [], codes: [], labels: {} };
+  var DATA = { books: [], flags: [], decl: [], scrape: [], codes: [], labels: {}, show: null };
   var tab = 'dash';
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -212,6 +236,7 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
       if (t === 'mod') await loadFlags();
       if (t === 'decl') { var d = await getJSON('/api/admin/declarations'); DATA.decl = d.declarations; renderDecl(d.errors || []); }
       if (t === 'scrape') { DATA.scrape = (await getJSON('/api/admin/scraper?days=14')).rows; renderScrape(); }
+      if (t === 'show') { $('sh-none').textContent = 'Loading the showroom…'; DATA.show = await getJSON('/api/admin/showroom'); renderShow(); }
       if (t === 'codes') { DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes(); }
     } catch (e) { if (e.message !== 'Please log in.') alert(e.message); }
   }
@@ -237,10 +262,20 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
       ['Running commit', '<code>' + esc(s.commit) + '</code>'],
       ['Last deploy or restart', when(s.running_since) + ' <span class="small muted">(up ' + upTxt + ')</span>'],
       ['Free book slots', esc(s.slots_free)],
-      ['Records storage', on(s.records) + (s.records ? '' : ' <span class="small muted">set RW_RECORDS_REPO and GITHUB_RECORDS_TOKEN</span>')],
+      ['Records storage', s.storage === 'database' ? '<span class="pill ok">database</span>' + (s.github_backup ? ' <span class="small muted">declarations also copied to the private GitHub repo</span> <button class="btn ghost sm" id="d-import">Copy records from GitHub</button>' : ' <span class="small muted">no GitHub backup for declarations</span>')
+        : s.storage === 'github' ? '<span class="pill warn">private GitHub repo</span> <span class="small muted">add DATABASE_URL in Render to use the database</span>'
+        : '<span class="pill">off</span> <span class="small muted">set DATABASE_URL in Render</span>'],
       ['Declarations · Publishing · Stock photos', on(s.declarations) + ' ' + on(s.publishing) + ' ' + on(s.stock_photos)],
       ['AI proofreading · AI pictures', on(s.ai_proofreading) + ' ' + on(s.ai_pictures)]
     ].map(function (r) { return '<div>' + r[0] + '</div><div>' + r[1] + '</div>'; }).join('');
+    if ($('d-import')) $('d-import').onclick = async function () {
+      if (!confirm('Copy every record from the private GitHub repo into the database? Records already in the database are left as they are.')) return;
+      this.disabled = true; this.textContent = 'Copying…';
+      try {
+        var r = await (await api('/api/admin/import-github', { method: 'POST' })).json();
+        this.textContent = 'Copied ' + r.copied + ' (' + r.already_there + ' were already there)';
+      } catch (e) { this.disabled = false; this.textContent = 'Copy records from GitHub'; alert(e.message); }
+    };
     $('d-warn').innerHTML = (s.record_failures || []).concat(d.errors || []).map(esc).join('<br>');
     $('d-list').innerHTML = d.today.books.map(function (b) {
       return '<tr class="click" data-book="' + esc(b.id) + '"><td><strong>' + esc(b.title) + '</strong><div class="small muted">' + esc(b.id) + '</div></td><td>' + author(b) + '</td><td>' + esc(b.step || '–') + '</td><td>' + when(b.last_active) + '</td><td>' + statePill(b) + (b.flag_count ? ' <span class="pill warn">' + b.flag_count + ' flag</span>' : '') + '</td></tr>';
@@ -368,13 +403,135 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
     $('s-none').textContent = DATA.scrape.length ? DATA.scrape.length + ' catches' : 'No catches in the last 14 days.';
   }
 
-  // ── Invite codes ─────────────────────────────────────────────────────
-  function renderCodes() {
-    $('codes').innerHTML = DATA.codes.map(function (c) {
-      var st = c.state === 'unused' ? '<span class="st-unused">Unused</span>'
-        : c.state === 'in use' ? '<span class="st-in">In use until ' + esc(new Date(c.until * 1000).toLocaleString()) + '</span>' : '<span class="st-used">Used</span>';
-      return '<tr><td>' + c.n + '</td><td><code>' + esc(c.code) + '</code></td><td>' + st + '</td></tr>';
+  // ── Showroom ─────────────────────────────────────────────────────────
+  var LANGS = [['en', 'English'], ['hi', 'Hindi'], ['ur', 'Urdu'], ['bn', 'Bengali']];
+  function authorsOf(b) { return (b.credits || []).map(function (c) { return c.name; }).join(', '); }
+  function priceOf(b) {
+    return (b.editions || []).filter(function (e) { return e.price_inr != null; })
+      .map(function (e) { return esc(e.format) + ' ₹' + e.price_inr; }).join('<br>') || '–';
+  }
+  function renderShow() {
+    var q = $('sh-q').value.trim().toLowerCase(), S = DATA.show;
+    var rows = S.books.filter(function (b) { return !q || (b.title + ' ' + authorsOf(b)).toLowerCase().indexOf(q) >= 0; });
+    $('sh-list').innerHTML = rows.map(function (b) {
+      var img = b.look && b.look.cover_image ? '<img class="sh-cover" alt="" src="../' + esc(b.look.cover_image) + '" onerror="this.style.visibility=\'hidden\'">' : '<div class="sh-cover" style="background:' + esc((b.look || {}).cloth || '#ddd') + '"></div>';
+      var hidden = b.status && b.status !== 'published';
+      return '<tr data-show="' + esc(b.slug) + '"' + (hidden ? ' class="off"' : '') + '><td>' + img + '</td><td><strong>' + esc(b.title) + '</strong>' +
+        (S.featured_slug === b.slug ? ' <span class="pill live">Homepage</span>' : '') +
+        '<div class="small muted">' + esc(authorsOf(b)) + '</div></td><td>' + esc(b.genre) + '</td><td>' + esc(b.pages) + '</td><td class="small">' + priceOf(b) + '</td>' +
+        '<td>' + (hidden ? '<span class="pill">Hidden</span>' : '<span class="pill ok">Shown</span>') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn ghost sm" data-sh="edit">Edit</button> <button class="btn ghost sm" data-sh="' + (hidden ? 'show' : 'hide') + '">' + (hidden ? 'Show' : 'Hide') + '</button> <button class="btn ghost sm" data-sh="remove">Remove</button></td></tr>';
     }).join('');
+    $('sh-none').textContent = rows.length ? S.books.length + ' books in the showroom' : (S.books.length ? 'No books match.' : 'The showroom is empty.');
+  }
+  function bookForm(b) {
+    var isNew = !b; b = b || { languages: ['en'], status: 'published', editions: [] };
+    var price = function (f) { var e = (b.editions || []).filter(function (x) { return x.format === f; })[0]; return e && e.price_inr != null ? e.price_inr : ''; };
+    var langs = LANGS.map(function (l) { return '<label class="small"><input type="checkbox" name="lang" value="' + l[0] + '"' + ((b.languages || []).indexOf(l[0]) >= 0 ? ' checked' : '') + '> ' + l[1] + '</label>'; }).join(' ');
+    var genres = (DATA.show.genres || []).map(function (g) { return '<option value="' + esc(g) + '">'; }).join('');
+    var f = function (label, html, wide) { return '<label class="fld' + (wide ? ' wide' : '') + '"><span>' + label + '</span>' + html + '</label>'; };
+    return '<form id="sh-form" class="shf">' +
+      '<div class="shf-files"><div><strong>' + (isNew ? 'Cover or PDF (one is needed)' : 'Replace the cover (optional)') + '</strong>' +
+      (b.look && b.look.cover_image ? '<div><img class="sh-cover big" alt="" src="../' + esc(b.look.cover_image) + '"></div>' : '') + '</div>' +
+      f('Cover image (JPG, PNG or WebP)', '<input type="file" name="cover" accept="image/jpeg,image/png,image/webp">', true) +
+      f('Finished book PDF' + (isNew ? '' : ' (new cover from page 1, pages and excerpt read again)'), '<input type="file" name="pdf" accept="application/pdf">', true) +
+      '<p class="small muted">If you give both, your cover image is used and the PDF gives the page count and excerpt.</p></div>' +
+      '<div class="shf-grid">' +
+      f('Title *', '<input name="title" required maxlength="200" value="' + esc(b.title || '') + '">', true) +
+      f('Subtitle', '<input name="subtitle" maxlength="200" value="' + esc(b.subtitle || '') + '">', true) +
+      f('Author(s) *, separated by commas', '<input name="authors" required value="' + esc(authorsOf(b)) + '">', true) +
+      f('Genre *', '<input name="genre" required maxlength="60" list="sh-genres" value="' + esc(b.genre || '') + '"><datalist id="sh-genres">' + genres + '</datalist>') +
+      f('Language', '<div class="langs">' + langs + '</div>') +
+      f('Synopsis *', '<textarea name="synopsis" required maxlength="2000" rows="4">' + esc(b.synopsis || '') + '</textarea>', true) +
+      f('Paperback price (₹)', '<input name="price_paperback" type="number" min="0" value="' + price('paperback') + '">') +
+      f('Hardcover price (₹)', '<input name="price_hardcover" type="number" min="0" value="' + price('hardcover') + '">') +
+      f('E-book price (₹)', '<input name="price_ebook" type="number" min="0" value="' + price('ebook') + '">') +
+      f('Pages' + (isNew ? ' (read from the PDF if you give one)' : ''), '<input name="pages" type="number" min="4" max="2000" value="' + esc(b.pages || '') + '">') +
+      f('ISBN-13', '<input name="isbn13" maxlength="17" value="' + esc(b.isbn13 || '') + '">') +
+      f('Publishing date', '<input name="published_on" type="date" value="' + esc(b.published_on || new Date().toISOString().slice(0, 10)) + '">') +
+      f('On the website', '<select name="status"><option value="published"' + (b.status === 'published' ? ' selected' : '') + '>Shown</option><option value="hidden"' + (b.status !== 'published' ? ' selected' : '') + '>Hidden</option></select>') +
+      f('Homepage', '<label class="small"><input type="checkbox" name="homepage"' + (DATA.show.featured_slug && DATA.show.featured_slug === b.slug ? ' checked' : '') + '> Make this the homepage book</label>') +
+      (b.excerpt && b.excerpt.length ? f('Excerpt', '<label class="small"><input type="checkbox" name="clear_excerpt"> Remove the excerpt (' + b.excerpt.length + ' spread' + (b.excerpt.length > 1 ? 's' : '') + ')</label>') : '') +
+      '</div><div class="row"><button class="btn" type="submit">' + (isNew ? 'Add to the showroom' : 'Save changes') + '</button><span id="sh-msg" class="small muted"></span></div></form>';
+  }
+  function openShowForm(slug) {
+    var b = slug ? DATA.show.books.filter(function (x) { return x.slug === slug; })[0] : null;
+    $('dlg-title').textContent = b ? 'Edit: ' + b.title : 'Add a book to the showroom';
+    $('dlg-body').innerHTML = bookForm(b); $('dlg').showModal();
+    $('sh-form').onsubmit = async function (e) {
+      e.preventDefault();
+      var F = e.target, fd = new FormData(), v = function (n) { return F.elements[n].value.trim(); };
+      var details = { title: v('title'), subtitle: v('subtitle'), authors: v('authors'), genre: v('genre'), synopsis: v('synopsis'),
+        price_paperback: v('price_paperback'), price_hardcover: v('price_hardcover'), price_ebook: v('price_ebook'),
+        pages: v('pages'), isbn13: v('isbn13'), published_on: v('published_on'), status: F.elements.status.value,
+        homepage: F.elements.homepage.checked,
+        languages: Array.prototype.filter.call(F.querySelectorAll('[name=lang]'), function (c) { return c.checked; }).map(function (c) { return c.value; }) };
+      if (F.elements.clear_excerpt) details.clear_excerpt = F.elements.clear_excerpt.checked;
+      var cover = F.elements.cover.files[0], pdf = F.elements.pdf.files[0];
+      if (!b && !cover && !pdf) { $('sh-msg').innerHTML = '<span class="err">Add a cover image or the book’s PDF.</span>'; return; }
+      fd.append('details', JSON.stringify(details));
+      if (b) fd.append('slug', b.slug);
+      if (cover) fd.append('cover', cover);
+      if (pdf) fd.append('pdf', pdf);
+      var btn = F.querySelector('[type=submit]'); btn.disabled = true;
+      $('sh-msg').textContent = pdf ? 'Reading the PDF and saving… (this can take a little while)' : 'Saving…';
+      try {
+        var r = await api('/api/admin/showroom', { method: 'POST', body: fd });
+        var saved = (await r.json()).book;
+        $('dlg').close();
+        DATA.show = await getJSON('/api/admin/showroom'); renderShow();
+        $('sh-none').textContent = '“' + saved.title + '” saved. It will be on the website in a minute or two.';
+      } catch (err) { btn.disabled = false; $('sh-msg').innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
+    };
+  }
+  async function showAction(slug, what, btn) {
+    var b = DATA.show.books.filter(function (x) { return x.slug === slug; })[0]; if (!b) return;
+    if (what === 'edit') { openShowForm(slug); return; }
+    if (what === 'remove' && !confirm('Remove “' + b.title + '” from the showroom? Its cover is deleted too.')) return;
+    btn.disabled = true;
+    try {
+      if (what === 'remove') await api('/api/admin/showroom/' + encodeURIComponent(slug) + '/remove', { method: 'POST' });
+      else {
+        var fd = new FormData(); fd.append('slug', slug); fd.append('details', JSON.stringify({ status: what === 'hide' ? 'hidden' : 'published' }));
+        await api('/api/admin/showroom', { method: 'POST', body: fd });
+      }
+      DATA.show = await getJSON('/api/admin/showroom'); renderShow();
+    } catch (err) { btn.disabled = false; alert(err.message); }
+  }
+
+  // ── Invite codes ─────────────────────────────────────────────────────
+  function codeState(c) {
+    if (c.state === 'turned off') return '<span class="st-off">Turned off</span>' + (c.cancelled_at ? '<div class="small muted">' + when(c.cancelled_at) + '</div>' : '');
+    if (c.state === 'in use') return '<span class="st-in">In use until ' + esc(new Date(c.until * 1000).toLocaleString()) + '</span>';
+    if (c.state === 'used') return '<span class="st-used">Used</span>' + (c.first_used ? '<div class="small muted">first used ' + when(c.first_used * 1000) + '</div>' : '');
+    return '<span class="st-unused">Unused</span>';
+  }
+  function codeShown(c) {
+    var q = $('c-q').value.trim().toLowerCase(), f = $('c-state').value;
+    if (q && (c.code + ' ' + (c.note || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (f === 'noted') return !!c.note;
+    if (f === 'free') return c.state === 'unused' && !c.note;
+    return !f || c.state === f;
+  }
+  function renderCodes() {
+    var n = { unused: 0, 'in use': 0, used: 0, 'turned off': 0 }, noted = 0;
+    DATA.codes.forEach(function (c) { n[c.state] = (n[c.state] || 0) + 1; if (c.note) noted++; });
+    $('c-counts').innerHTML = [['All codes', DATA.codes.length], ['Unused', n.unused], ['In use now', n['in use']], ['Used', n.used], ['Turned off', n['turned off']], ['Given out (noted)', noted]]
+      .map(function (k) { return '<div class="tile"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div></div>'; }).join('');
+    var rows = DATA.codes.filter(codeShown);
+    $('codes').innerHTML = rows.map(function (c) {
+      var off = c.state === 'turned off';
+      return '<tr data-code="' + c.n + '"' + (off ? ' class="off"' : '') + '><td>' + c.n + '</td><td><code>' + esc(c.code) + '</code></td><td>' + codeState(c) + '</td>' +
+        '<td><input class="c-note" maxlength="80" placeholder="Who got it?" value="' + esc(c.note || '') + '"><span class="small muted c-saved"></span></td>' +
+        '<td><button class="btn ghost sm" data-code-act="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn on' : 'Turn off') + '</button></td></tr>';
+    }).join('');
+    $('c-none').textContent = rows.length ? (rows.length < DATA.codes.length ? rows.length + ' of ' + DATA.codes.length + ' codes shown' : '') : 'No codes match.';
+  }
+  async function changeCode(n, body) {
+    var r = await api('/api/admin/codes/' + n, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var c = (await r.json()).code;
+    DATA.codes = DATA.codes.map(function (x) { return x.n === c.n ? c : x; });
+    return c;
   }
 
   // ── Events ───────────────────────────────────────────────────────────
@@ -383,6 +540,15 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
     var nav = t.closest('[data-tab]'); if (nav) { showTab(nav.getAttribute('data-tab')); return; }
     var go = t.closest('[data-go]'); if (go) { showTab(go.getAttribute('data-go')); return; }
     var bk = t.closest('[data-book]'); if (bk) { e.preventDefault(); openBook(bk.getAttribute('data-book')); return; }
+    var sh = t.closest('[data-sh]'); if (sh) { showAction(sh.closest('[data-show]').getAttribute('data-show'), sh.getAttribute('data-sh'), sh); return; }
+    var ca = t.closest('[data-code-act]'); if (ca) {
+      var row = ca.closest('[data-code]'), cn = +row.getAttribute('data-code'), turnOff = ca.getAttribute('data-code-act') === 'off';
+      var c0 = DATA.codes.filter(function (x) { return x.n === cn; })[0];
+      if (turnOff && c0 && c0.state === 'in use' && !confirm('Code ' + c0.code + ' is in use right now. Turn it off? The person using it will be stopped.')) return;
+      ca.disabled = true;
+      changeCode(cn, { cancelled: turnOff }).then(renderCodes, function (err) { ca.disabled = false; alert(err.message); });
+      return;
+    }
     var ac = t.closest('[data-act]'); if (ac) { act(ac.closest('[data-flag]').getAttribute('data-flag'), ac.getAttribute('data-act')); }
   });
   $('b-q').oninput = renderBooks; $('b-state').onchange = renderBooks;
@@ -392,8 +558,30 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
   $('csv').onclick = async function () {
     try { var r = await api('/api/admin/declarations.csv'); saveBlob(await r.blob(), 'declarations-' + new Date().toISOString().slice(0, 10) + '.csv'); } catch (e) { alert(e.message); }
   };
+  $('sh-add').onclick = function () { openShowForm(null); };
+  $('sh-q').oninput = renderShow;
+  $('c-q').oninput = renderCodes; $('c-state').onchange = renderCodes;
+  document.addEventListener('change', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('c-note')) return;
+    var inp = e.target, row = inp.closest('[data-code]'), saved = row.querySelector('.c-saved');
+    saved.textContent = ' saving…';
+    changeCode(+row.getAttribute('data-code'), { note: inp.value.trim() }).then(function () { saved.textContent = ' saved'; setTimeout(function () { saved.textContent = ''; }, 1500); },
+      function (err) { saved.innerHTML = ' <span class="err">' + esc(err.message) + '</span>'; });
+  });
+  $('c-add').onclick = async function () {
+    var k = parseInt($('c-add-n').value, 10);
+    if (!(k >= 1 && k <= 100)) { $('c-add-msg').textContent = 'Between 1 and 100 at a time.'; return; }
+    $('c-add').disabled = true; $('c-add-msg').textContent = 'Adding…';
+    try {
+      var r = await api('/api/admin/codes-add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: k }) });
+      var total = (await r.json()).total;
+      DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes();
+      $('c-add-msg').textContent = 'Added ' + k + '. You now have ' + total + ' codes.';
+    } catch (err) { $('c-add-msg').innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
+    $('c-add').disabled = false;
+  };
   $('copy').onclick = async function () {
-    var list = DATA.codes.filter(function (c) { return c.state === 'unused'; }).map(function (c) { return c.code; }).join('\n');
+    var list = DATA.codes.filter(function (c) { return c.state === 'unused' && !c.note; }).map(function (c) { return c.code; }).join('\n');
     try { await navigator.clipboard.writeText(list); $('copy-msg').textContent = 'Copied.'; } catch (e) { $('copy-msg').textContent = 'Copy failed — select them from the table.'; }
   };
   $('go').onclick = async function () {
@@ -417,7 +605,7 @@ dialog::backdrop { background: rgba(20,16,14,.45); }
     if (!d || d.kind !== 'admin') { showLogin(); return; }
     $('login').classList.add('hidden'); $('top').classList.remove('hidden');
     var want = (location.hash || '').slice(1);
-    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'codes'].indexOf(want) >= 0 ? want : 'dash');
+    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes'].indexOf(want) >= 0 ? want : 'dash');
   }
   if (PASS) start(); else showLogin();
 })();
