@@ -1428,11 +1428,20 @@
         <div class="field-row">
           <div class="field-group">
             <div class="field-label">Publisher name</div>
-            <input class="field-input" type="text" placeholder="Red Panda Books" id="fieldPublisher">
+            <input class="field-input" type="text" placeholder="Red Panda Publications" id="fieldPublisher">
+            <div class="field-hint">Leave empty to publish under your own name.</div>
           </div>
           <div class="field-group">
             <div class="field-label">Edition</div>
-            <input class="field-input" type="text" placeholder="First edition, 2026" id="fieldEdition">
+            <input class="field-input" type="text" placeholder="First edition" id="fieldEdition">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">First published (public-domain books only)</div>
+            <input class="field-input" type="number" min="1400" max="2100" placeholder="e.g. 1886" id="fieldPublicDomain">
+            <div class="field-hint">For a classic whose copyright has ended. The copyright page then says it is in the public domain instead of "All rights reserved".</div>
           </div>
         </div>
 
@@ -2399,7 +2408,7 @@
     // Pre-fill publisher
     var publisherField = document.getElementById('fieldPublisher');
     if (publisherField && !publisherField.value) {
-      publisherField.value = 'Red Panda Books';
+      publisherField.value = 'Red Panda Publications';
     }
     // Set default state for auto-on toggles in pubDetails
     if (!pubDetails.matter.hasOwnProperty('copyright')) pubDetails.matter['copyright'] = true;
@@ -4370,6 +4379,13 @@
       var n = parseFloat(String(d.price).replace(/[^0-9.]/g, ''));
       if (!isNaN(n) && n > 0) body.price_inr = Math.round(n);
     }
+    var el = function (id) { var f = document.getElementById(id); return f ? f.value.trim() : null; };
+    var pub = el('fieldPublisher');
+    if (pub !== null) body.publisher = pub;  // empty = self-published
+    var ed = el('fieldEdition');
+    if (ed) body.edition = ed;
+    var pd = parseInt(el('fieldPublicDomain') || '', 10);
+    if (pd >= 1400 && pd <= 2100) body.public_domain_year = pd;
     // The title also feeds the cover preview, so fall back to what step 0 stored.
     if (!body.title) {
       try { body.title = localStorage.getItem('rp_title') || undefined; } catch (e) {}
