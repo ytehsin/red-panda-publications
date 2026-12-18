@@ -1,8 +1,34 @@
 # Red Panda Publications
 
-Static site served by Vercel (no build step, see `vercel.json`):
+The website and Red Panda Studio's screens. **This repository is the only copy of them**: change
+the site here (the old copy in `redword/apps/web/preview` was removed, ADR-032 in `ytehsin/redword`).
 
-- `/` — the Red Panda Publications landing page and showroom
-- `/studio/` — Red Panda Studio, the book-making tool (preview with a sample book; uploads need the Red Panda Studio server, not deployed yet)
+Vercel serves these files as they are to redpandapublications.com; there is no build step
+(`vercel.json`). Every push to `main` goes live a minute or two later.
 
-Source of truth: the `redword` project (`apps/web/preview`). The previous Next.js site is in this repo's history before this commit.
+| Path | What |
+|---|---|
+| `/` (`index.html`, `showroom.js`, `showroom-data.js`, `covers/`) | Landing page and showroom |
+| `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
+| `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
+| `/studio/colouring.html` | Colouring-book maker |
+| `/studio/make.html`, `classic.html`, `proofread.html`, `index-maker.html`, `cover-picker.html` | Older screens and the sample-book tools |
+| `/admin/` | Owner page: invite codes |
+| `/redworm/*` | Redirects to `/studio/*` |
+| `/studio-internal/` | **Honeypot.** A fake "internal API" page that nothing links to (robots.txt forbids it). Each visit is reported to the engine, and its `/api/v2/*` endpoints are traps: both land in the admin's scraper log. Keep it looking real: no comments in its source. |
+
+## The engine
+
+The screens call the Red Panda Studio engine (FastAPI, in the private repo `ytehsin/redword`,
+`apps/studio-api`), which runs on Render. Its address is the one line in `studio/config.js`.
+`https://redworm-api.onrender.com/api/health` shows the commit it runs and which optional
+features are on. On the free plan it sleeps when idle and takes about a minute to wake.
+
+**The engine commits to this repository.** When the owner publishes a book, it edits
+`showroom-data.js` and adds `covers/<slug>.jpg` on `main`. Pull before you edit those files.
+
+## CSS
+
+The pages listed in `tools/build-css.js` get a small CSS file each in `css/`, built with Tailwind
+from `tools/tailwind/*.config.js`. After changing classes in one of them, run
+`npm install && npm run css` and commit the built files. Node is used only for this.

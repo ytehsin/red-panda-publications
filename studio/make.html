@@ -13,6 +13,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
+/* The moderation note: the same wording and behaviour as app.html. */
+.mod-note { display: none; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px;
+  background: #FFF8E6; border: 1px solid #F3D58A; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.mod-note.visible { display: block; }
+.mod-note.blocked { background: #FDECEC; border-color: #F2B8B8; }
+.mod-note h3 { font-size: 15px; margin: 0 0 4px; }
+.mod-note .mod-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.08); }
+.mod-note blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #E5C46B; color: var(--soft); font-size: 13px; }
+.mod-note textarea { width: 100%; min-height: 70px; margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid #DADDE3; font-size: 14px; }
+.mod-note button { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600;
+  background: var(--ink); color: #fff; cursor: pointer; }
+.mod-note button.link { background: none; color: var(--ink); text-decoration: underline; padding: 4px 0; }
+.mod-note .owner { margin-top: 6px; font-weight: 600; }
+.mod-note .mod-err { color: #B42318; margin-top: 6px; }
 :root {
   --paper: #F4F5F7; --card: #FFFFFF; --ink: #1C1F24; --soft: #646B76; --line: #E6E8EC;
   --red: #8B1E24; --red-deep: #6F171C; --red-tint: #FBEDEA; --green: #2F7D57; --green-tint: #E9F5EE;
@@ -411,6 +426,7 @@ body.guided #use-cover, body.guided #cover-chosen { display: none !important; }
 
   <!-- 1 -->
   <header class="qhead" id="qhead"><p class="q-eye" id="q-eye"></p><h1 class="q-title" id="q-title"></h1><p class="q-sub" id="q-sub"></p></header>
+  <div class="mod-note" id="modNote" role="status" aria-live="polite"></div>
 
   <section class="makes" aria-label="What are you making?">
     <h2 class="makes-h">What are you making?</h2>
@@ -825,6 +841,66 @@ async function call(path, opts = {}, retried = false) {
   }
   return r;
 }
+// The upload carries who signed the author agreement (if they did), so the owner's records
+// and any moderation note name the right author. Same fields as app.html.
+function uploadForm(file) {
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const rec = JSON.parse(localStorage.getItem('rp_author_agreement') || 'null');
+    if (rec && rec.id) fd.append('declaration_id', String(rec.id).slice(0, 40));
+    if (rec && rec.name) fd.append('author_name', String(rec.name).slice(0, 120));
+  } catch (e) {}
+  return fd;
+}
+function beatNow() {
+  if (!S) return;
+  call(`/api/sessions/${S.id}/heartbeat`, { method: 'POST' })
+    .then((r) => r.json()).then((d) => { if (d && d.moderation) renderModeration(d.moderation); })
+    .catch(() => {});
+}
+// Moderation: if the automatic check sent passages for review, tell the author calmly, show
+// the owner's decision when there is one, and let them explain. Nothing here blocks: the
+// engine refuses to make a book only after the owner has blocked it.
+const MOD = { list: null, open: {} };
+function renderModeration(list) {
+  const box = $('modNote');
+  const shown = (list || []).filter((f) => f.status !== 'cleared');
+  const same = JSON.stringify(shown) === JSON.stringify(MOD.list);
+  MOD.list = shown;
+  if (!shown.length) { box.className = 'mod-note'; box.innerHTML = ''; return; }
+  if (same && box.innerHTML) return;   // don't wipe an explanation the author is typing
+  const blocked = shown.some((f) => f.status === 'blocked');
+  box.className = 'mod-note visible' + (blocked ? ' blocked' : '');
+  const head = blocked
+    ? '<h3>This book can’t be made in Red Panda Studio</h3><div>After a review of some passages, the publisher has stopped this book. If you think this is wrong, reply below.</div>'
+    : '<h3>Some passages have been sent for a quick review</h3><div>Our automatic check noticed words that are sometimes a problem in published books. You can carry on: a person at Red Panda will look, and nothing is stopped automatically. If the passages are fine in context, tell us why.</div>';
+  box.innerHTML = head + shown.map((f) => {
+    const ex = (f.excerpts || []).slice(0, 2).map((e) => `<blockquote>${esc(e.text)}${e.section ? ` <em>(${esc(e.section)})</em>` : ''}</blockquote>`).join('');
+    const owner = f.note ? `<div class="owner">Note from Red Panda: ${esc(f.note)}</div>` : '';
+    const state = f.status === 'warned' ? ' — reviewed, with a note' : f.status === 'blocked' ? ' — stopped' : '';
+    const reply = f.disputed
+      ? '<div><em>Thanks — your explanation has been sent.</em></div>'
+      : MOD.open[f.id]
+        ? `<textarea id="modTxt-${esc(f.id)}" maxlength="1500" placeholder="Explain why these passages are fine in your book (at least a few words)."></textarea><button type="button" data-send="${esc(f.id)}">Send explanation</button><div class="mod-err" id="modErr-${esc(f.id)}"></div>`
+        : `<button type="button" class="link" data-open="${esc(f.id)}">These passages are fine — explain why</button>`;
+    return `<div class="mod-item"><strong>${esc(f.label)}</strong> (${f.count} passages)${state}${ex}${owner}${reply}</div>`;
+  }).join('');
+}
+document.addEventListener('click', async (e) => {
+  const t = e.target; if (!t || !t.getAttribute || !S) return;
+  const open = t.getAttribute('data-open'), send = t.getAttribute('data-send');
+  if (open) { MOD.open[open] = true; const l = MOD.list; MOD.list = null; renderModeration(l); }
+  if (send) {
+    const txt = ($('modTxt-' + send) || {}).value || '', err = $('modErr-' + send);
+    if (txt.trim().length < 5) { err.textContent = 'Say briefly why these passages are fine.'; return; }
+    t.disabled = true;
+    try {
+      const r = await call(`/api/sessions/${S.id}/moderation/${encodeURIComponent(send)}/dispute`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: txt.trim() }) });
+      const f = (await r.json()).flag;
+      const l = (MOD.list || []).map((x) => (x.id === f.id ? f : x)); MOD.list = null; renderModeration(l);
+    } catch (ex) { t.disabled = false; err.textContent = 'Not sent. Please try again in a moment.'; }
+  }
+});
 // What the page needs to rebuild the book on the engine after a restart.
 const MS = { file: null, art: null };   // manuscript File; cover picture { file } | { stock } | { ai }
 const picSrc = {}, picAlias = {};       // picture id → { file } | { stock }; old id → new id
@@ -832,11 +908,11 @@ let recovering = null;
 function recoverBook() {
   if (recovering) return recovering;
   recovering = (async () => {
-    const fd = new FormData(); fd.append('file', MS.file);
+    const fd = uploadForm(MS.file);
     const fresh = await (await call('/api/sessions', { method: 'POST', body: fd }, true)).json();
     S.id = fresh.id;   // same manuscript, so chapters, paragraphs and suggestions keep their ids
     clearInterval(beat);
-    beat = setInterval(() => call(`/api/sessions/${S.id}/heartbeat`, { method: 'POST' }).catch(() => {}), S.heartbeat_s * 1000);
+    beat = setInterval(beatNow, S.heartbeat_s * 1000);
     let lost = '';
     if (MS.art && MS.art.file) { const f = new FormData(); f.append('file', MS.art.file); await call(`/api/sessions/${S.id}/art-upload`, { method: 'POST', body: f }, true).catch(() => { lost = 'cover picture'; }); }
     else if (MS.art && MS.art.stock) await call(`/api/sessions/${S.id}/stock-pick`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: MS.art.stock }) }, true).catch(() => { lost = 'cover picture'; });
@@ -901,12 +977,13 @@ $('code-go').onclick = redeem; $('code').onkeydown = (e) => { if (e.key === 'Ent
 async function upload(file) {
   const tm = Term($('upload-msg'), 'Red Panda Studio — import').cmd(`Import-Manuscript "${file.name}"`)
     .plan([`Reading ${Math.max(1, Math.round(file.size / 1024))} KB…`, 'Detecting format, encoding and script…', 'Finding the title, author and chapters…', 'Checking the 50,000-word limit…', 'Proofreading: rules · dictionary · names · dashes…', 'Preparing the reading view…'], 1300);
-  const fd = new FormData(); fd.append('file', file);
+  const fd = uploadForm(file);
   try { S = await (await call('/api/sessions', { method: 'POST', body: fd })).json(); MS.file = file; MS.art = null; }
   catch (e) { tm.fail('✗ ' + e.message); return; }
+  MOD.open = {}; MOD.list = null; renderModeration(S.moderation || []);
   tm.ok(`✓ ${S.words.toLocaleString()} words · ${S.chapters.length} ${S.form === 'poetry' ? 'poems' : 'chapters'} · ${S.proofreading.items.length} things to look at`);
   clearInterval(beat);
-  beat = setInterval(() => call(`/api/sessions/${S.id}/heartbeat`, { method: 'POST' }).catch(() => {}), S.heartbeat_s * 1000);
+  beat = setInterval(beatNow, S.heartbeat_s * 1000);
   $('found').classList.remove('hidden');
   $('title').value = S.title; $('author').value = (S.authors || []).join(', '); $('subtitle').value = S.subtitle || '';
   const lang = S.language === 'hi' ? 'Hindi' : 'English';
