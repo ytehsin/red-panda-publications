@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Owner — Red Panda Publications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../studio/config.js"></script>
 <style>
-:root { --ink: #2B2420; --muted: #7A6E64; --line: #E6E8EC; --soft: #EEF0F3; --brand: #8B1E24; --bg: #F4F5F7;
-  --ok: #2E7D32; --warn: #B26A00; --bad: #B00020; }
+:root { /* the Studio's purple palette (studio/app.html) */
+  --ink: #1A1A2E; --muted: #6E6E8F; --line: #E7E4F5; --soft: #EEE9FF; --brand: #5B35E0; --brand-dark: #3D1FAD; --bg: #F9F8FF;
+  --ok: #15803D; --warn: #B26A00; --bad: #C0262D; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .bar { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.brand { font-weight: 800; font-size: 17px; margin-right: 8px; }
+.brand { font-weight: 800; font-size: 17px; margin-right: 8px; color: var(--brand); }
 nav { display: flex; gap: 4px; flex-wrap: wrap; }
 nav button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 7px 11px; border-radius: 10px; cursor: pointer; }
-nav button.on { background: var(--soft); color: var(--ink); }
+nav button.on { background: var(--soft); color: var(--brand-dark); }
 nav .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 12px; text-align: center; }
 .spacer { flex: 1; }
 main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 80px; }

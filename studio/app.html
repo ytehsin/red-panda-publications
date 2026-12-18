@@ -2994,7 +2994,7 @@
       var isHindi    = lang === 'Hindi';
       var isUrdu     = lang === 'Urdu';
       var isEnglish  = lang === 'English' || (!lang && isProse);
-      var isDevanagari = isHindi || isUrdu;
+      var isDevanagari = isHindi;  // Urdu is written in Nastaliq (Arabic script), not Devanagari
 
       /* ── NAV CHIP ── */
       var meta = document.querySelector('.book-meta');
