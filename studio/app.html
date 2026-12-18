@@ -1239,6 +1239,21 @@
         </div>
         </div><!-- /fontSection -->
 
+        <!-- Hindi books only: page numbers as 1 2 3 or as Devanagari digits. -->
+        <div id="digitsSection" style="display:none">
+        <div class="field-label">Page numbers</div>
+        <div class="selector-cards" id="digitsCards" style="margin-bottom:24px;">
+          <div class="sel-card selected" onclick="selectCard('digitsCards',this,'digits','latin')">
+            <div class="sel-card-title">1 2 3</div>
+            <div class="sel-card-sub">International digits</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('digitsCards',this,'digits','devanagari')">
+            <div class="sel-card-title">१ २ ३</div>
+            <div class="sel-card-sub">Devanagari digits</div>
+          </div>
+        </div>
+        </div><!-- /digitsSection -->
+
         <div class="field-label">Density</div>
         <div class="selector-cards" id="densityCards" style="margin-bottom:24px;">
           <div class="sel-card" onclick="selectCard('densityCards',this,'density','tight')">
@@ -2402,7 +2417,7 @@
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     typeset[key] = val;
-    showToast('Typeset updated', 'Page size set to ' + el.querySelector('.sel-card-title').textContent + '.');
+    showToast('Typeset updated', el.querySelector('.sel-card-title').textContent + ' chosen.');
   }
 
   function selectFont(el, name) {
@@ -3035,6 +3050,10 @@
           }
         }
       }
+
+      // Page numbers in Devanagari digits: offered for Hindi books only.
+      var digitsSection = document.getElementById('digitsSection');
+      if (digitsSection) digitsSection.style.display = isHindi ? '' : 'none';
 
       // Density card descriptions: adapt sher → line/chapter language
       var densityCards = document.querySelectorAll('#densityCards .sel-card');
@@ -4319,6 +4338,10 @@
     if (shown && FONTS[t.font]) body.font = FONTS[t.font];
     if (t.density === 'tight' || t.density === 'standard' || t.density === 'wide') {
       body.density = t.density;
+    }
+    var digits = document.getElementById('digitsSection');
+    if (digits && digits.style.display !== 'none' && (t.digits === 'latin' || t.digits === 'devanagari')) {
+      body.page_digits = t.digits;
     }
   }
 
