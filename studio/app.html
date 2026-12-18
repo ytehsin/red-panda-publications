@@ -1755,6 +1755,15 @@
           <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Build and download (.zip)</button>
         </div>
 
+        <!-- Shown once the zip is in the browser. Safari (and any browser that only
+             downloads on a real tap) drops a download started by script minutes after
+             the click, so the author always gets a link they can press themselves. -->
+        <div class="download-all-row" id="dlSaveRow" style="display:none; flex-direction:column; align-items:center; gap:6px;">
+          <a id="dlSave" class="btn-download-all" style="text-decoration:none; background:#15803D; display:inline-block;" href="#">&#11015; Save your book (.zip)</a>
+          <div id="dlSaveHint" style="font-size:12.5px; color:#57534E;">If the download didn't start by itself, press the green button.</div>
+        </div>
+        <div id="dlPrintNote" style="display:none; margin:12px auto 0; max-width:620px; padding:10px 14px; border-radius:8px; font-size:13.5px; line-height:1.55;"></div>
+
         <div class="step-nav">
           <button class="btn-back" onclick="showStep(6)">← Back</button>
         </div>
@@ -3992,10 +4001,61 @@
 
   var building = false;
 
+  // Hand the finished zip to the author. Tries to start the download straight
+  // away, and always leaves a real link to press: browsers that only allow a
+  // download from a tap (Safari, iPhone, iPad) silently ignore a scripted click
+  // made minutes after the author pressed Build, which is why the zip "never
+  // came" while the page said Ready.
+  var zipUrl = null;
+  function zipName(summary) {
+    var t = (summary && summary.title) || '';
+    t = String(t).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return (t || 'book') + ' - Red Panda Studio.zip';
+  }
+  function offerZip(blob, summary) {
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    zipUrl = URL.createObjectURL(blob);
+    var name = zipName(summary);
+    var link = document.getElementById('dlSave');
+    link.href = zipUrl; link.download = name;
+    var mb = (blob.size / 1048576).toFixed(1);
+    link.textContent = '\u2B07 Save your book (.zip, ' + mb + ' MB)';
+    document.getElementById('dlSaveRow').style.display = 'flex';
+    try {
+      var a = document.createElement('a');
+      a.href = zipUrl; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { /* the green link is still there */ }
+    showPrintNote(summary);
+  }
+  // The engine checks the files against the printer's and Amazon's rules; say
+  // plainly when they did not pass instead of a bare "Ready".
+  function showPrintNote(sm) {
+    var box = document.getElementById('dlPrintNote');
+    if (!sm) { box.style.display = 'none'; return; }
+    var bad = [];
+    if (sm.interior_ready_for_print === false) bad.push('the printer\u2019s book pages');
+    if (sm.cover_ready_for_print === false) bad.push('the printer\u2019s cover');
+    if (sm.amazon_interior_ok === false) bad.push('the Amazon KDP interior');
+    if (sm.amazon_cover_ok === false) bad.push('the Amazon KDP cover');
+    if (!bad.length) {
+      box.style.cssText += ';background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;';
+      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP.';
+    } else {
+      box.style.cssText += ';background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;';
+      box.textContent = '\u26A0 Not ready for print yet: ' + bad.join(', ') + ' did not pass the print checks. '
+        + 'This is usually a character the fonts can\u2019t print (an emoji or another script). '
+        + 'See \u201CRead me first\u201D in the zip, fix it in Step 3 or in your manuscript, and build again.';
+    }
+    box.style.display = 'block';
+  }
+
   async function buildAndDownload() {
     if (!S) { toast('No manuscript yet', 'Upload your manuscript in step 1 first.'); return; }
     if (building) return;
     building = true;
+    document.getElementById('dlSaveRow').style.display = 'none';
+    document.getElementById('dlPrintNote').style.display = 'none';
     allPills('<span class="dl-pill pending">Making…</span>');
 
     var revived = false;
@@ -4075,7 +4135,10 @@
       var st;
       try { st = await pr.json(); } catch (e) { continue; }
       if (st.step) allPills('<span class="dl-pill pending">' + st.step + '</span>');
-      if (st.state === 'error') {
+      // The engine reports a failed build as "failed". This used to check for
+      // "error" only, so a failed build left the pills on "Making..." for twenty
+      // minutes and no file ever came.
+      if (st.state === 'failed' || st.state === 'error') {
         building = false; allPills('<span class="dl-pill">Failed</span>');
         toast('Could not make the book', st.error || 'The engine reported a problem.');
         return;
@@ -4102,16 +4165,18 @@
           showSessionEnded();
           return;
         }
-        var blob = await zip.blob();
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url; a.download = 'book-all-files.zip';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+        var blob;
+        try { blob = await zip.blob(); } catch (e) { blob = null; }
+        if (!blob || !blob.size) {
+          building = false; allPills('<span class="dl-pill">Failed</span>');
+          toast('The download was cut off', 'Press Build and download again.');
+          return;
+        }
+        offerZip(blob, st.summary);
         building = false;
         allPills('<span class="dl-pill ready">Ready</span>');
         toast('Your book is ready',
-          'One zip with the print PDF, EPUB, Amazon KDP set, printer files and cover.');
+          'If the download did not start, press the green Save button.');
         return;
       }
     }
