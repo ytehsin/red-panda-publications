@@ -15,6 +15,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/studio/make.html`, `classic.html`, `proofread.html`, `index-maker.html`, `cover-picker.html` | Older screens and the sample-book tools |
 | `/admin/` | Owner page: invite codes |
 | `/redworm/*` | Redirects to `/studio/*` |
+| `/studio-internal/` | **Honeypot.** A fake "internal API" page that nothing links to (robots.txt forbids it). Each visit is reported to the engine, and its `/api/v2/*` endpoints are traps: both land in the admin's scraper log. Keep it looking real: no comments in its source. |
 
 ## The engine
 

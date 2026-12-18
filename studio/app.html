@@ -32,6 +32,21 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  /* Content review note (engine moderation scan). Calm, never alarming: most notes are cleared. */
+  .mod-note { display: none; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px;
+    background: #FFF8E6; border: 1px solid #F3D58A; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .mod-note.visible { display: block; }
+  .mod-note.blocked { background: #FDECEC; border-color: #F2B8B8; }
+  .mod-note h3 { font-size: 15px; margin-bottom: 4px; }
+  .mod-note .mod-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.08); }
+  .mod-note blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #E5C46B; color: var(--ink-2); font-size: 13px; }
+  .mod-note textarea { width: 100%; min-height: 70px; margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    border: 1px solid #DADDE3; font: inherit; font-size: 14px; }
+  .mod-note button { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 600;
+    background: var(--purple); color: #fff; cursor: pointer; }
+  .mod-note button.link { background: none; color: var(--purple); padding: 4px 0; }
+  .mod-note .owner { margin-top: 6px; font-weight: 600; }
+
   body {
     font-family: 'Inter', sans-serif;
     background: var(--bg);
@@ -1121,6 +1136,8 @@
     <!-- MAIN PANEL -->
     <div class="main-panel">
 
+      <div class="mod-note" id="modNote" role="status" aria-live="polite"></div>
+
       <!-- ── STEP 1: UPLOAD ── -->
       <div class="step-panel active" id="panel-1">
         <div class="panel-eyebrow">Step 1</div>
@@ -1984,6 +2001,7 @@
 
     currentStep = n;
     window.scrollTo(0, 0);
+    if (window.RWBeat) window.RWBeat();   // tell the engine which step the author is on
 
     // panel-specific init
     if (n === 3) { initQAPanel(); }
@@ -3815,6 +3833,86 @@
   function toast(t, m) {
     if (typeof showToast === 'function') showToast(t, m); else console.log(t, m);
   }
+  // ── upload details, heartbeat and the content-review note ────────────
+  // The upload carries which signed Author Declaration this browser holds and what the
+  // author said they are writing, so the owner's admin can tie the book to its signer.
+  function uploadForm(file) {
+    var fd = new FormData();
+    fd.append('file', file);
+    try {
+      var rec = JSON.parse(localStorage.getItem('rp_author_agreement') || 'null');
+      if (rec && rec.id) fd.append('declaration_id', String(rec.id).slice(0, 40));
+      if (rec && rec.name) fd.append('author_name', String(rec.name).slice(0, 120));
+      var cat = [localStorage.getItem('rp_type'), localStorage.getItem('rp_subtype'),
+                 localStorage.getItem('rp_language')].filter(Boolean).join(' / ');
+      if (cat) fd.append('category', cat.slice(0, 120));
+    } catch (e) {}
+    return fd;
+  }
+  var STEP_NAMES = { 1: 'upload', 2: 'typeset', 3: 'proofread', 4: 'details', 5: 'cover', 6: 'review', 7: 'download' };
+  function beatNow() {
+    if (!S || !S.id) return;
+    call('/api/sessions/' + S.id + '/heartbeat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step: STEP_NAMES[currentStep] || null })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.moderation) { S.moderation_live = d.moderation; renderModeration(d.moderation); } })
+      .catch(function () {});
+  }
+  window.RWBeat = beatNow;
+  var MOD = { list: [], open: {} };
+  function modEsc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function renderModeration(list) {
+    var box = document.getElementById('modNote');
+    if (!box) return;
+    var shown = (list || []).filter(function (f) { return f.status !== 'cleared'; });
+    var same = JSON.stringify(shown) === JSON.stringify(MOD.list);
+    MOD.list = shown;
+    if (!shown.length) { box.className = 'mod-note'; box.innerHTML = ''; return; }
+    if (same && box.innerHTML) return;   // don't wipe a dispute the author is typing
+    var blocked = shown.some(function (f) { return f.status === 'blocked'; });
+    box.className = 'mod-note visible' + (blocked ? ' blocked' : '');
+    var head = blocked
+      ? '<h3>This book can’t be made in Red Panda Studio</h3><div>After a review of some passages, the publisher has stopped this book. If you think this is wrong, reply below.</div>'
+      : '<h3>Some passages have been sent for a quick review</h3><div>Our automatic check noticed words that are sometimes a problem in published books. You can carry on: a person at Red Panda will look, and nothing is stopped automatically. If the passages are fine in context, tell us why.</div>';
+    box.innerHTML = head + shown.map(function (f) {
+      var ex = (f.excerpts || []).slice(0, 2).map(function (e) {
+        return '<blockquote>' + modEsc(e.text) + (e.section ? ' <em>(' + modEsc(e.section) + ')</em>' : '') + '</blockquote>';
+      }).join('');
+      var owner = f.note ? '<div class="owner">Note from Red Panda: ' + modEsc(f.note) + '</div>' : '';
+      var state = f.status === 'warned' ? ' — reviewed, with a note' : f.status === 'blocked' ? ' — stopped' : '';
+      var reply = f.disputed
+        ? '<div><em>Thanks — your explanation has been sent.</em></div>'
+        : (MOD.open[f.id]
+          ? '<textarea id="modTxt-' + modEsc(f.id) + '" maxlength="1500" placeholder="Explain why these passages are fine in your book (at least a few words)."></textarea>'
+            + '<button type="button" data-send="' + modEsc(f.id) + '">Send explanation</button>'
+          : '<button type="button" class="link" data-open="' + modEsc(f.id) + '">These passages are fine — explain why</button>');
+      return '<div class="mod-item"><strong>' + modEsc(f.label) + '</strong> (' + f.count + ' passages)' + state + ex + owner + reply + '</div>';
+    }).join('');
+  }
+  document.addEventListener('click', async function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var open = t.getAttribute('data-open'), send = t.getAttribute('data-send');
+    if (open) { MOD.open[open] = true; MOD.list = []; renderModeration(S.moderation_live || S.moderation || []); }
+    if (send) {
+      var txt = (document.getElementById('modTxt-' + send) || {}).value || '';
+      if (txt.trim().length < 5) { toast('A few more words, please', 'Say briefly why these passages are fine.'); return; }
+      t.disabled = true;
+      var r = await call('/api/sessions/' + S.id + '/moderation/' + encodeURIComponent(send) + '/dispute', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: txt.trim() })
+      }).catch(function () { return null; });
+      if (!r || !r.ok) { t.disabled = false; toast('Not sent', 'Please try again in a moment.'); return; }
+      var f = (await r.json()).flag;
+      var list = (S.moderation_live || S.moderation || []).map(function (x) { return x.id === f.id ? f : x; });
+      S.moderation_live = list; MOD.list = []; renderModeration(list);
+    }
+  });
+
   function call(path, opts) {
     opts = opts || {};
     if (PASS) {
@@ -3859,8 +3957,7 @@
     document.getElementById('uploadFileName').textContent = file.name;
     setMeta('Reading your manuscript…');
 
-    var fd = new FormData();
-    fd.append('file', file);
+    var fd = uploadForm(file);
     var r;
     try {
       r = await call('/api/sessions', { method: 'POST', body: fd });
@@ -3876,6 +3973,7 @@
     }
     S = await r.json();
     qaResetForNewManuscript();
+    renderModeration(S.moderation || []);
 
     var bits = [];
     if (S.chapters && S.chapters.length) {
@@ -3892,7 +3990,7 @@
     if (S.heartbeat_s) {
       if (beat) clearInterval(beat);
       beat = setInterval(function () {
-        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+        beatNow();
       }, S.heartbeat_s * 1000);
     }
     toast('Manuscript read', 'Found ' + bits.join(', ') +
@@ -3966,17 +4064,17 @@
   // the same answers. Returns true when the book is back on the engine.
   async function reviveSession() {
     if (!LAST_FILE) return false;
-    var fd = new FormData();
-    fd.append('file', LAST_FILE);
+    var fd = uploadForm(LAST_FILE);
     var r;
     try { r = await call('/api/sessions', { method: 'POST', body: fd }); } catch (e) { return false; }
     if (!r || !r.ok) return false;
     S = await r.json();
+    renderModeration(S.moderation || []);
     if (window.RWSession && RWSession.set) RWSession.set(S);
     if (beat) clearInterval(beat);
     if (S.heartbeat_s) {
       beat = setInterval(function () {
-        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+        beatNow();
       }, S.heartbeat_s * 1000);
     }
     return true;
