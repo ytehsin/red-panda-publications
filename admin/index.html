@@ -5,77 +5,618 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Owner — Red Panda Publications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../studio/config.js"></script>
 <style>
-body { margin: 0; background: #F4F5F7; color: #2B2420; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
-h1 { font-size: 26px; margin: 0 0 6px; } .muted { color: #7A6E64; } .small { font-size: 14px; }
-.card { background: #fff; border: 1px solid #E6E8EC; border-radius: 18px; padding: 22px; margin-top: 20px; }
-input { width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 12px; border: 1px solid #DADDE3; background: #FFFFFF; font: inherit; }
-.btn { display: inline-block; border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; background: #8B1E24; color: #fff; text-decoration: none; }
-.btn.ghost { background: #EEF0F3; color: #2B2420; }
+:root { /* the Studio's purple palette (studio/app.html) */
+  --ink: #1A1A2E; --muted: #6E6E8F; --line: #E7E4F5; --soft: #EEE9FF; --brand: #5B35E0; --brand-dark: #3D1FAD; --bg: #F9F8FF;
+  --ok: #15803D; --warn: #B26A00; --bad: #C0262D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.bar { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 17px; margin-right: 8px; color: var(--brand); }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 7px 11px; border-radius: 10px; cursor: pointer; }
+nav button.on { background: var(--soft); color: var(--brand-dark); }
+nav .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 12px; text-align: center; }
+.spacer { flex: 1; }
+main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 80px; }
+h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+.tile { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; cursor: pointer; }
+#c-counts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } #c-counts .tile { cursor: default; padding: 12px 14px; }
+.tile .n { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.tile .l { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+input, select, textarea { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid #DADDE3; background: #fff; }
+input[type=password] { width: 100%; }
+.btn { display: inline-block; border: 0; border-radius: 10px; padding: 9px 15px; font: inherit; font-weight: 700; cursor: pointer; background: var(--brand); color: #fff; text-decoration: none; }
+.btn.ghost { background: var(--soft); color: var(--ink); } .btn.sm { padding: 6px 11px; font-size: 13px; }
+.btn.ok { background: var(--ok); } .btn.warn { background: var(--warn); } .btn.bad { background: var(--bad); }
+.btn:disabled { opacity: .5; cursor: default; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-.err { color: #B00020; } .hidden { display: none; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-td, th { padding: 7px 8px; border-bottom: 1px solid #EEF0F3; text-align: left; }
-code { font: 600 15px ui-monospace, Consolas, monospace; letter-spacing: .04em; }
-.st-unused { color: #2E7D32; } .st-used { color: #9A8F85; } .st-in { color: #B26A00; }
+.err { color: var(--bad); } .hidden { display: none !important; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { padding: 8px 8px; border-bottom: 1px solid var(--soft); text-align: left; vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tr.click { cursor: pointer; } tr.click:hover td { background: #FAFAFB; }
+code { font: 600 13px ui-monospace, Consolas, monospace; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.pill.ok { background: #E7F4E8; color: var(--ok); } .pill.warn { background: #FFF1DB; color: var(--warn); }
+.pill.bad { background: #FDE7EA; color: var(--bad); } .pill.live { background: #E8EEFF; color: #2F4AB2; }
+.excerpt { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #E5C46B; background: #FFFBF0; font-size: 14px; }
+.dispute { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #EEF3FF; font-size: 14px; }
+.scroll { overflow-x: auto; }
+dialog { border: 0; border-radius: 18px; padding: 0; width: min(980px, 96vw); max-height: 92vh; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(20,16,14,.45); }
+.dlg-head { position: sticky; top: 0; background: #fff; padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+.dlg-body { padding: 4px 20px 24px; }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 14px; font-size: 14px; }
+.kv div:nth-child(odd) { color: var(--muted); }
+.ms { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-family: Georgia, serif; }
+.ms h4 { font-family: system-ui, sans-serif; margin: 14px 0 6px; } .ms p { margin: 0 0 8px; }
+.st-unused { color: var(--ok); } .st-used { color: #9A8F85; } .st-in { color: var(--warn); } .st-off { color: var(--bad); font-weight: 600; }
+.sh-cover { width: 44px; height: 66px; object-fit: cover; border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.2); display: block; } .sh-cover.big { width: 110px; height: 165px; margin: 8px 0; }
+.shf-files { padding: 12px 14px; background: #FAFAFB; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+.shf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 14px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); } .fld.wide { grid-column: 1 / -1; } .fld input:not([type=checkbox]), .fld textarea, .fld select { color: var(--ink); width: 100%; }
+.shf-files .fld { margin-top: 10px; } .langs { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px; } tr.off td { opacity: .6; }
+tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { width: 100%; min-width: 160px; }
+.center { max-width: 420px; margin: 60px auto; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Owner</h1>
-  <p class="muted">Your private page. Log in once on this device and Red Panda Studio opens without a code for 30 days.</p>
+<header id="top" class="hidden">
+  <div class="bar">
+    <span class="brand">Red Panda · Owner</span>
+    <nav id="nav">
+      <button data-tab="dash">Dashboard</button>
+      <button data-tab="books">Books</button>
+      <button data-tab="mod">Moderation <span class="count hidden" id="nav-mod"></span></button>
+      <button data-tab="decl">Declarations</button>
+      <button data-tab="scrape">Scraper log</button>
+      <button data-tab="show">Showroom</button>
+      <button data-tab="codes">Invite codes</button>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" id="refresh">Refresh</button>
+    <button class="btn ghost sm" id="out">Log out</button>
+  </div>
+</header>
 
-  <section class="card" id="login">
+<main>
+  <section class="card center" id="login">
+    <h1>Owner</h1>
+    <p class="muted small">Your private page. There is no signup: only the owner password opens it.</p>
     <label for="pw" class="small" style="font-weight:700">Password</label>
     <input type="password" id="pw" autocomplete="current-password">
     <div class="row"><button class="btn" id="go">Log in</button><span id="msg" class="small"></span></div>
   </section>
 
-  <section class="card hidden" id="in">
-    <h2 style="font-size:19px;margin:0 0 4px">Make a book</h2>
-    <p class="small muted" style="margin:0">Opens Red Panda Studio with your owner access. When the book is made, the last step lets you publish it to your showroom, and feature it on the homepage if you like.</p>
-    <div class="row"><a class="btn" href="../studio/make.html">Make a new book</a><a class="btn ghost" href="/" target="_blank">View your website</a><button class="btn ghost" id="out">Log out</button></div>
-    <h2 style="font-size:19px;margin:22px 0 4px">Access codes</h2>
-    <p class="small muted">Give one code per person. Each code works for one day from its first use. “Used” is remembered only while the engine is awake — after a restart a used code could open one more day.</p>
-    <div class="row"><button class="btn ghost" id="copy">Copy unused codes</button><span id="copy-msg" class="small muted"></span></div>
-    <table><thead><tr><th>#</th><th>Code</th><th>Status</th></tr></thead><tbody id="codes"></tbody></table>
+  <!-- 1. DASHBOARD -->
+  <section id="tab-dash" class="tab hidden">
+    <h1>Dashboard</h1>
+    <p class="muted small" id="dash-when"></p>
+    <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">Make a book</h2>
+        <p class="small muted" style="margin:0">Open the Studio on your owner login. No invite code is needed, and no code is used up.</p></div>
+      <a class="btn" href="../studio/" target="_blank" rel="noopener">Open the Studio</a>
+    </div>
+    <div class="grid">
+      <div class="tile" data-go="books"><div class="l">Books in progress today</div><div class="n" id="d-today">–</div><div class="small muted" id="d-made"></div></div>
+      <div class="tile" data-go="mod"><div class="l">Flags waiting for you</div><div class="n" id="d-flags">–</div><div class="small muted" id="d-disputed"></div></div>
+      <div class="tile" data-go="decl"><div class="l">New declarations since last visit</div><div class="n" id="d-decl">–</div><div class="small muted" id="d-decl-total"></div></div>
+      <div class="tile" data-go="scrape"><div class="l">Scraper catches today</div><div class="n" id="d-scrape">–</div></div>
+    </div>
+    <div class="card">
+      <h2>Server</h2>
+      <div class="kv" id="d-server"></div>
+      <div id="d-warn" class="small err" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>In progress today</h2>
+      <div class="scroll"><table><thead><tr><th>Book</th><th>Author</th><th>Step</th><th>Last active</th><th></th></tr></thead><tbody id="d-list"></tbody></table></div>
+      <p class="small muted" id="d-none"></p>
+    </div>
+  </section>
+
+  <!-- 2. BOOKS -->
+  <section id="tab-books" class="tab hidden">
+    <h1>Books</h1>
+    <p class="muted small">Every book started in the Studio, newest first. Read-only. Click a book for its full record.</p>
+    <div class="row">
+      <input id="b-q" placeholder="Search title, author or book id" style="flex:1;min-width:220px">
+      <select id="b-state"><option value="">Any state</option><option value="working">Working</option><option value="making">Making</option><option value="made">Made</option><option value="failed">Failed</option><option value="left">Left</option></select>
+    </div>
+    <div class="card scroll"><table><thead><tr><th>Book</th><th>Author</th><th>Language</th><th>Words</th><th>Step</th><th>State</th><th>Last active</th><th>Flags</th></tr></thead><tbody id="b-list"></tbody></table>
+    <p class="small muted" id="b-none"></p></div>
+  </section>
+
+  <!-- 3. MODERATION -->
+  <section id="tab-mod" class="tab hidden">
+    <h1>Moderation queue</h1>
+    <p class="muted small">Flags from the upload scan. Nothing is blocked automatically: you decide. The author sees a short note in the Studio and may reply.</p>
+    <div class="row">
+      <select id="m-state"><option value="open">Waiting</option><option value="">All</option><option value="warned">Warned</option><option value="blocked">Blocked</option><option value="cleared">Cleared</option></select>
+      <label class="small"><input type="checkbox" id="m-disputed"> Disputed only</label>
+    </div>
+    <div id="m-list"></div>
+    <p class="small muted" id="m-none"></p>
+  </section>
+
+  <!-- 4. DECLARATIONS -->
+  <section id="tab-decl" class="tab hidden">
+    <h1>Declarations log</h1>
+    <p class="muted small">Every Author Declaration signed before using the Studio, from the private records repository.</p>
+    <div class="row"><button class="btn" id="csv">Download CSV</button><span class="small muted" id="decl-count"></span></div>
+    <div class="card scroll"><table><thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Phone</th><th>Place</th><th>Version</th><th>Id</th></tr></thead><tbody id="decl-list"></tbody></table>
+    <p class="small muted" id="decl-none"></p></div>
+  </section>
+
+  <!-- 5. SCRAPER LOG -->
+  <section id="tab-scrape" class="tab hidden">
+    <h1>Scraper log</h1>
+    <p class="muted small">Visits to the honeypot page and calls to its fake API, last 14 days. Visits are only seen from browsers that run the page's script; API calls are seen from anything.</p>
+    <div class="card scroll"><table><thead><tr><th>When</th><th>IP</th><th>Kind</th><th>Request</th><th>User agent</th></tr></thead><tbody id="s-list"></tbody></table>
+    <p class="small muted" id="s-none"></p></div>
+  </section>
+
+  <!-- 6. SHOWROOM -->
+  <section id="tab-show" class="tab hidden">
+    <h1>Showroom</h1>
+    <p class="muted small">The books on the website's showroom. Add a book from its cover image, its finished PDF, or both: from a PDF the cover is drawn from page 1, and the page count and a short excerpt are read from the book. Changes reach the website a minute or two after you save.</p>
+    <div class="row"><button class="btn" id="sh-add">Add a book</button><input id="sh-q" placeholder="Search title or author" style="max-width:240px"><a class="btn ghost sm" href="../" target="_blank" rel="noopener">Open the website</a></div>
+    <div class="card scroll"><table><thead><tr><th></th><th>Book</th><th>Genre</th><th>Pages</th><th>Price</th><th>On site</th><th></th></tr></thead><tbody id="sh-list"></tbody></table>
+    <p class="small muted" id="sh-none"></p></div>
+  </section>
+
+  <!-- 7. INVITE CODES -->
+  <section id="tab-codes" class="tab hidden">
+    <h1>Invite codes</h1>
+    <p class="muted small">Give one code per person and write down who got it. A code works for one day from its first use. Turning a code off stops it at once, even for someone already using it; you can turn it back on.</p>
+    <div class="grid" id="c-counts"></div>
+    <div class="row">
+      <input id="c-q" placeholder="Search code or note" style="max-width:220px">
+      <select id="c-state"><option value="">All codes</option><option value="unused">Unused</option><option value="in use">In use</option><option value="used">Used</option><option value="turned off">Turned off</option><option value="noted">Has a note</option><option value="free">Unused, no note</option></select>
+      <button class="btn ghost" id="copy">Copy unused codes without a note</button><span id="copy-msg" class="small muted"></span>
+    </div>
+    <div class="row"><label class="small">Add <input id="c-add-n" type="number" min="1" max="100" value="10" style="width:70px"> more codes</label><button class="btn sm" id="c-add">Add</button><span id="c-add-msg" class="small muted"></span><span style="flex:1"></span><a class="btn ghost sm" href="../studio/">Make a book</a></div>
+    <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th><th>Given to (note)</th><th></th></tr></thead><tbody id="codes"></tbody></table>
+    <p class="small muted" id="c-none"></p></div>
   </section>
 </main>
+
+<dialog id="dlg">
+  <div class="dlg-head"><strong id="dlg-title" style="flex:1"></strong><button class="btn ghost sm" id="dlg-close">Close</button></div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
+
 <script>
-const API = window.RW_API, $ = (id) => document.getElementById(id);
-let PASS = null; try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-let codes = [];
-async function load() {
-  const r = await fetch(API + '/api/admin/codes', { headers: { Authorization: 'Bearer ' + PASS } });
-  if (!r.ok) { $('login').classList.remove('hidden'); $('in').classList.add('hidden'); return; }
-  codes = (await r.json()).codes;
-  $('login').classList.add('hidden'); $('in').classList.remove('hidden');
-  $('codes').innerHTML = codes.map((c) => {
-    const st = c.state === 'unused' ? '<span class="st-unused">Unused</span>'
-      : c.state === 'in use' ? `<span class="st-in">In use until ${new Date(c.until * 1000).toLocaleString()}</span>` : '<span class="st-used">Used</span>';
-    return `<tr><td>${c.n}</td><td><code>${esc(c.code)}</code></td><td>${st}</td></tr>`;
-  }).join('');
-}
-$('go').onclick = async () => {
-  $('msg').textContent = 'Checking… (the engine may take a minute to wake)';
-  try {
-    const r = await fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Could not log in.');
-    PASS = d.pass; try { localStorage.setItem('rw_pass', PASS); } catch (e) {}
-    $('pw').value = ''; $('msg').textContent = ''; load();
-  } catch (e) { $('msg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
-};
-$('pw').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
-$('out').onclick = () => { PASS = null; try { localStorage.removeItem('rw_pass'); } catch (e) {} location.reload(); };
-$('copy').onclick = async () => {
-  const list = codes.filter((c) => c.state === 'unused').map((c) => c.code).join('\n');
-  try { await navigator.clipboard.writeText(list); $('copy-msg').textContent = 'Copied.'; } catch (e) { $('copy-msg').textContent = 'Copy failed — select them from the table.'; }
-};
-if (PASS) load().catch(() => {});
+(function () {
+  var API = window.RW_API, $ = function (id) { return document.getElementById(id); };
+  var PASS = null; try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
+  var LAST_VISIT_KEY = 'rp_admin_last_visit';
+  var since = ''; try { since = localStorage.getItem(LAST_VISIT_KEY) || ''; } catch (e) {}
+  var DATA = { books: [], flags: [], decl: [], scrape: [], codes: [], labels: {}, show: null };
+  var tab = 'dash';
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function when(iso) {
+    if (!iso) return '–';
+    var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+    var rel = s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : '';
+    return esc(d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })) + (rel ? ' <span class="muted small">(' + rel + ')</span>' : '');
+  }
+  function lang(l) { return l === 'hi' ? 'Hindi' : l === 'ur' ? 'Urdu' : l === 'en' ? 'English' : esc(l || '–'); }
+  function statePill(b) {
+    var s = b.state || '';
+    var cls = s === 'made' ? 'ok' : s === 'failed' ? 'bad' : s === 'making' ? 'warn' : '';
+    return (b.live ? '<span class="pill live">Live</span> ' : '') + '<span class="pill ' + cls + '">' + esc(s || '–') + '</span>';
+  }
+  function author(b) { return esc(b.author_name || (b.authors || []).join(', ') || '–') + (b.access ? '<div class="small muted">' + esc(b.access) + '</div>' : ''); }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ Authorization: 'Bearer ' + PASS }, opts.headers || {});
+    var r = await fetch(API + path, opts);
+    if (r.status === 401) { showLogin(); throw new Error('Please log in.'); }
+    if (!r.ok) { var d = await r.json().catch(function () { return {}; }); throw new Error(d.detail || ('The engine said ' + r.status)); }
+    return r;
+  }
+  async function getJSON(path) { return (await api(path)).json(); }
+
+  function showLogin() { $('login').classList.remove('hidden'); $('top').classList.add('hidden'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.add('hidden'); }); }
+  function showTab(t) {
+    tab = t;
+    document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
+    document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('hidden', s.id !== 'tab-' + t); });
+    try { history.replaceState(null, '', '#' + t); } catch (e) {}
+    load(t);
+  }
+
+  async function load(t) {
+    try {
+      if (t === 'dash') await loadDash();
+      if (t === 'books') { DATA.books = (await getJSON('/api/admin/books')).books; renderBooks(); }
+      if (t === 'mod') await loadFlags();
+      if (t === 'decl') { var d = await getJSON('/api/admin/declarations'); DATA.decl = d.declarations; renderDecl(d.errors || []); }
+      if (t === 'scrape') { DATA.scrape = (await getJSON('/api/admin/scraper?days=14')).rows; renderScrape(); }
+      if (t === 'show') { $('sh-none').textContent = 'Loading the showroom…'; DATA.show = await getJSON('/api/admin/showroom'); renderShow(); }
+      if (t === 'codes') { DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes(); }
+    } catch (e) { if (e.message !== 'Please log in.') alert(e.message); }
+  }
+
+  // ── Dashboard ────────────────────────────────────────────────────────
+  async function loadDash() {
+    $('dash-when').textContent = 'Loading… (the engine may take a minute to wake)';
+    var d = await getJSON('/api/admin/dashboard?since=' + encodeURIComponent(since));
+    $('dash-when').innerHTML = since ? 'Since your last visit: ' + when(since) : 'First visit on this device.';
+    $('d-today').textContent = d.today.count;
+    $('d-made').textContent = d.made_today + ' made today';
+    $('d-flags').textContent = d.flags_open;
+    $('d-disputed').textContent = d.flags_disputed ? d.flags_disputed + ' disputed by the author' : '';
+    $('d-decl').textContent = since ? d.declarations_new : '–';
+    $('d-decl-total').textContent = d.declarations_total + ' in all';
+    $('d-scrape').textContent = d.scraper_today;
+    setModCount(d.flags_open);
+    var s = d.server, up = s.uptime_s;
+    var upTxt = up < 3600 ? Math.round(up / 60) + ' min' : up < 86400 ? (up / 3600).toFixed(1) + ' h' : (up / 86400).toFixed(1) + ' days';
+    var on = function (x) { return x ? '<span class="pill ok">on</span>' : '<span class="pill">off</span>'; };
+    $('d-server').innerHTML = [
+      ['Engine', '<span class="pill ok">up</span> ' + esc(API.replace(/^https?:\/\//, ''))],
+      ['Running commit', '<code>' + esc(s.commit) + '</code>'],
+      ['Last deploy or restart', when(s.running_since) + ' <span class="small muted">(up ' + upTxt + ')</span>'],
+      ['Free book slots', esc(s.slots_free)],
+      ['Records storage', s.storage === 'database' ? '<span class="pill ok">database</span>' + (s.github_backup ? ' <span class="small muted">declarations also copied to the private GitHub repo</span> <button class="btn ghost sm" id="d-import">Copy records from GitHub</button>' : ' <span class="small muted">no GitHub backup for declarations</span>')
+        : s.storage === 'github' ? '<span class="pill warn">private GitHub repo</span> <span class="small muted">add DATABASE_URL in Render to use the database</span>'
+        : '<span class="pill">off</span> <span class="small muted">set DATABASE_URL in Render</span>'],
+      ['Declarations · Publishing · Stock photos', on(s.declarations) + ' ' + on(s.publishing) + ' ' + on(s.stock_photos)],
+      ['AI proofreading · AI pictures', on(s.ai_proofreading) + ' ' + on(s.ai_pictures)]
+    ].map(function (r) { return '<div>' + r[0] + '</div><div>' + r[1] + '</div>'; }).join('');
+    if ($('d-import')) $('d-import').onclick = async function () {
+      if (!confirm('Copy every record from the private GitHub repo into the database? Records already in the database are left as they are.')) return;
+      this.disabled = true; this.textContent = 'Copying…';
+      try {
+        var r = await (await api('/api/admin/import-github', { method: 'POST' })).json();
+        this.textContent = 'Copied ' + r.copied + ' (' + r.already_there + ' were already there)';
+      } catch (e) { this.disabled = false; this.textContent = 'Copy records from GitHub'; alert(e.message); }
+    };
+    $('d-warn').innerHTML = (s.record_failures || []).concat(d.errors || []).map(esc).join('<br>');
+    $('d-list').innerHTML = d.today.books.map(function (b) {
+      return '<tr class="click" data-book="' + esc(b.id) + '"><td><strong>' + esc(b.title) + '</strong><div class="small muted">' + esc(b.id) + '</div></td><td>' + author(b) + '</td><td>' + esc(b.step || '–') + '</td><td>' + when(b.last_active) + '</td><td>' + statePill(b) + (b.flag_count ? ' <span class="pill warn">' + b.flag_count + ' flag</span>' : '') + '</td></tr>';
+    }).join('');
+    $('d-none').textContent = d.today.books.length ? '' : 'No books in progress today.';
+  }
+  function setModCount(n) { var c = $('nav-mod'); c.textContent = n; c.classList.toggle('hidden', !n); }
+
+  // ── Books ────────────────────────────────────────────────────────────
+  function renderBooks() {
+    var q = $('b-q').value.trim().toLowerCase(), st = $('b-state').value;
+    var rows = DATA.books.filter(function (b) {
+      if (st && b.state !== st) return false;
+      if (!q) return true;
+      return [b.title, b.author_name, (b.authors || []).join(' '), b.id, b.declaration_id].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('b-list').innerHTML = rows.map(function (b) {
+      return '<tr class="click" data-book="' + esc(b.id) + '"><td><strong>' + esc(b.title) + '</strong><div class="small muted">' + esc(b.id) + '</div></td><td>' + author(b) + '</td><td>' + lang(b.language) + (b.form === 'poetry' ? ' · poetry' : '') + '</td><td>' + (b.words || 0).toLocaleString() + '</td><td>' + esc(b.step || '–') + '</td><td>' + statePill(b) + '</td><td>' + when(b.last_active) + '</td><td>' + (b.flag_count ? '<span class="pill warn">' + b.flag_count + '</span>' : '') + '</td></tr>';
+    }).join('');
+    $('b-none').textContent = rows.length ? rows.length + ' of ' + DATA.books.length + ' books' : 'No books yet.';
+  }
+
+  async function openBook(id) {
+    $('dlg-title').textContent = 'Loading…'; $('dlg-body').innerHTML = ''; $('dlg').showModal();
+    var d;
+    try { d = await getJSON('/api/admin/books/' + encodeURIComponent(id)); } catch (e) { $('dlg-body').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; return; }
+    var b = d.book;
+    $('dlg-title').innerHTML = esc(b.title) + ' <span class="small muted">' + esc(b.id) + '</span>';
+    var st = b.settings || {}, ch = b.choices || {}, qa = b.qa || {};
+    var kv = function (rows) { return '<div class="kv">' + rows.filter(function (r) { return r[1] !== undefined && r[1] !== null && r[1] !== ''; }).map(function (r) { return '<div>' + r[0] + '</div><div>' + r[1] + '</div>'; }).join('') + '</div>'; };
+    var html = '<h3>Book</h3>' + kv([
+      ['Author', author(b)], ['Declaration', b.declaration_id ? '<code>' + esc(b.declaration_id) + '</code>' : '<span class="muted">none sent</span>'],
+      ['Category', esc(b.category)], ['Language', lang(b.language)], ['Form', esc(b.form)],
+      ['Words', (b.words || 0).toLocaleString()], ['Chapters', (b.chapters || []).length],
+      ['File', esc(b.file_name) + ' <span class="small muted">' + Math.round((b.file_bytes || 0) / 1024) + ' KB</span>'],
+      ['Started', when(b.started_at)], ['Last active', when(b.last_active)], ['State', statePill(b)],
+      ['Steps', (b.steps || []).map(function (s) { return esc(s.step); }).join(' → ')],
+      ['Error', b.error ? '<span class="err">' + esc(b.error) + '</span>' : '']
+    ]);
+    html += '<h3>Typeset and publishing settings</h3>' + (b.settings ? kv([
+      ['Trim', esc(st.trim)], ['Paper', esc(st.paper) + ' · KDP ' + esc(st.kdp_paper)], ['Hindi font', esc(st.font)],
+      ['Density', esc(st.density)], ['Chapters start', esc(st.chapter_start)], ['Spelling', esc(st.spelling)],
+      ['Cover', esc(st.cover)], ['Title on book', esc(st.title)], ['Author on book', esc(st.author)],
+      ['ISBN', esc(st.isbn)], ['Ebook ISBN', esc(st.ebook_isbn)],
+      ['Choices', (ch.proofreading || 0) + ' proofreading choices, ' + (ch.text_edits || 0) + ' paragraphs edited, ' + (ch.pictures || 0) + ' pictures, ' + (ch.index_lines || 0) + ' index lines']
+    ]) : '<p class="muted small">Not made yet.</p>');
+    if (b.made) html += kv([['Made', when(b.made_at) + ' · ' + esc(b.made.pages || '') + ' pages']]);
+    html += '<h3>Proofreading report</h3><p class="small">' + (qa.total || 0) + ' suggestions shown to the author' + (qa.auto_fixed ? ', ' + qa.auto_fixed + ' invisible fixes made automatically' : '') + '</p>';
+    var cats = Object.keys(qa.by_category || {});
+    if (cats.length) html += '<p class="small">' + cats.map(function (c) { return '<span class="pill">' + esc(c) + ' ' + qa.by_category[c] + '</span>'; }).join(' ') + '</p>';
+    if ((qa.items || []).length) html += '<details><summary class="small">Show the suggestions</summary><div class="scroll"><table><tbody>' + qa.items.slice(0, 300).map(function (i) {
+      return '<tr><td class="small muted">' + esc(i.category) + '</td><td class="small">' + esc(i.before) + '<strong>' + esc(i.original) + '</strong>' + esc(i.after) + '<div class="muted">' + esc(i.message) + (i.replacement ? ' → ' + esc(i.replacement) : '') + '</div></td></tr>';
+    }).join('') + '</tbody></table></div></details>';
+    html += '<h3>Moderation log</h3>' + (d.flags.length ? d.flags.map(function (f) {
+      return '<div class="small"><strong>' + esc((DATA.labels[f.category]) || f.category) + '</strong> — ' + esc(f.status) + '<ul>' + (f.log || []).map(function (l) { return '<li>' + when(l.at) + ' · ' + esc(l.by) + ' · ' + esc(l.action) + (l.note ? ': ' + esc(l.note) : '') + '</li>'; }).join('') + '</ul></div>';
+    }).join('') : '<p class="small muted">No flags.</p>');
+    html += '<h3>Manuscript</h3>';
+    if (d.text) {
+      html += '<p class="small muted">From the ' + esc(d.text_source) + '. <a href="#" id="dl-ms">Download the original file</a></p><div class="ms">' + d.text.map(function (sec) {
+        return (sec.title ? '<h4>' + esc(sec.title) + '</h4>' : '') + sec.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      }).join('') + '</div>';
+    } else {
+      html += '<p class="small muted">' + (b.manuscript_kept ? 'The kept copy could not be read.' : 'Not kept. The text is visible only while the author is working; manuscripts are kept afterwards only when RW_KEEP_MANUSCRIPTS is on.') + '</p>';
+    }
+    $('dlg-body').innerHTML = html;
+    var dl = $('dl-ms');
+    if (dl) dl.onclick = async function (e) {
+      e.preventDefault();
+      try { var r = await api('/api/admin/books/' + encodeURIComponent(id) + '/manuscript'); saveBlob(await r.blob(), id + '-' + (b.file_name || 'manuscript')); } catch (x) { alert(x.message); }
+    };
+  }
+  function saveBlob(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ── Moderation ───────────────────────────────────────────────────────
+  async function loadFlags() {
+    var d = await getJSON('/api/admin/flags');
+    DATA.flags = d.flags; DATA.labels = d.labels || {};
+    setModCount(DATA.flags.filter(function (f) { return f.status === 'open'; }).length);
+    renderFlags();
+  }
+  function renderFlags() {
+    var st = $('m-state').value, onlyDisp = $('m-disputed').checked;
+    var rows = DATA.flags.filter(function (f) { return (!st || f.status === st) && (!onlyDisp || f.dispute); });
+    $('m-list').innerHTML = rows.map(function (f) {
+      var cls = f.status === 'blocked' ? 'bad' : f.status === 'warned' ? 'warn' : f.status === 'cleared' ? 'ok' : '';
+      return '<div class="card" data-flag="' + esc(f.id) + '">' +
+        '<div class="row" style="margin-top:0"><strong style="font-size:16px">' + esc(f.title) + '</strong><span class="muted">by ' + esc(f.author || '–') + '</span><span class="spacer"></span>' +
+        '<span class="pill warn">' + esc(DATA.labels[f.category] || f.category) + '</span><span class="pill ' + cls + '">' + esc(f.status) + '</span>' + (f.dispute ? '<span class="pill live">disputed</span>' : '') + '</div>' +
+        '<div class="small muted">' + f.count + ' passages, ' + (f.matches || f.count) + ' matches · words: ' + esc((f.words || []).join(', ')) + ' · flagged ' + when(f.created) + ' · <a href="#" data-book="' + esc(f.book_id) + '">open book ' + esc(f.book_id) + '</a></div>' +
+        (f.excerpts || []).map(function (e) { return '<div class="excerpt">' + esc(e.text) + (e.section ? ' <span class="muted small">(' + esc(e.section) + ')</span>' : '') + '</div>'; }).join('') +
+        (f.dispute ? '<div class="dispute"><strong>Author’s note</strong> (' + when(f.dispute.at) + '): ' + esc(f.dispute.note) + '</div>' : '') +
+        (f.owner_note ? '<div class="small" style="margin-top:6px"><strong>Your note to the author:</strong> ' + esc(f.owner_note) + '</div>' : '') +
+        '<div class="row"><input placeholder="Note to the author (shown with Warn or Block)" style="flex:1;min-width:220px" data-note="' + esc(f.id) + '">' +
+        '<button class="btn ok sm" data-act="clear">Clear</button><button class="btn warn sm" data-act="warn">Warn author</button><button class="btn bad sm" data-act="block">Block book</button>' +
+        (f.status !== 'open' ? '<button class="btn ghost sm" data-act="reopen">Reopen</button>' : '') + '</div></div>';
+    }).join('');
+    $('m-none').textContent = rows.length ? '' : 'Nothing here.';
+  }
+  async function act(fid, action) {
+    var noteEl = document.querySelector('[data-note="' + fid + '"]'), note = noteEl ? noteEl.value.trim() : '';
+    if (action === 'block' && !confirm('Block this book? The author will not be able to make it, now or by uploading the same text again.')) return;
+    try {
+      await api('/api/admin/flags/' + encodeURIComponent(fid), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action, note: note }) });
+      await loadFlags();
+    } catch (e) { alert(e.message); }
+  }
+
+  // ── Declarations ─────────────────────────────────────────────────────
+  function renderDecl(errors) {
+    $('decl-list').innerHTML = DATA.decl.map(function (d) {
+      return '<tr><td>' + when(d.received_at || d.signed_at) + '</td><td>' + esc(d.name) + (d.capacity === 'behalf' ? '<div class="small muted">for ' + esc(d.on_behalf_of) + '</div>' : '') + '</td><td>' + esc(d.email) + '</td><td>' + esc(d.phone) + '</td><td>' + esc([d.city, d.state, d.country].filter(Boolean).join(', ')) + '</td><td class="small">' + esc(d.agreement_version) + '</td><td><code>' + esc(d.id) + '</code></td></tr>';
+    }).join('');
+    $('decl-count').textContent = DATA.decl.length + ' declarations';
+    $('decl-none').innerHTML = (errors || []).map(esc).join('<br>') || (DATA.decl.length ? '' : 'No declarations yet.');
+  }
+
+  // ── Scraper log ──────────────────────────────────────────────────────
+  function renderScrape() {
+    $('s-list').innerHTML = DATA.scrape.map(function (r) {
+      return '<tr><td>' + when(r.at) + '</td><td><code>' + esc(r.ip) + '</code></td><td>' + esc(r.kind) + '</td><td class="small"><code>' + esc(r.method + ' ' + r.path) + '</code>' + (r.detail ? '<div class="muted">' + esc(r.detail).slice(0, 200) + '</div>' : '') + '</td><td class="small">' + esc(r.user_agent) + '</td></tr>';
+    }).join('');
+    $('s-none').textContent = DATA.scrape.length ? DATA.scrape.length + ' catches' : 'No catches in the last 14 days.';
+  }
+
+  // ── Showroom ─────────────────────────────────────────────────────────
+  var LANGS = [['en', 'English'], ['hi', 'Hindi'], ['ur', 'Urdu'], ['bn', 'Bengali']];
+  function authorsOf(b) { return (b.credits || []).map(function (c) { return c.name; }).join(', '); }
+  function priceOf(b) {
+    return (b.editions || []).filter(function (e) { return e.price_inr != null; })
+      .map(function (e) { return esc(e.format) + ' ₹' + e.price_inr; }).join('<br>') || '–';
+  }
+  function renderShow() {
+    var q = $('sh-q').value.trim().toLowerCase(), S = DATA.show;
+    var rows = S.books.filter(function (b) { return !q || (b.title + ' ' + authorsOf(b)).toLowerCase().indexOf(q) >= 0; });
+    $('sh-list').innerHTML = rows.map(function (b) {
+      var img = b.look && b.look.cover_image ? '<img class="sh-cover" alt="" src="../' + esc(b.look.cover_image) + '" onerror="this.style.visibility=\'hidden\'">' : '<div class="sh-cover" style="background:' + esc((b.look || {}).cloth || '#ddd') + '"></div>';
+      var hidden = b.status && b.status !== 'published';
+      return '<tr data-show="' + esc(b.slug) + '"' + (hidden ? ' class="off"' : '') + '><td>' + img + '</td><td><strong>' + esc(b.title) + '</strong>' +
+        (S.featured_slug === b.slug ? ' <span class="pill live">Homepage</span>' : '') +
+        '<div class="small muted">' + esc(authorsOf(b)) + '</div></td><td>' + esc(b.genre) + '</td><td>' + esc(b.pages) + '</td><td class="small">' + priceOf(b) + '</td>' +
+        '<td>' + (hidden ? '<span class="pill">Hidden</span>' : '<span class="pill ok">Shown</span>') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn ghost sm" data-sh="edit">Edit</button> <button class="btn ghost sm" data-sh="' + (hidden ? 'show' : 'hide') + '">' + (hidden ? 'Show' : 'Hide') + '</button> <button class="btn ghost sm" data-sh="remove">Remove</button></td></tr>';
+    }).join('');
+    $('sh-none').textContent = rows.length ? S.books.length + ' books in the showroom' : (S.books.length ? 'No books match.' : 'The showroom is empty.');
+  }
+  function bookForm(b) {
+    var isNew = !b; b = b || { languages: ['en'], status: 'published', editions: [] };
+    var price = function (f) { var e = (b.editions || []).filter(function (x) { return x.format === f; })[0]; return e && e.price_inr != null ? e.price_inr : ''; };
+    var langs = LANGS.map(function (l) { return '<label class="small"><input type="checkbox" name="lang" value="' + l[0] + '"' + ((b.languages || []).indexOf(l[0]) >= 0 ? ' checked' : '') + '> ' + l[1] + '</label>'; }).join(' ');
+    var genres = (DATA.show.genres || []).map(function (g) { return '<option value="' + esc(g) + '">'; }).join('');
+    var f = function (label, html, wide) { return '<label class="fld' + (wide ? ' wide' : '') + '"><span>' + label + '</span>' + html + '</label>'; };
+    return '<form id="sh-form" class="shf">' +
+      '<div class="shf-files"><div><strong>' + (isNew ? 'Cover or PDF (one is needed)' : 'Replace the cover (optional)') + '</strong>' +
+      (b.look && b.look.cover_image ? '<div><img class="sh-cover big" alt="" src="../' + esc(b.look.cover_image) + '"></div>' : '') + '</div>' +
+      f('Cover image (JPG, PNG or WebP)', '<input type="file" name="cover" accept="image/jpeg,image/png,image/webp">', true) +
+      f('Finished book PDF' + (isNew ? '' : ' (new cover from page 1, pages and excerpt read again)'), '<input type="file" name="pdf" accept="application/pdf">', true) +
+      '<p class="small muted">If you give both, your cover image is used and the PDF gives the page count and excerpt.</p></div>' +
+      '<div class="shf-grid">' +
+      f('Title *', '<input name="title" required maxlength="200" value="' + esc(b.title || '') + '">', true) +
+      f('Subtitle', '<input name="subtitle" maxlength="200" value="' + esc(b.subtitle || '') + '">', true) +
+      f('Author(s) *, separated by commas', '<input name="authors" required value="' + esc(authorsOf(b)) + '">', true) +
+      f('Genre *', '<input name="genre" required maxlength="60" list="sh-genres" value="' + esc(b.genre || '') + '"><datalist id="sh-genres">' + genres + '</datalist>') +
+      f('Language', '<div class="langs">' + langs + '</div>') +
+      f('Synopsis *', '<textarea name="synopsis" required maxlength="2000" rows="4">' + esc(b.synopsis || '') + '</textarea>', true) +
+      f('Paperback price (₹)', '<input name="price_paperback" type="number" min="0" value="' + price('paperback') + '">') +
+      f('Hardcover price (₹)', '<input name="price_hardcover" type="number" min="0" value="' + price('hardcover') + '">') +
+      f('E-book price (₹)', '<input name="price_ebook" type="number" min="0" value="' + price('ebook') + '">') +
+      f('Pages' + (isNew ? ' (read from the PDF if you give one)' : ''), '<input name="pages" type="number" min="4" max="2000" value="' + esc(b.pages || '') + '">') +
+      f('ISBN-13', '<input name="isbn13" maxlength="17" value="' + esc(b.isbn13 || '') + '">') +
+      f('Publishing date', '<input name="published_on" type="date" value="' + esc(b.published_on || new Date().toISOString().slice(0, 10)) + '">') +
+      f('On the website', '<select name="status"><option value="published"' + (b.status === 'published' ? ' selected' : '') + '>Shown</option><option value="hidden"' + (b.status !== 'published' ? ' selected' : '') + '>Hidden</option></select>') +
+      f('Homepage', '<label class="small"><input type="checkbox" name="homepage"' + (DATA.show.featured_slug && DATA.show.featured_slug === b.slug ? ' checked' : '') + '> Make this the homepage book</label>') +
+      (b.excerpt && b.excerpt.length ? f('Excerpt', '<label class="small"><input type="checkbox" name="clear_excerpt"> Remove the excerpt (' + b.excerpt.length + ' spread' + (b.excerpt.length > 1 ? 's' : '') + ')</label>') : '') +
+      '</div><div class="row"><button class="btn" type="submit">' + (isNew ? 'Add to the showroom' : 'Save changes') + '</button><span id="sh-msg" class="small muted"></span></div></form>';
+  }
+  function openShowForm(slug) {
+    var b = slug ? DATA.show.books.filter(function (x) { return x.slug === slug; })[0] : null;
+    $('dlg-title').textContent = b ? 'Edit: ' + b.title : 'Add a book to the showroom';
+    $('dlg-body').innerHTML = bookForm(b); $('dlg').showModal();
+    $('sh-form').onsubmit = async function (e) {
+      e.preventDefault();
+      var F = e.target, fd = new FormData(), v = function (n) { return F.elements[n].value.trim(); };
+      var details = { title: v('title'), subtitle: v('subtitle'), authors: v('authors'), genre: v('genre'), synopsis: v('synopsis'),
+        price_paperback: v('price_paperback'), price_hardcover: v('price_hardcover'), price_ebook: v('price_ebook'),
+        pages: v('pages'), isbn13: v('isbn13'), published_on: v('published_on'), status: F.elements.status.value,
+        homepage: F.elements.homepage.checked,
+        languages: Array.prototype.filter.call(F.querySelectorAll('[name=lang]'), function (c) { return c.checked; }).map(function (c) { return c.value; }) };
+      if (F.elements.clear_excerpt) details.clear_excerpt = F.elements.clear_excerpt.checked;
+      var cover = F.elements.cover.files[0], pdf = F.elements.pdf.files[0];
+      if (!b && !cover && !pdf) { $('sh-msg').innerHTML = '<span class="err">Add a cover image or the book’s PDF.</span>'; return; }
+      fd.append('details', JSON.stringify(details));
+      if (b) fd.append('slug', b.slug);
+      if (cover) fd.append('cover', cover);
+      if (pdf) fd.append('pdf', pdf);
+      var btn = F.querySelector('[type=submit]'); btn.disabled = true;
+      $('sh-msg').textContent = pdf ? 'Reading the PDF and saving… (this can take a little while)' : 'Saving…';
+      try {
+        var r = await api('/api/admin/showroom', { method: 'POST', body: fd });
+        var saved = (await r.json()).book;
+        $('dlg').close();
+        DATA.show = await getJSON('/api/admin/showroom'); renderShow();
+        $('sh-none').textContent = '“' + saved.title + '” saved. It will be on the website in a minute or two.';
+      } catch (err) { btn.disabled = false; $('sh-msg').innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
+    };
+  }
+  async function showAction(slug, what, btn) {
+    var b = DATA.show.books.filter(function (x) { return x.slug === slug; })[0]; if (!b) return;
+    if (what === 'edit') { openShowForm(slug); return; }
+    if (what === 'remove' && !confirm('Remove “' + b.title + '” from the showroom? Its cover is deleted too.')) return;
+    btn.disabled = true;
+    try {
+      if (what === 'remove') await api('/api/admin/showroom/' + encodeURIComponent(slug) + '/remove', { method: 'POST' });
+      else {
+        var fd = new FormData(); fd.append('slug', slug); fd.append('details', JSON.stringify({ status: what === 'hide' ? 'hidden' : 'published' }));
+        await api('/api/admin/showroom', { method: 'POST', body: fd });
+      }
+      DATA.show = await getJSON('/api/admin/showroom'); renderShow();
+    } catch (err) { btn.disabled = false; alert(err.message); }
+  }
+
+  // ── Invite codes ─────────────────────────────────────────────────────
+  function codeState(c) {
+    if (c.state === 'turned off') return '<span class="st-off">Turned off</span>' + (c.cancelled_at ? '<div class="small muted">' + when(c.cancelled_at) + '</div>' : '');
+    if (c.state === 'in use') return '<span class="st-in">In use until ' + esc(new Date(c.until * 1000).toLocaleString()) + '</span>';
+    if (c.state === 'used') return '<span class="st-used">Used</span>' + (c.first_used ? '<div class="small muted">first used ' + when(c.first_used * 1000) + '</div>' : '');
+    return '<span class="st-unused">Unused</span>';
+  }
+  function codeShown(c) {
+    var q = $('c-q').value.trim().toLowerCase(), f = $('c-state').value;
+    if (q && (c.code + ' ' + (c.note || '')).toLowerCase().indexOf(q) < 0) return false;
+    if (f === 'noted') return !!c.note;
+    if (f === 'free') return c.state === 'unused' && !c.note;
+    return !f || c.state === f;
+  }
+  function renderCodes() {
+    var n = { unused: 0, 'in use': 0, used: 0, 'turned off': 0 }, noted = 0;
+    DATA.codes.forEach(function (c) { n[c.state] = (n[c.state] || 0) + 1; if (c.note) noted++; });
+    $('c-counts').innerHTML = [['All codes', DATA.codes.length], ['Unused', n.unused], ['In use now', n['in use']], ['Used', n.used], ['Turned off', n['turned off']], ['Given out (noted)', noted]]
+      .map(function (k) { return '<div class="tile"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div></div>'; }).join('');
+    var rows = DATA.codes.filter(codeShown);
+    $('codes').innerHTML = rows.map(function (c) {
+      var off = c.state === 'turned off';
+      return '<tr data-code="' + c.n + '"' + (off ? ' class="off"' : '') + '><td>' + c.n + '</td><td><code>' + esc(c.code) + '</code></td><td>' + codeState(c) + '</td>' +
+        '<td><input class="c-note" maxlength="80" placeholder="Who got it?" value="' + esc(c.note || '') + '"><span class="small muted c-saved"></span></td>' +
+        '<td><button class="btn ghost sm" data-code-act="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn on' : 'Turn off') + '</button></td></tr>';
+    }).join('');
+    $('c-none').textContent = rows.length ? (rows.length < DATA.codes.length ? rows.length + ' of ' + DATA.codes.length + ' codes shown' : '') : 'No codes match.';
+  }
+  async function changeCode(n, body) {
+    var r = await api('/api/admin/codes/' + n, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var c = (await r.json()).code;
+    DATA.codes = DATA.codes.map(function (x) { return x.n === c.n ? c : x; });
+    return c;
+  }
+
+  // ── Events ───────────────────────────────────────────────────────────
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    var nav = t.closest('[data-tab]'); if (nav) { showTab(nav.getAttribute('data-tab')); return; }
+    var go = t.closest('[data-go]'); if (go) { showTab(go.getAttribute('data-go')); return; }
+    var bk = t.closest('[data-book]'); if (bk) { e.preventDefault(); openBook(bk.getAttribute('data-book')); return; }
+    var sh = t.closest('[data-sh]'); if (sh) { showAction(sh.closest('[data-show]').getAttribute('data-show'), sh.getAttribute('data-sh'), sh); return; }
+    var ca = t.closest('[data-code-act]'); if (ca) {
+      var row = ca.closest('[data-code]'), cn = +row.getAttribute('data-code'), turnOff = ca.getAttribute('data-code-act') === 'off';
+      var c0 = DATA.codes.filter(function (x) { return x.n === cn; })[0];
+      if (turnOff && c0 && c0.state === 'in use' && !confirm('Code ' + c0.code + ' is in use right now. Turn it off? The person using it will be stopped.')) return;
+      ca.disabled = true;
+      changeCode(cn, { cancelled: turnOff }).then(renderCodes, function (err) { ca.disabled = false; alert(err.message); });
+      return;
+    }
+    var ac = t.closest('[data-act]'); if (ac) { act(ac.closest('[data-flag]').getAttribute('data-flag'), ac.getAttribute('data-act')); }
+  });
+  $('b-q').oninput = renderBooks; $('b-state').onchange = renderBooks;
+  $('m-state').onchange = renderFlags; $('m-disputed').onchange = renderFlags;
+  $('dlg-close').onclick = function () { $('dlg').close(); };
+  $('refresh').onclick = function () { load(tab); };
+  $('csv').onclick = async function () {
+    try { var r = await api('/api/admin/declarations.csv'); saveBlob(await r.blob(), 'declarations-' + new Date().toISOString().slice(0, 10) + '.csv'); } catch (e) { alert(e.message); }
+  };
+  $('sh-add').onclick = function () { openShowForm(null); };
+  $('sh-q').oninput = renderShow;
+  $('c-q').oninput = renderCodes; $('c-state').onchange = renderCodes;
+  document.addEventListener('change', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('c-note')) return;
+    var inp = e.target, row = inp.closest('[data-code]'), saved = row.querySelector('.c-saved');
+    saved.textContent = ' saving…';
+    changeCode(+row.getAttribute('data-code'), { note: inp.value.trim() }).then(function () { saved.textContent = ' saved'; setTimeout(function () { saved.textContent = ''; }, 1500); },
+      function (err) { saved.innerHTML = ' <span class="err">' + esc(err.message) + '</span>'; });
+  });
+  $('c-add').onclick = async function () {
+    var k = parseInt($('c-add-n').value, 10);
+    if (!(k >= 1 && k <= 100)) { $('c-add-msg').textContent = 'Between 1 and 100 at a time.'; return; }
+    $('c-add').disabled = true; $('c-add-msg').textContent = 'Adding…';
+    try {
+      var r = await api('/api/admin/codes-add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: k }) });
+      var total = (await r.json()).total;
+      DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes();
+      $('c-add-msg').textContent = 'Added ' + k + '. You now have ' + total + ' codes.';
+    } catch (err) { $('c-add-msg').innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
+    $('c-add').disabled = false;
+  };
+  $('copy').onclick = async function () {
+    var list = DATA.codes.filter(function (c) { return c.state === 'unused' && !c.note; }).map(function (c) { return c.code; }).join('\n');
+    try { await navigator.clipboard.writeText(list); $('copy-msg').textContent = 'Copied.'; } catch (e) { $('copy-msg').textContent = 'Copy failed — select them from the table.'; }
+  };
+  $('go').onclick = async function () {
+    $('msg').textContent = 'Checking… (the engine may take a minute to wake)';
+    try {
+      var r = await fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+      var d = await r.json();
+      if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Could not log in.');
+      PASS = d.pass; try { localStorage.setItem('rw_pass', PASS); } catch (e) {}
+      $('pw').value = ''; $('msg').textContent = ''; start();
+    } catch (e) { $('msg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  };
+  $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+  $('out').onclick = function () { PASS = null; try { localStorage.removeItem('rw_pass'); } catch (e) {} location.reload(); };
+  window.addEventListener('pagehide', function () { try { localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString()); } catch (e) {} });
+
+  async function start() {
+    // An author's invite pass is in the same place; only an owner pass opens this page.
+    var r = await fetch(API + '/api/access/check', { headers: { Authorization: 'Bearer ' + PASS } }).catch(function () { return null; });
+    var d = r && r.ok ? await r.json() : null;
+    if (!d || d.kind !== 'admin') { showLogin(); return; }
+    $('login').classList.add('hidden'); $('top').classList.remove('hidden');
+    var want = (location.hash || '').slice(1);
+    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes'].indexOf(want) >= 0 ? want : 'dash');
+  }
+  if (PASS) start(); else showLogin();
+})();
 </script>
 </body>
 </html>

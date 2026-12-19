@@ -39,6 +39,16 @@
       "source": "/redworm/:path*",
       "destination": "/studio/:path*",
       "permanent": true
+    },
+    {
+      "source": "/studio/make.html",
+      "destination": "/studio/",
+      "permanent": true
+    },
+    {
+      "source": "/studio/classic.html",
+      "destination": "/studio/",
+      "permanent": true
     }
   ]
 }

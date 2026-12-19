@@ -6,6 +6,7 @@
 <title>Red Panda Studio</title>
 <script src="config.js"></script>
 <script src="access.js"></script>
+<script src="paper-stocks.js"></script>
 <script>RPAccess.guard("index.html");</script>
 <script src="author-agreement-text.js"></script>
 <script src="author-agreement.js"></script>
@@ -31,6 +32,21 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Content review note (engine moderation scan). Calm, never alarming: most notes are cleared. */
+  .mod-note { display: none; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px;
+    background: #FFF8E6; border: 1px solid #F3D58A; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .mod-note.visible { display: block; }
+  .mod-note.blocked { background: #FDECEC; border-color: #F2B8B8; }
+  .mod-note h3 { font-size: 15px; margin-bottom: 4px; }
+  .mod-note .mod-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.08); }
+  .mod-note blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #E5C46B; color: var(--ink-2); font-size: 13px; }
+  .mod-note textarea { width: 100%; min-height: 70px; margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    border: 1px solid #DADDE3; font: inherit; font-size: 14px; }
+  .mod-note button { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 600;
+    background: var(--purple); color: #fff; cursor: pointer; }
+  .mod-note button.link { background: none; color: var(--purple); padding: 4px 0; }
+  .mod-note .owner { margin-top: 6px; font-weight: 600; }
 
   body {
     font-family: 'Inter', sans-serif;
@@ -963,7 +979,8 @@
   .flipper-page { flex: 1; aspect-ratio: 2/3; border-radius: 4px; overflow: hidden; border: 1px solid rgba(91,53,224,0.1); background: #fdfbff; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
   .flipper-page.left { border-radius: 4px 0 0 4px; }
   .flipper-page.right { border-radius: 0 4px 4px 0; }
-  .flipper-page-inner { padding: 14px 12px; height: 100%; overflow: hidden; }
+  .flipper-page-inner { height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+  .flipper-page-inner img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .flipper-nav-row { display: flex; justify-content: center; margin-top: 8px; }
   .flipper-page-label { font-size: 12px; color: var(--ink-3); }
   .fp-title { font-size: 10px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
@@ -1121,6 +1138,8 @@
     <!-- MAIN PANEL -->
     <div class="main-panel">
 
+      <div class="mod-note" id="modNote" role="status" aria-live="polite"></div>
+
       <!-- ── STEP 1: UPLOAD ── -->
       <div class="step-panel active" id="panel-1">
         <div class="panel-eyebrow">Step 1</div>
@@ -1203,6 +1222,21 @@
           </div>
         </div>
 
+        <div class="field-row" style="margin-top:4px">
+          <div class="field-group">
+            <div class="field-label">Printer's paper</div>
+            <select class="field-input" id="fieldPaper"></select>
+            <div class="field-hint">Ask your printer which paper they use: it sets how thick the spine is, so the cover fits exactly.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Paper for the Amazon KDP set</div>
+            <select class="field-input" id="fieldKdpPaper">
+              <option value="cream">Cream (books with text)</option>
+              <option value="white">White (books with photos)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="fontSection">
         <div class="field-label" id="fontLabel">Hindi font</div>
         <div class="font-list" id="fontList">
@@ -1221,6 +1255,22 @@
           </div>
         </div>
         </div><!-- /fontSection -->
+
+        <!-- Hindi books only: page numbers as 1 2 3 or as Devanagari digits. -->
+        <div id="digitsSection" style="display:none">
+        <div class="field-label">Page numbers</div>
+        <div class="selector-cards" id="digitsCards" style="margin-bottom:24px;">
+          <div class="sel-card selected" onclick="selectCard('digitsCards',this,'digits','latin')">
+            <div class="sel-card-title">1 2 3</div>
+            <div class="sel-card-sub">International digits</div>
+          </div>
+          <div class="sel-card" onclick="selectCard('digitsCards',this,'digits','devanagari')">
+            <div class="sel-card-title">१ २ ३</div>
+            <div class="sel-card-sub">Devanagari digits</div>
+          </div>
+        </div>
+        <p class="field-hint" style="margin:-14px 0 22px; font-size:12.5px; color:var(--ink-3);">This sets the page numbers only. Numbers your file already has in its poem titles (like “ग़ज़ल १”) stay as you typed them; to change or hide them, use Format in “Open full book” (step 3 or 6).</p>
+        </div><!-- /digitsSection -->
 
         <div class="field-label">Density</div>
         <div class="selector-cards" id="densityCards" style="margin-bottom:24px;">
@@ -1273,6 +1323,10 @@
         </div>
 
         <!-- STATE B: manuscript uploaded, ready to run -->
+        <div id="qa-waiting" role="status" style="display:none; padding:28px 24px; border:1px solid rgba(91,53,224,0.14); border-radius:14px; text-align:center;">
+          <div id="qa-waiting-title" style="font-weight:800; font-size:16px; margin-bottom:6px;"></div>
+          <div id="qa-waiting-sub" style="font-size:13.5px; color:var(--ink-3); line-height:1.55;"></div>
+        </div>
         <div class="qa-state" id="qa-ready">
           <div class="qa-run-card">
             <div class="qa-run-icon">🔍</div>
@@ -1395,12 +1449,71 @@
 
         <div class="field-row">
           <div class="field-group">
+            <div class="field-label">Ebook ISBN (optional)</div>
+            <input class="field-input" type="text" placeholder="A second ISBN for the ebook" id="fieldEbookISBN" maxlength="17">
+            <div class="field-hint">The ebook needs its own ISBN if you sell it with one. Leave empty if not.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Chapters start on</div>
+            <select class="field-input" id="fieldChapterStart">
+              <option value="any">The next page</option>
+              <option value="right">A right-hand page (like most printed novels)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">Back cover text</div>
+          <textarea class="field-input" id="fieldBlurb" rows="4" maxlength="2400" placeholder="Two or three short paragraphs that make a reader pick up the book. Leave a blank line between paragraphs."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
             <div class="field-label">Publisher name</div>
-            <input class="field-input" type="text" placeholder="Red Panda Books" id="fieldPublisher">
+            <input class="field-input" type="text" placeholder="Red Panda Publications" id="fieldPublisher">
+            <div class="field-hint">Leave empty to publish under your own name.</div>
           </div>
           <div class="field-group">
             <div class="field-label">Edition</div>
-            <input class="field-input" type="text" placeholder="First edition, 2026" id="fieldEdition">
+            <input class="field-input" type="text" placeholder="First edition" id="fieldEdition">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">First published (public-domain books only)</div>
+            <input class="field-input" type="number" min="1400" max="2100" placeholder="e.g. 1886" id="fieldPublicDomain">
+            <div class="field-hint">For a classic whose copyright has ended. The copyright page then says it is in the public domain instead of "All rights reserved".</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">City</div>
+            <input class="field-input" type="text" placeholder="New Delhi" id="fieldCity" maxlength="80">
+            <div class="field-hint">Printed beside the publisher. Not used when you publish under your own name.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Full address (optional)</div>
+            <input class="field-input" type="text" placeholder="e.g. A-12, Connaught Place, New Delhi 110001" id="fieldAddress" maxlength="200">
+            <div class="field-hint">Only the city is printed if this is empty.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Printed by (optional)</div>
+            <input class="field-input" type="text" placeholder="e.g. Thomson Press, Faridabad" id="fieldPrinter" maxlength="160">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Email for permission requests (optional)</div>
+            <input class="field-input" type="email" placeholder="e.g. rights@yourpublisher.com" id="fieldEmail" maxlength="120">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Kind of book</div>
+            <label class="field-hint" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);margin-top:10px;cursor:pointer">
+              <input type="checkbox" id="fieldFiction"> This is a work of fiction (adds the usual "names and characters are imaginary" line)
+            </label>
           </div>
         </div>
 
@@ -1408,8 +1521,8 @@
           <div class="matter-title">Front matter</div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details</div></div>
-              <div class="toggle-switch on" id="toggleCopyright" onclick="toggleMatter(this,'copyright')"><div class="toggle-knob" style="left:23px"></div></div>
+              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details. Always included.</div></div>
+              <div class="toggle-switch on" id="toggleCopyright" title="Every book has one" style="opacity:.5;cursor:default"><div class="toggle-knob" style="left:23px"></div></div>
             </div>
           </div>
           <div class="matter-item">
@@ -1457,7 +1570,7 @@
                 <textarea class="matter-textarea" id="matter-text-foreword" placeholder="Paste the foreword text here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('foreword')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
@@ -1473,7 +1586,7 @@
                 <textarea class="matter-textarea" id="matter-text-preface" placeholder="Paste your preface here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('preface')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
@@ -1484,47 +1597,45 @@
           <div class="matter-title">Back matter</div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">Glossary</div><div class="matter-desc" id="glossaryDesc">Auto from word meanings if enabled</div></div>
-              <div class="toggle-switch on" onclick="toggleMatter(this,'glossary')"><div class="toggle-knob" style="left:23px"></div></div>
-            </div>
-          </div>
-          <div class="matter-item">
-            <div class="matter-row">
               <div><div class="matter-name">Acknowledgements</div><div class="matter-desc">Thank your people</div></div>
               <div class="toggle-switch" onclick="toggleMatter(this,'acknowledgements','matter-content-acknowledgements')"><div class="toggle-knob"></div></div>
             </div>
             <div class="matter-content" id="matter-content-acknowledgements">
               <div class="matter-content-inner">
                 <div class="matter-content-label">Acknowledgements</div>
-                <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a file below"></textarea>
+                <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a .txt file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
           </div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">About the author</div><div class="matter-desc">Always included by default</div></div>
+              <div><div class="matter-name">Index</div><div class="matter-desc">For non-fiction: tick the names and terms to list, with their page numbers</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'index','matter-content-index');renderIndexTerms()"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-index">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Names and terms found in your book</div>
+                <div id="indexTerms" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;max-height:240px;overflow:auto"></div>
+                <div class="matter-upload-row" style="gap:10px">
+                  <input class="field-input" type="text" id="indexAdd" placeholder="Add a term the list missed, e.g. Partition" style="flex:1;max-width:320px">
+                  <button class="matter-upload-btn" onclick="addIndexTerm()">+ Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">About the author</div><div class="matter-desc">Printed when you write a bio; its first paragraph also goes on the back cover</div></div>
               <div class="toggle-switch on" onclick="toggleMatter(this,'about','matter-content-about')"><div class="toggle-knob" style="left:23px"></div></div>
             </div>
             <div class="matter-content visible" id="matter-content-about">
               <div class="matter-content-inner">
                 <div class="matter-content-label">Author bio</div>
                 <textarea class="matter-textarea" id="matter-text-about" placeholder="A short bio — 2 to 4 sentences. Used on the back cover and the About the author page."></textarea>
-              </div>
-            </div>
-          </div>
-          <div class="matter-item">
-            <div class="matter-row">
-              <div><div class="matter-name">Colophon</div><div class="matter-desc">Traditional in Hindi/Urdu publishing</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'colophon','matter-content-colophon')"><div class="toggle-knob"></div></div>
-            </div>
-            <div class="matter-content" id="matter-content-colophon">
-              <div class="matter-content-inner">
-                <div class="matter-content-label">Colophon text</div>
-                <textarea class="matter-textarea" id="matter-text-colophon" placeholder="Printer details, typesetting notes, paper spec — traditionally appears on the last page"></textarea>
               </div>
             </div>
           </div>
@@ -1660,20 +1771,24 @@
           </div>
           <div class="review-card">
             <div class="review-card-label">Pages</div>
-            <div class="review-card-value" id="rv-pages">~96</div>
+            <div class="review-card-value" id="rv-pages">…</div>
             <div class="review-card-sub" id="rv-cover">-</div>
           </div>
           <div class="review-card">
             <div class="review-card-label">QA</div>
             <div class="review-card-value" id="rv-qa">-</div>
-            <div class="review-card-sub">issues flagged</div>
+            <div class="review-card-sub">findings to decide</div>
           </div>
         </div>
 
         <!-- Page flipper -->
-        <div class="field-label" style="margin:20px 0 10px;">Page preview</div>
+        <div id="rvNotes"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:20px 0 10px;">
+          <div class="field-label" style="margin:0;">Your pages, exactly as they will print</div>
+          <button type="button" class="btn-back" onclick="openProofreadView('format')">Edit and format text</button>
+        </div>
         <div class="book-flipper" id="bookFlipper">
-          <button class="flipper-btn" id="flipperPrev" onclick="flipPage(-1)" disabled>&#8592;</button>
+          <button class="flipper-btn" id="flipperPrev" onclick="RWReview.flip(-1)" aria-label="Previous pages" disabled>&#8592;</button>
           <div class="flipper-spread">
             <div class="flipper-page left" id="flipperLeft">
               <div class="flipper-page-inner" id="flipperLeftContent"></div>
@@ -1682,10 +1797,11 @@
               <div class="flipper-page-inner" id="flipperRightContent"></div>
             </div>
           </div>
-          <button class="flipper-btn" id="flipperNext" onclick="flipPage(1)">&#8594;</button>
+          <button class="flipper-btn" id="flipperNext" onclick="RWReview.flip(1)" aria-label="Next pages" disabled>&#8594;</button>
         </div>
         <div class="flipper-nav-row">
-          <span class="flipper-page-label" id="flipperLabel">Pages 1 - 2</span>
+          <span class="flipper-page-label" id="flipperLabel" role="status"></span>
+          <label class="flipper-page-label" id="flipperJumpWrap" style="display:none; margin-left:14px;">Go to page <input id="flipperJump" type="number" min="1" style="width:64px; padding:3px 6px; border:1px solid rgba(91,53,224,0.25); border-radius:6px; font:inherit;" onchange="RWReview.go(this.value)"></label>
         </div>
 
         <!-- Approval row -->
@@ -1714,37 +1830,37 @@
             <div class="dl-asset-icon">&#128196;</div>
             <div class="dl-asset-name">Print-ready PDF</div>
             <div class="dl-asset-desc">Complete book, printer files, KDP paperback interior</div>
-            <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <div class="download-asset-card" id="dl-epub">
             <div class="dl-asset-icon">&#128217;</div>
             <div class="dl-asset-name">EPUB</div>
             <div class="dl-asset-desc">Kindle and Apple Books, plus the KDP Kindle file</div>
-            <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <div class="download-asset-card" id="dl-mockup">
             <div class="dl-asset-icon">&#128247;</div>
             <div class="dl-asset-name">3D mockups</div>
             <div class="dl-asset-desc">6 angles on a table, JPG and transparent PNG</div>
-            <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <div class="download-asset-card" id="dl-scenes">
             <div class="dl-asset-icon">&#127748;</div>
             <div class="dl-asset-name">Book in real settings</div>
             <div class="dl-asset-desc">Open on a table at your own pages; held in hands; on a balcony</div>
-            <div class="dl-asset-status" id="dl-scenes-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-scenes-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <div class="download-asset-card" id="dl-social">
             <div class="dl-asset-icon">&#127757;</div>
             <div class="dl-asset-name">Social images</div>
             <div class="dl-asset-desc">Square, story, wide banner and thumbnail</div>
-            <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <div class="download-asset-card" id="dl-aplus">
             <div class="dl-asset-icon">&#11088;</div>
             <div class="dl-asset-name">Amazon A+</div>
             <div class="dl-asset-desc">Header, wide banner and three square modules</div>
-            <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill ready">Ready</span></div>
+            <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill">Not made yet</span></div>
           </div>
           <!-- The engine draws the book as stills only. mockups.py has no GIF or
                MP4 path, so this card said "Ready" for a file that has never
@@ -1758,7 +1874,7 @@
         </div>
 
         <div class="download-all-row">
-          <button class="btn-download-all" onclick="triggerDownloadAll()">&#11015; Build and download (.zip)</button>
+          <button class="btn-download-all" onclick="triggerDownloadAll()">Make my book</button>
         </div>
 
         <!-- Shown once the zip is in the browser. Safari (and any browser that only
@@ -1766,7 +1882,7 @@
              the click, so the author always gets a link they can press themselves. -->
         <div class="download-all-row" id="dlSaveRow" style="display:none; flex-direction:column; align-items:center; gap:6px;">
           <a id="dlSave" class="btn-download-all" style="text-decoration:none; background:#15803D; display:inline-block;" href="#">&#11015; Save your book (.zip)</a>
-          <div id="dlSaveHint" style="font-size:12.5px; color:#57534E;">If the download didn't start by itself, press the green button.</div>
+          <div id="dlSaveHint" style="font-size:12.5px; color:#57534E;">Your book is made. Press the button to save it to your computer.</div>
         </div>
         <div id="dlPrintNote" style="display:none; margin:12px auto 0; max-width:620px; padding:10px 14px; border-radius:8px; font-size:13.5px; line-height:1.55;"></div>
 
@@ -1990,6 +2106,7 @@
 
     currentStep = n;
     window.scrollTo(0, 0);
+    if (window.RWBeat) window.RWBeat();   // tell the engine which step the author is on
 
     // panel-specific init
     if (n === 3) { initQAPanel(); }
@@ -2054,6 +2171,7 @@
   }
 
   // ── QA ───────────────────────────────────────
+  var uploadState = '';   // 'reading' | 'ready' | 'failed': what the engine has done with the file
   var qaState = { ran: false, issues: [] };
 
   function hasManuscript() {
@@ -2062,7 +2180,20 @@
 
   // Called by showStep when navigating to step 3
   function initQAPanel() {
-    if (hasManuscript()) {
+    var waiting = document.getElementById('qa-waiting');
+    var noSess = hasManuscript() && !qaSession();
+    if (waiting) waiting.style.display = noSess ? 'block' : 'none';
+    if (noSess) {
+      // The file is chosen but the engine hasn't answered (a long Hindi book takes a
+      // minute), or couldn't read it. This used to say "Your report is ready".
+      document.getElementById('qa-no-manuscript').classList.remove('visible');
+      document.getElementById('qa-ready').classList.remove('visible');
+      document.getElementById('qa-waiting-title').textContent =
+        uploadState === 'failed' ? 'Your manuscript could not be read' : 'Still reading your manuscript…';
+      document.getElementById('qa-waiting-sub').textContent = uploadState === 'failed'
+        ? 'Go back to step 1 to see why, and choose the file again.'
+        : 'The report opens here by itself as soon as it is done. You can carry on with other steps.';
+    } else if (hasManuscript()) {
       document.getElementById('qa-no-manuscript').classList.remove('visible');
       document.getElementById('qa-ready').classList.add('visible');
       var sess  = qaSession();
@@ -2127,7 +2258,9 @@
     qaChoices = {};
     qaGroupByRow = {};
     qaState = { ran: false, issues: [] };
-    pvRealParas = null;
+    pvRealParas = null; pvMeta = []; pvEdits = {}; pvUndoStack = [];
+    if (window.RWFormat) RWFormat.reset();
+    if (window.RWReview) RWReview.reset();
     ['qa-sec-block', 'qa-sec-flag', 'qa-sec-mod'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -2372,7 +2505,7 @@
     // Pre-fill publisher
     var publisherField = document.getElementById('fieldPublisher');
     if (publisherField && !publisherField.value) {
-      publisherField.value = 'Red Panda Books';
+      publisherField.value = 'Red Panda Publications';
     }
     // Set default state for auto-on toggles in pubDetails
     if (!pubDetails.matter.hasOwnProperty('copyright')) pubDetails.matter['copyright'] = true;
@@ -2390,7 +2523,7 @@
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     typeset[key] = val;
-    showToast('Typeset updated', 'Page size set to ' + el.querySelector('.sel-card-title').textContent + '.');
+    showToast('Typeset updated', el.querySelector('.sel-card-title').textContent + ' chosen.');
   }
 
   function selectFont(el, name) {
@@ -2452,24 +2585,24 @@
   function triggerMatterUpload(key) {
     var input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.docx,.txt,.doc';
+    input.accept = '.txt';
     input.onchange = function(e) {
       var file = e.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(ev) {
         var ta = document.getElementById('matter-text-' + key);
-        if (ta && file.name.endsWith('.txt')) {
+        if (ta) {
           ta.value = ev.target.result;
           pubDetails.matter[key + '_text'] = ev.target.result;
           showToast('Uploaded', file.name + ' loaded.');
-        } else {
-          pubDetails.matter[key + '_file'] = file.name;
-          showToast('File received', file.name + ' will be used for the ' + key + '.');
         }
       };
-      if (file.name.endsWith('.txt')) { reader.readAsText(file); }
-      else { reader.readAsArrayBuffer(file); }
+      if (!file.name.toLowerCase().endsWith('.txt')) {
+        showToast('Use a .txt file', 'Or paste the text into the box.');
+        return;
+      }
+      reader.readAsText(file);
     };
     input.click();
   }
@@ -2539,6 +2672,8 @@
       if (!file) return;
       selectCoverImg('upload');
       coverState.imgFile = file.name;
+      coverState.imgBlob = file;
+      coverState.stockPhotoId = ''; coverState.stockPhotoThumb = '';
       var wrap = document.getElementById('coverImgPreviewWrap');
       var fname = document.getElementById('coverImgFilename');
       var thumb = document.getElementById('coverImgThumb');
@@ -2558,7 +2693,16 @@
         updateCoverPreview();
       };
       reader.readAsDataURL(file);
-      showToast('Image uploaded', file.name + ' added to cover.');
+      // The picture has to reach the engine, or the printed cover comes out without it.
+      showToast('Uploading your picture', file.name);
+      sendCoverArt(file).then(function (d) {
+        var dpi = d && parseInt(d.dpi, 10);
+        if (dpi && dpi < 300) showToast('Picture is a little soft', dpi + ' dpi at this size. It will print, but a sharper one would be better.');
+        else showToast('Picture ready', file.name + ' is on your cover.');
+      }).catch(function (e) {
+        removeCoverImg();
+        showToast('Could not use that picture', (e && e.message) || 'Try a JPG or PNG under 15 MB.');
+      });
     };
     input.click();
   }
@@ -2621,8 +2765,23 @@
       });
   }
 
+  function sendCoverArt(file) {
+    var sess = qaSession();
+    if (!sess || !sess.id) return Promise.reject(new Error('Upload your manuscript in step 1 first.'));
+    var fd = new FormData();
+    fd.append('file', file);
+    return fetch(rwApi() + '/api/sessions/' + sess.id + '/art-upload', { method: 'POST', headers: rwAuth(), body: fd })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The engine could not read it.');
+          return d;
+        });
+      });
+  }
+
   function pickCoverStockPhoto(id, thumb, alt, author) {
     coverState.imgGenerated = false;
+    coverState.imgFile = ''; coverState.imgDataUrl = ''; coverState.imgBlob = null;
     coverState.stockPhotoId = id;
     coverState.stockPhotoThumb = thumb;
     try { localStorage.setItem('rp_cover_stock_id', id); } catch(e) {}
@@ -2670,6 +2829,11 @@
   function removeCoverImg() {
     coverState.imgFile = '';
     coverState.imgDataUrl = '';
+    coverState.imgBlob = null;
+    var sess = qaSession();
+    if (sess && sess.id) {   // off the printed cover too, not only this preview
+      fetch(rwApi() + '/api/sessions/' + sess.id + '/art', { method: 'DELETE', headers: rwAuth() }).catch(function () {});
+    }
     coverState.imgGenerated = false;
     coverState.stockPhotoId = '';
     coverState.stockPhotoThumb = '';
@@ -2787,136 +2951,33 @@
   }
 
   /* ── REVIEW STATE + FUNCTIONS ── */
-  var reviewState = { approved: false, currentSpread: 0 };
+  // The pages themselves are drawn by review.js, from the engine's own layout.
+  var reviewState = { approved: false };
 
-  var flipperSpreads = [
-    { left: 'cover', right: 'toc' },
-    { left: 'poem1a', right: 'poem1b' },
-    { left: 'poem2a', right: 'poem2b' },
-    { left: 'about', right: 'blank' }
-  ];
+  function bookTypeLabel() {
+    var type = '', lang = '';
+    try {   // the same order as the side card, so a book has one type everywhere
+      type = localStorage.getItem('rp_subtype') || localStorage.getItem('rp_type') || '';
+      lang = localStorage.getItem('rp_language') || '';
+    } catch (e) {}
+    return type + (lang ? ' - ' + lang : '');
+  }
 
   function initReviewPanel() {
-    var type = '';
-    var lang = '';
-    try { type = localStorage.getItem('rp_type') || ''; lang = localStorage.getItem('rp_language') || ''; } catch(e) {}
-    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
-    var title = pubDetails.title || 'Your Book';
-    var author = pubDetails.author || '';
-
-    // Summary cards
-    var rvTitle = document.getElementById('rv-title');
-    var rvType  = document.getElementById('rv-type');
-    var rvSize  = document.getElementById('rv-size');
-    var rvDens  = document.getElementById('rv-density');
-    var rvPages = document.getElementById('rv-pages');
-    var rvCover = document.getElementById('rv-cover');
-    var rvQA    = document.getElementById('rv-qa');
-    if (rvTitle) rvTitle.textContent = title || '-';
-    if (rvType)  rvType.textContent  = type + (lang ? ' - ' + lang : '');
-    if (rvSize)  rvSize.textContent  = typeset.pageSize || '5.5x8.5';
-    if (rvDens)  rvDens.textContent  = typeset.density || 'Standard';
-    if (rvPages) rvPages.textContent = isProse ? '~180' : '~96';
-    if (rvCover) rvCover.textContent = coverState.layout + ', ' + coverState.colour;
-    if (rvQA) {
-      var total = qaState.issues.length;
-      rvQA.textContent = total;
-      rvQA.style.color = total > 0 ? '#dc2626' : '#15803d';
-    }
-
-    // Build spread pages adapted to book type
-    flipperSpreads = isProse
-      ? [
-          { left: 'cover', right: 'toc' },
-          { left: 'chapter1a', right: 'chapter1b' },
-          { left: 'chapter2a', right: 'chapter2b' },
-          { left: 'about', right: 'blank' }
-        ]
-      : [
-          { left: 'cover', right: 'toc' },
-          { left: 'poem1a', right: 'poem1b' },
-          { left: 'poem2a', right: 'poem2b' },
-          { left: 'about', right: 'blank' }
-        ];
-
-    reviewState.currentSpread = 0;
-    renderSpread(reviewState.currentSpread, type, lang, title, author);
-  }
-
-  function renderSpread(idx, type, lang, title, author) {
-    if (!type) { try { type = localStorage.getItem('rp_type') || ''; lang = localStorage.getItem('rp_language') || ''; } catch(e){} }
-    if (!title) title = pubDetails.title || 'Your Book';
-    if (!author) author = pubDetails.author || '';
-    var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
-    var spread = flipperSpreads[idx];
-    var lc = document.getElementById('flipperLeftContent');
-    var rc = document.getElementById('flipperRightContent');
-    var label = document.getElementById('flipperLabel');
-    var prev = document.getElementById('flipperPrev');
-    var next = document.getElementById('flipperNext');
-    if (!lc || !rc) return;
-
-    function lines(count, widths) {
-      var html = '';
-      for (var i = 0; i < count; i++) {
-        var w = widths ? widths[i % widths.length] : 'full';
-        html += '<div class="fp-line ' + w + '"></div>';
-      }
-      return html;
-    }
-
-    var leftHtml = '', rightHtml = '';
-    var lKey = spread.left, rKey = spread.right;
-
-    if (lKey === 'cover') {
-      leftHtml = '<div style="height:100%;background:' + (coverColours[coverState.colour]||coverColours.night).bg + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:2px;">'
-        + '<div style="font-size:9px;font-weight:800;color:#fff;text-align:center;padding:0 8px;">' + title + '</div>'
-        + '<div style="font-size:7px;color:rgba(255,255,255,0.65);text-align:center;">' + author + '</div>'
-        + '</div>';
-    } else if (lKey === 'toc') {
-      leftHtml = '<div class="fp-title">Contents</div><div class="fp-rule"></div>'
-        + (isProse
-          ? '<div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line full"></div><div class="fp-line short"></div>'
-          : '<div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line full"></div><div class="fp-line med"></div><div class="fp-line short"></div>');
-    } else if (lKey === 'poem1a' || lKey === 'poem2a') {
-      var pnum = lKey === 'poem1a' ? 'I' : 'II';
-      leftHtml = '<div class="fp-sher-label">' + (type || 'Poem') + ' ' + pnum + '</div>'
-        + lines(8, ['full','med','full','short','full','med','short','full']);
-    } else if (lKey === 'chapter1a' || lKey === 'chapter2a') {
-      var cnum = lKey === 'chapter1a' ? '1' : '2';
-      leftHtml = '<div class="fp-title" style="margin-bottom:6px;">Chapter ' + cnum + '</div>'
-        + lines(10, ['full','full','med','full','full','short','full','full','med','full']);
-    } else if (lKey === 'about') {
-      leftHtml = '<div class="fp-title">About the author</div><div class="fp-rule"></div>'
-        + lines(7, ['full','full','med','full','full','med','short']);
-    }
-
-    if (rKey === 'toc') {
-      rightHtml = '<div class="fp-title">Contents</div><div class="fp-rule"></div>'
-        + lines(5, ['full','med','full','short','med']);
-    } else if (rKey === 'poem1b' || rKey === 'poem2b') {
-      rightHtml = lines(8, ['med','full','short','full','med','full','full','short']);
-    } else if (rKey === 'chapter1b' || rKey === 'chapter2b') {
-      rightHtml = lines(10, ['full','full','full','med','short','full','full','med','full','short']);
-    } else if (rKey === 'blank') {
-      rightHtml = '';
-    }
-
-    lc.innerHTML = leftHtml;
-    rc.innerHTML = rightHtml;
-
-    var pageL = idx * 2 + 1;
-    var pageR = idx * 2 + 2;
-    if (label) label.textContent = 'Pages ' + pageL + ' - ' + pageR;
-    if (prev) prev.disabled = (idx === 0);
-    if (next) next.disabled = (idx >= flipperSpreads.length - 1);
-  }
-
-  function flipPage(dir) {
-    var next = reviewState.currentSpread + dir;
-    if (next < 0 || next >= flipperSpreads.length) return;
-    reviewState.currentSpread = next;
-    renderSpread(next);
+    var sess = qaSession();
+    var put = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    put('rv-title', pubDetails.title || (sess && sess.title) || '-');
+    put('rv-type', bookTypeLabel());
+    put('rv-size', typeset.pageSize || '5.5x8.5');
+    put('rv-density', (typeset.density || 'standard') + ' spacing');
+    put('rv-cover', coverState.layout + ', ' + coverState.colour);
+    // Counted the way step 3 counts: findings from the engine still waiting for a decision.
+    var items = (sess && sess.proofreading && sess.proofreading.items) || [];
+    var open = items.filter(function (x) { return !qaChoices[x.id]; }).length;
+    put('rv-qa', sess ? open : '-');
+    var qa = document.getElementById('rv-qa');
+    if (qa) qa.style.color = open > 0 ? '#dc2626' : '#15803d';
+    if (window.RWReview) RWReview.start();
   }
 
   function approveReview() {
@@ -2967,7 +3028,7 @@
       var isHindi    = lang === 'Hindi';
       var isUrdu     = lang === 'Urdu';
       var isEnglish  = lang === 'English' || (!lang && isProse);
-      var isDevanagari = isHindi || isUrdu;
+      var isDevanagari = isHindi;  // Urdu is written in Nastaliq (Arabic script), not Devanagari
 
       /* ── NAV CHIP ── */
       var meta = document.querySelector('.book-meta');
@@ -3023,6 +3084,10 @@
           }
         }
       }
+
+      // Page numbers in Devanagari digits: offered for Hindi books only.
+      var digitsSection = document.getElementById('digitsSection');
+      if (digitsSection) digitsSection.style.display = isHindi ? '' : 'none';
 
       // Density card descriptions: adapt sher → line/chapter language
       var densityCards = document.querySelectorAll('#densityCards .sel-card');
@@ -3199,11 +3264,17 @@
     sheet.innerHTML = paras.map(function(text, pi) {
       var t = pvEdits[pi] !== undefined ? pvEdits[pi] : text;
       var edited = pvEdits[pi] !== undefined;
-      return '<p data-pi="' + pi + '" contenteditable="plaintext-only" spellcheck="true" class="pv-para' + (edited ? ' pv-edited' : '') + '">' +
+      var m = pvMeta[pi] || { kind: 'text' };
+      if (m.kind === 'gap') return '<div class="pv-gap"></div>';
+      // Only Urdu runs right to left. Hindi and English used to be shown that way too.
+      var attrs = ' lang="' + escH(m.lang || 'en') + '" dir="' + (m.lang === 'ur' ? 'rtl' : 'ltr') + '"';
+      if (m.kind === 'title') return '<h3 class="pv-title' + (m.poem ? ' pv-poem-title' : '') + '" data-sec="' + escH(m.sec) + '"' + attrs + '><span data-full="' + escH(t) + '">' + escH(t) + '</span></h3>';
+      return '<p data-pi="' + pi + '" data-sec="' + escH(m.sec || '') + '" data-id="' + escH(m.id || '') + '"' + attrs + ' contenteditable="plaintext-only" spellcheck="true" class="pv-para' + (m.poem && m.verse ? ' pv-verse' : '') + (edited ? ' pv-edited' : '') + '">' +
         pvParaHtml(t, pi) +
         (edited ? '<button class="pv-para-undo-btn" contenteditable="false" data-undo="' + pi + '" title="Undo my edit">&#8634;</button>' : '') +
         '</p>';
     }).join('');
+    if (window.RWFormat) RWFormat.paint();
   }
 
   function pvVisibleCards() {
@@ -3217,7 +3288,7 @@
   function pvRenderSide() {
     var vis = pvVisibleCards();
     var countEl = document.getElementById('pv-count');
-    if (countEl) countEl.textContent = vis.length ? (vis.length + ' to review') : 'All reviewed ✓';
+    if (countEl) countEl.textContent = vis.length ? (vis.length + ' to review') : pvCards.length ? 'All reviewed ✓' : '';
 
     // Filter chips
     var allCats = {};
@@ -3291,6 +3362,7 @@
   function pvUndo() {
     var last = pvUndoStack.pop();
     if (!last) return;
+    if (last.fmt && window.RWFormat) RWFormat.set(last.fmt);
     last.cardIds.forEach(function(cid){
       var c = pvCards.find(function(x){ return x.id === cid; });
       if (c) c.dismissed = false;
@@ -3303,6 +3375,7 @@
     document.getElementById('pv-undo-btn') && (document.getElementById('pv-undo-btn').style.display = pvUndoStack.length ? '' : 'none');
   }
 
+  var pvMeta = [];          // what each paragraph is: {id, sec, kind, lang, verse, poem}
   var pvRealParas = null;   // this book's own paragraphs, once fetched from the engine
 
   // Fetch the book's real text, so the full-book view shows this manuscript
@@ -3317,15 +3390,19 @@
     }).then(function (r) {
       if (!r.ok) return false;
       return r.json().then(function (data) {
-        var out = [];
+        var out = [], meta = [];
         (data.sections || []).forEach(function (sec) {
-          if (sec.title) { out.push(sec.title); out.push(''); }
-          (sec.paras || []).forEach(function (p) { out.push(p.text || ''); });
-          out.push('');
+          var lang = ((sec.paras || [])[0] || {}).lang || 'en';
+          if (sec.title) { out.push(sec.title); meta.push({ kind: 'title', sec: sec.id, lang: lang, poem: !!sec.poem }); }
+          (sec.paras || []).forEach(function (p) {
+            out.push(p.text || '');
+            meta.push({ kind: 'text', sec: sec.id, id: p.id, lang: p.lang, verse: !!p.verse, poem: !!sec.poem });
+          });
+          out.push(''); meta.push({ kind: 'gap', sec: sec.id });
         });
-        while (out.length && out[out.length - 1] === '') out.pop();
+        while (out.length && out[out.length - 1] === '') { out.pop(); meta.pop(); }
         if (!out.length) return false;
-        pvRealParas = out;
+        pvRealParas = out; pvMeta = meta;
         return true;
       });
     }).catch(function () { return false; });
@@ -3335,15 +3412,26 @@
     return pvRealParas || SAMPLE_MANUSCRIPT_LINES;
   }
 
-  function openProofreadView() {
-    // Reset state
-    pvEdits = {};
+  function openProofreadView(tab) {
+    if (!qaSession()) {
+      showToast('Nothing read yet', 'Upload your manuscript in step 1, then come back.');
+      return;
+    }
+    if (!pvRealParas) {   // never show the sample text as if it were this book
+      showToast('Opening your book', 'Fetching the text…');
+      pvLoadText().then(function (ok) {
+        if (ok) openProofreadView(tab);
+        else showToast('Could not open the book', 'The engine did not answer. Try again in a moment.');
+      });
+      return;
+    }
+    // Edits stay: they belong to the book, and go into it when it is made.
     pvUndoStack = [];
     pvCurCard = null;
     pvFilter = 'all';
 
     var paras = pvGetParas();
-    pvCards = pvBuildCards(paras);
+    pvCards = pvBuildCards(paras.map(function (x, i) { return pvEdits[i] !== undefined ? pvEdits[i] : x; }));
 
     // Count stats
     var hatefulCount = pvCards.filter(function(c){ return c.cat === 'hateful'; }).length;
@@ -3370,7 +3458,7 @@
     overlay.setAttribute('aria-label', 'Proofreading studio');
     overlay.innerHTML =
       '<div class="pv-topbar">' +
-        '<span class="pv-topbar-title">Proofreading</span>' +
+        '<span class="pv-topbar-title">Your book</span>' +
         '<span id="pv-count" class="pv-topbar-count"></span>' +
         '<div class="pv-topbar-tools">' +
           '<button class="pv-undo-btn" id="pv-undo-btn" onclick="pvUndo()" style="display:none" title="Undo last dismiss (Ctrl+Z)">&#8634; Undo</button>' +
@@ -3382,6 +3470,7 @@
           '<div class="pv-sheet-inner" id="pv-sheet-inner"></div>' +
         '</div>' +
         '<aside class="pv-side">' +
+          '<div id="pv-format"></div>' +
           '<div id="pv-chips" class="pv-chips"></div>' +
           '<div id="pv-cards-list" class="pv-cards-list"></div>' +
           '<div class="pv-keys">Keys: <kbd>&#8595;</kbd> <kbd>&#8593;</kbd> next &middot; <kbd>Delete</kbd> ignore &middot; <kbd>Esc</kbd> close<br>Click text to edit directly.</div>' +
@@ -3390,12 +3479,13 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
 
+    if (window.RWFormat) RWFormat.mount(overlay, tab === 'format' || !pvCards.length ? 'format' : 'checks');
     pvRenderSheet(paras);
     pvRenderSide();
 
     // Select first card
     var first = pvVisibleCards()[0];
-    if (first) pvSelect(first.id);
+    if (first && tab !== 'format') pvSelect(first.id);
 
     // Wire up sheet events
     var sheet = document.getElementById('pv-sheet');
@@ -3416,13 +3506,15 @@
     sheet.addEventListener('keydown', function(e) {
       var p = e.target.closest('p[data-pi]');
       if (!p) return;
-      if (e.key === 'Enter') e.preventDefault(); // keep one para per para
+      // Prose keeps one paragraph per paragraph; verse may be broken into lines.
+      if (e.key === 'Enter' && !p.classList.contains('pv-verse')) e.preventDefault();
       if (e.key === 'Escape') { e.preventDefault(); p.blur(); }
     });
     sheet.addEventListener('paste', function(e) {
       if (!e.target.closest('p[data-pi]')) return;
       e.preventDefault();
-      document.execCommand('insertText', false, (e.clipboardData||window.clipboardData).getData('text/plain').replace(/\s*\n\s*/g,' '));
+      var verse = e.target.closest('.pv-verse');
+      document.execCommand('insertText', false, (e.clipboardData||window.clipboardData).getData('text/plain').trim().replace(/\s*\n\s*/g, verse ? '\n' : ' '));
     });
     sheet.addEventListener('input', function(e) {
       var p = e.target.closest('p[data-pi]');
@@ -3437,10 +3529,14 @@
       // Clone to strip undo/span elements
       var clone = el.cloneNode(true);
       clone.querySelectorAll('[data-undo], .pv-para-undo-btn').forEach(function(b){ b.remove(); });
-      var text = clone.textContent.replace(/ /g,' ').replace(/\s+/g,' ').trim();
+// Verse keeps its line breaks: collapsing them joined the two lines of a couplet.
+      var text = clone.textContent.replace(/\u00a0/g, ' ').split('\n').map(function (x) {
+        return x.replace(/[ \t]+/g, ' ').trim();
+      }).filter(Boolean).join(el.classList.contains('pv-verse') ? '\n' : ' ');
       if (text && text !== orig) {
         pvUndoStack.push({ cardIds: [], edits: JSON.parse(JSON.stringify(pvEdits)) });
         pvEdits[pi] = text;
+        if (!pvMeta[pi] || !pvMeta[pi].id) delete pvEdits[pi];
         // Update card positions after edit
         pvCards.filter(function(c){ return c.paraIdx === pi; }).forEach(function(c){
           var lower = text.toLowerCase();
@@ -3492,6 +3588,7 @@
       el.remove();
     }
     document.body.style.overflow = '';
+    if (currentStep === 6 && window.RWReview) RWReview.start();   // show the pages with the changes
   }
 </script>
 
@@ -3584,8 +3681,7 @@
     font-size: 17px;
     line-height: 2;
     color: #1F1B17;
-    text-align: right;
-    direction: rtl;
+    text-align: start;
     outline: none;
     position: relative;
     border-radius: 4px;
@@ -3594,6 +3690,27 @@
     transition: background .12s;
     cursor: text;
   }
+  .pv-title { font-family: 'Noto Nastaliq Urdu','Noto Sans Devanagari','Lora',Georgia,serif; font-size: 22px; font-weight: 700; color: #1F1B17; margin: 0 0 .9em; text-align: start; }
+  .pv-gap { height: 2.6em; }
+  .pv-verse.rf-sel { outline: 2px solid #5B21B6; outline-offset: 5px; }
+  .pv-side.rf-on > :not(#pv-format) { display: none; }
+  #pv-format { display: flex; flex-direction: column; min-height: 0; }
+  .rf-tabs { display: flex; border-bottom: 1px solid #E5E7EB; flex-shrink: 0; }
+  .rf-tabs button { flex: 1; padding: 12px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #57534E; cursor: pointer; border-bottom: 2px solid transparent; }
+  .rf-tabs button[aria-selected=true] { color: #5B21B6; border-bottom-color: #5B21B6; }
+  .rf-body { overflow-y: auto; padding: 14px 16px 28px; }
+  .rf-g { margin-bottom: 18px; }
+  .rf-l { font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 7px; }
+  .rf-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rf-h { font-size: 12.5px; color: #57534E; line-height: 1.5; margin-top: 7px; }
+  .rf-v { min-width: 52px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: #374151; }
+  .rf-b { min-width: 36px; min-height: 34px; padding: 6px 11px; border: 1px solid #D1D5DB; border-radius: 8px; background: #fff; color: #1F2937; font: inherit; font-size: 13px; cursor: pointer; }
+  .rf-b:hover:not(:disabled) { background: #F3F4F6; }
+  .rf-b.on { background: #5B21B6; border-color: #5B21B6; color: #fff; }
+  .rf-b:disabled { opacity: .45; cursor: default; }
+  .rf-b:focus-visible, .rf-tabs button:focus-visible { outline: 2px solid #5B21B6; outline-offset: 2px; }
+  .rf-sep { border-top: 1px solid #E5E7EB; margin: 4px 0 14px; padding-top: 14px; font-size: 12.5px; color: #57534E; }
+  .pv-verse { display: table; margin: 0 auto 1.5em; max-width: 100%; line-height: 1.75; }
   .pv-para:last-child { margin-bottom: 0; }
   .pv-para:hover { background: #F7F8FA; }
   .pv-para:focus { background: #FFFBEA; box-shadow: inset 12px 0 0 #FFFBEA; cursor: text; }
@@ -3786,7 +3903,7 @@
 </script>
 <script>
 /* ── ENGINE WIRING ─────────────────────────────────────────────────────────
-   Connects this UI to the Red Panda Studio engine — the same one make.html
+   Connects this UI to the Red Panda Studio engine — the same one the retired make.html
    drives. Replaces the simulated upload and download with the real session
    API:  POST /api/sessions  ->  POST .../make  ->  poll  ->  GET .../download
 
@@ -3821,6 +3938,86 @@
   function toast(t, m) {
     if (typeof showToast === 'function') showToast(t, m); else console.log(t, m);
   }
+  // ── upload details, heartbeat and the content-review note ────────────
+  // The upload carries which signed Author Declaration this browser holds and what the
+  // author said they are writing, so the owner's admin can tie the book to its signer.
+  function uploadForm(file) {
+    var fd = new FormData();
+    fd.append('file', file);
+    try {
+      var rec = JSON.parse(localStorage.getItem('rp_author_agreement') || 'null');
+      if (rec && rec.id) fd.append('declaration_id', String(rec.id).slice(0, 40));
+      if (rec && rec.name) fd.append('author_name', String(rec.name).slice(0, 120));
+      var cat = [localStorage.getItem('rp_type'), localStorage.getItem('rp_subtype'),
+                 localStorage.getItem('rp_language')].filter(Boolean).join(' / ');
+      if (cat) fd.append('category', cat.slice(0, 120));
+    } catch (e) {}
+    return fd;
+  }
+  var STEP_NAMES = { 1: 'upload', 2: 'typeset', 3: 'proofread', 4: 'details', 5: 'cover', 6: 'review', 7: 'download' };
+  function beatNow() {
+    if (!S || !S.id) return;
+    call('/api/sessions/' + S.id + '/heartbeat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step: STEP_NAMES[currentStep] || null })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.moderation) { S.moderation_live = d.moderation; renderModeration(d.moderation); } })
+      .catch(function () {});
+  }
+  window.RWBeat = beatNow;
+  var MOD = { list: [], open: {} };
+  function modEsc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function renderModeration(list) {
+    var box = document.getElementById('modNote');
+    if (!box) return;
+    var shown = (list || []).filter(function (f) { return f.status !== 'cleared'; });
+    var same = JSON.stringify(shown) === JSON.stringify(MOD.list);
+    MOD.list = shown;
+    if (!shown.length) { box.className = 'mod-note'; box.innerHTML = ''; return; }
+    if (same && box.innerHTML) return;   // don't wipe a dispute the author is typing
+    var blocked = shown.some(function (f) { return f.status === 'blocked'; });
+    box.className = 'mod-note visible' + (blocked ? ' blocked' : '');
+    var head = blocked
+      ? '<h3>This book can’t be made in Red Panda Studio</h3><div>After a review of some passages, the publisher has stopped this book. If you think this is wrong, reply below.</div>'
+      : '<h3>Some passages have been sent for a quick review</h3><div>Our automatic check noticed words that are sometimes a problem in published books. You can carry on: a person at Red Panda will look, and nothing is stopped automatically. If the passages are fine in context, tell us why.</div>';
+    box.innerHTML = head + shown.map(function (f) {
+      var ex = (f.excerpts || []).slice(0, 2).map(function (e) {
+        return '<blockquote>' + modEsc(e.text) + (e.section ? ' <em>(' + modEsc(e.section) + ')</em>' : '') + '</blockquote>';
+      }).join('');
+      var owner = f.note ? '<div class="owner">Note from Red Panda: ' + modEsc(f.note) + '</div>' : '';
+      var state = f.status === 'warned' ? ' — reviewed, with a note' : f.status === 'blocked' ? ' — stopped' : '';
+      var reply = f.disputed
+        ? '<div><em>Thanks — your explanation has been sent.</em></div>'
+        : (MOD.open[f.id]
+          ? '<textarea id="modTxt-' + modEsc(f.id) + '" maxlength="1500" placeholder="Explain why these passages are fine in your book (at least a few words)."></textarea>'
+            + '<button type="button" data-send="' + modEsc(f.id) + '">Send explanation</button>'
+          : '<button type="button" class="link" data-open="' + modEsc(f.id) + '">These passages are fine — explain why</button>');
+      return '<div class="mod-item"><strong>' + modEsc(f.label) + '</strong> (' + f.count + ' passages)' + state + ex + owner + reply + '</div>';
+    }).join('');
+  }
+  document.addEventListener('click', async function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var open = t.getAttribute('data-open'), send = t.getAttribute('data-send');
+    if (open) { MOD.open[open] = true; MOD.list = []; renderModeration(S.moderation_live || S.moderation || []); }
+    if (send) {
+      var txt = (document.getElementById('modTxt-' + send) || {}).value || '';
+      if (txt.trim().length < 5) { toast('A few more words, please', 'Say briefly why these passages are fine.'); return; }
+      t.disabled = true;
+      var r = await call('/api/sessions/' + S.id + '/moderation/' + encodeURIComponent(send) + '/dispute', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: txt.trim() })
+      }).catch(function () { return null; });
+      if (!r || !r.ok) { t.disabled = false; toast('Not sent', 'Please try again in a moment.'); return; }
+      var f = (await r.json()).flag;
+      var list = (S.moderation_live || S.moderation || []).map(function (x) { return x.id === f.id ? f : x; });
+      S.moderation_live = list; MOD.list = []; renderModeration(list);
+    }
+  });
+
   function call(path, opts) {
     opts = opts || {};
     if (PASS) {
@@ -3864,24 +4061,32 @@
     document.getElementById('uploadZone').classList.add('has-file');
     document.getElementById('uploadFileName').textContent = file.name;
     setMeta('Reading your manuscript…');
+    S = null; uploadState = 'reading'; qaResetForNewManuscript();
+    if (currentStep === 3) initQAPanel();
 
-    var fd = new FormData();
-    fd.append('file', file);
+    var fd = uploadForm(file);
     var r;
     try {
       r = await call('/api/sessions', { method: 'POST', body: fd });
     } catch (e) {
+      uploadState = 'failed'; if (currentStep === 3) initQAPanel();
       setMeta('Could not reach the engine. It may be waking up — try again in a minute.');
       return;
     }
     if (!r.ok) {
       var err = await r.json().catch(function () { return {}; });
+      uploadState = 'failed'; if (currentStep === 3) initQAPanel();
       setMeta(err.detail || 'Red Panda Studio could not read this file.');
       toast('Could not read it', err.detail || 'Try a .docx, .txt or .epub file.');
       return;
     }
     S = await r.json();
+    uploadState = 'ready';
     qaResetForNewManuscript();
+    if (currentStep === 3) initQAPanel();
+    refreshTipFacts();
+    renderModeration(S.moderation || []);
+    indexPicked = {}; indexExtra = []; renderIndexTerms();
 
     var bits = [];
     if (S.chapters && S.chapters.length) {
@@ -3898,7 +4103,7 @@
     if (S.heartbeat_s) {
       if (beat) clearInterval(beat);
       beat = setInterval(function () {
-        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+        beatNow();
       }, S.heartbeat_s * 1000);
     }
     toast('Manuscript read', 'Found ' + bits.join(', ') +
@@ -3972,24 +4177,41 @@
   // the same answers. Returns true when the book is back on the engine.
   async function reviveSession() {
     if (!LAST_FILE) return false;
-    var fd = new FormData();
-    fd.append('file', LAST_FILE);
+    var fd = uploadForm(LAST_FILE);
     var r;
     try { r = await call('/api/sessions', { method: 'POST', body: fd }); } catch (e) { return false; }
     if (!r || !r.ok) return false;
     S = await r.json();
+    renderModeration(S.moderation || []);
     if (window.RWSession && RWSession.set) RWSession.set(S);
+    // The cover picture was on the engine too.
+    try {
+      if (coverState.imgBlob) await sendCoverArt(coverState.imgBlob);
+      else if (coverState.stockPhotoId) await call('/api/sessions/' + S.id + '/stock-pick', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: coverState.stockPhotoId }) });
+    } catch (e) { /* the book is still made, without the picture */ }
     if (beat) clearInterval(beat);
     if (S.heartbeat_s) {
       beat = setInterval(function () {
-        call('/api/sessions/' + S.id + '/heartbeat', { method: 'POST' }).catch(function () {});
+        beatNow();
       }, S.heartbeat_s * 1000);
     }
     return true;
   }
 
   // POST /make with every choice from steps 2-4.
-  async function postMake() {
+  // What the author typed in the full-book view. It used to stay in the browser, so the
+  // printed book still had the old words.
+  function applyEdits(body) {
+    var out = {}, n = 0;
+    Object.keys(pvEdits || {}).forEach(function (pi) {
+      var m = pvMeta[pi];
+      if (m && m.id) { out[m.id] = pvEdits[pi]; n++; }
+    });
+    if (n) body.text_edits = out;
+  }
+
+  function makeBody() {
     var body = {
       cover: chosenCover(),
       rights_confirmed: true,
@@ -3998,20 +4220,25 @@
     applyTypeset(body);
     applyProof(body);
     applyDetails(body);
+    applyEdits(body);
+    if (window.RWFormat && S.form === 'poetry') RWFormat.apply(body);
+    return body;
+  }
+
+  async function postMake() {
     return call('/api/sessions/' + S.id + '/make', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(makeBody())
     });
   }
+  // For review.js: the preview must be asked for with exactly what Make is asked for.
+  window.RWBook = { call: call, body: makeBody, cover: chosenCover, revive: function () { return reviveSession(); } };
 
   var building = false;
 
-  // Hand the finished zip to the author. Tries to start the download straight
-  // away, and always leaves a real link to press: browsers that only allow a
-  // download from a tap (Safari, iPhone, iPad) silently ignore a scripted click
-  // made minutes after the author pressed Build, which is why the zip "never
-  // came" while the page said Ready.
+  // Hand the finished zip to the author: a real link to press. It used to download
+  // by itself minutes later, which surprised people, and which Safari ignores anyway.
   var zipUrl = null;
   function zipName(summary) {
     var t = (summary && summary.title) || '';
@@ -4027,11 +4254,6 @@
     var mb = (blob.size / 1048576).toFixed(1);
     link.textContent = '\u2B07 Save your book (.zip, ' + mb + ' MB)';
     document.getElementById('dlSaveRow').style.display = 'flex';
-    try {
-      var a = document.createElement('a');
-      a.href = zipUrl; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-    } catch (e) { /* the green link is still there */ }
     showPrintNote(summary);
   }
   // The engine checks the files against the printer's and Amazon's rules; say
@@ -4044,9 +4266,11 @@
     if (sm.cover_ready_for_print === false) bad.push('the printer\u2019s cover');
     if (sm.amazon_interior_ok === false) bad.push('the Amazon KDP interior');
     if (sm.amazon_cover_ok === false) bad.push('the Amazon KDP cover');
+    if (sm.ebook_valid === false) bad.push('the ebook');
     if (!bad.length) {
       box.style.cssText += ';background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;';
-      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP.';
+      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP'
+        + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.');
     } else {
       box.style.cssText += ';background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;';
       box.textContent = '\u26A0 Not ready for print yet: ' + bad.join(', ') + ' did not pass the print checks. '
@@ -4175,14 +4399,17 @@
         try { blob = await zip.blob(); } catch (e) { blob = null; }
         if (!blob || !blob.size) {
           building = false; allPills('<span class="dl-pill">Failed</span>');
-          toast('The download was cut off', 'Press Build and download again.');
+          toast('The download was cut off', 'Press Make my book again.');
           return;
         }
         offerZip(blob, st.summary);
         building = false;
         allPills('<span class="dl-pill ready">Ready</span>');
+        var sm = st.summary || {};
+        if (sm.ebook_valid === true) setPill('epub', '<span class="dl-pill ready">Ready \u00B7 checked</span>');
+        if (sm.ebook_valid === false) setPill('epub', '<span class="dl-pill">Needs a look</span>');
         toast('Your book is ready',
-          'If the download did not start, press the green Save button.');
+          'Press the green button to save it.');
         return;
       }
     }
@@ -4216,9 +4443,13 @@
     var t = (typeof typeset === 'object' && typeset) || {};
     var trim = TRIMS[t.pageSize];
     if (trim) body.trim = trim;
+    var paper = document.getElementById('fieldPaper');
+    if (paper && paper.value) body.paper = paper.value;
+    var kdp = document.getElementById('fieldKdpPaper');
+    if (kdp && (kdp.value === 'cream' || kdp.value === 'white')) body.kdp_paper = kdp.value;
     // Sher (or stanzas) per page is poetry only; the engine rejects it otherwise.
     if (S && S.form === 'poetry' && t.sher) {
-      body.stanzas_per_page = Math.min(8, Math.max(1, t.sher));
+      body.stanzas_per_page = Math.min(10, Math.max(1, t.sher));
     }
     // The font list is hidden for English prose and for Urdu, where no Devanagari
     // face is used; don't send a choice the book cannot honour.
@@ -4227,6 +4458,10 @@
     if (shown && FONTS[t.font]) body.font = FONTS[t.font];
     if (t.density === 'tight' || t.density === 'standard' || t.density === 'wide') {
       body.density = t.density;
+    }
+    var digits = document.getElementById('digitsSection');
+    if (digits && digits.style.display !== 'none' && (t.digits === 'latin' || t.digits === 'devanagari')) {
+      body.page_digits = t.digits;
     }
   }
 
@@ -4245,6 +4480,62 @@
     if (any) body.proof_choices = out;
   }
 
+  // ── step 4: the index ────────────────────────────────────────────────
+  // The engine suggests names and repeated terms when it reads the manuscript;
+  // the author ticks the ones to list and can add their own.
+  var indexPicked = {}, indexExtra = [];
+  window.renderIndexTerms = function () {
+    var box = document.getElementById('indexTerms');
+    if (!box) return;
+    var sug = (S && S.index_suggestions) || [];
+    if (!sug.length && !indexExtra.length) {
+      box.innerHTML = '<span class="matter-desc">' + (S ? 'No names or repeated terms found. Add your own below.'
+        : 'Upload your manuscript first: the names and terms in it appear here.') + '</span>';
+      return;
+    }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    box.innerHTML = sug.map(function (t, i) {
+      return '<label style="cursor:pointer"><input type="checkbox" data-ix="' + i + '"' + (indexPicked[i] ? ' checked' : '') + '> '
+        + esc(t.heading) + ' <span class="matter-desc" style="display:inline">' + t.count + '\u00D7</span></label>';
+    }).join('') + indexExtra.map(function (h, i) {
+      return '<label style="cursor:pointer"><input type="checkbox" checked data-ex="' + i + '"> ' + esc(h) + '</label>';
+    }).join('');
+  };
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#indexTerms')) return;
+    if (t.dataset.ix !== undefined) { if (t.checked) indexPicked[t.dataset.ix] = true; else delete indexPicked[t.dataset.ix]; }
+    if (t.dataset.ex !== undefined && !t.checked) { indexExtra.splice(+t.dataset.ex, 1); renderIndexTerms(); }
+  });
+  window.addIndexTerm = function () {
+    var inp = document.getElementById('indexAdd');
+    var v = inp ? inp.value.trim().slice(0, 120) : '';
+    if (!v) return;
+    var sug = (S && S.index_suggestions) || [], hit = -1;
+    sug.forEach(function (t, i) { if (t.heading.toLowerCase() === v.toLowerCase()) hit = i; });
+    if (hit >= 0) indexPicked[hit] = true;
+    else if (indexExtra.indexOf(v) < 0) indexExtra.push(v);
+    inp.value = '';
+    renderIndexTerms();
+  };
+  function indexEntries() {
+    var sug = (S && S.index_suggestions) || [];
+    var out = Object.keys(indexPicked).map(function (i) { return sug[i]; }).filter(Boolean)
+      .map(function (t) { return { heading: t.heading, match: (t.match || []).slice(0, 12) }; });
+    indexExtra.forEach(function (h) { out.push({ heading: h }); });
+    return out.slice(0, 2000);
+  }
+
+  // ── step 2: the printer's paper list comes from the engine's catalogue ──
+  (function fillPapers() {
+    var sel = document.getElementById('fieldPaper');
+    if (!sel || !window.RP_PAPERS) return;
+    sel.innerHTML = RP_PAPERS.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === 'cream_bookwove_80' ? ' selected' : '') + '>'
+        + p.label + (p.id === 'cream_bookwove_80' ? ' (most Indian book printers)' : '') + '</option>';
+    }).join('');
+  })();
+
   // ── step 4: publishing details ───────────────────────────────────────
   function applyDetails(body) {
     var d = (typeof pubDetails === 'object' && pubDetails) || {};
@@ -4255,6 +4546,43 @@
       var n = parseFloat(String(d.price).replace(/[^0-9.]/g, ''));
       if (!isNaN(n) && n > 0) body.price_inr = Math.round(n);
     }
+    var el = function (id) { var f = document.getElementById(id); return f ? f.value.trim() : null; };
+    var pub = el('fieldPublisher');
+    if (pub !== null) body.publisher = pub;  // empty = self-published
+    var ed = el('fieldEdition');
+    if (ed) body.edition = ed;
+    var eisbn = el('fieldEbookISBN');
+    if (eisbn) body.ebook_isbn = eisbn.replace(/[^0-9Xx]/g, '');
+    var cs = el('fieldChapterStart');
+    if (cs === 'right') body.chapter_start = 'right';
+    var blurb = el('fieldBlurb');
+    if (blurb) body.blurb = blurb.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+    var m = d.matter || {};
+    body.contents = m.toc !== false;
+    var kinds = { dedication: 'dedication', epigraph: 'epigraph', foreword: 'foreword', preface: 'preface',
+                  acknowledgements: 'acknowledgements', about: 'about_author' };
+    var matter = {};
+    Object.keys(kinds).forEach(function (k) {
+      var ta = document.getElementById('matter-text-' + k);
+      var text = ta ? ta.value.trim() : '';
+      if (text && m[k] !== false && (m[k] || k === 'about')) matter[kinds[k]] = text.slice(0, 8000);
+    });
+    if (Object.keys(matter).length) body.matter = matter;
+    var self = pub === '';
+    var city = el('fieldCity');
+    if (city !== null) body.publisher_city = self ? '' : (city || 'New Delhi');
+    var addr = el('fieldAddress');
+    if (addr && !self) body.publisher_address = addr;
+    var printer = el('fieldPrinter');
+    if (printer) body.printer = printer;
+    var email = el('fieldEmail');
+    if (email) body.contact_email = email;
+    var fic = document.getElementById('fieldFiction');
+    if (fic && fic.checked) body.fiction = true;
+    var entries = indexEntries();
+    if (m.index && entries.length) body.index = { entries: entries };
+    var pd = parseInt(el('fieldPublicDomain') || '', 10);
+    if (pd >= 1400 && pd <= 2100) body.public_domain_year = pd;
     // The title also feeds the cover preview, so fall back to what step 0 stored.
     if (!body.title) {
       try { body.title = localStorage.getItem('rp_title') || undefined; } catch (e) {}
@@ -4282,6 +4610,7 @@
   window.addEventListener('beforeunload', release);
 })();
 </script>
+<script src="review.js"></script>
 </body>
 
 </html>

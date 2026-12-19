@@ -3,6 +3,10 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <title>Red Panda Studio — Internal API Reference</title>
+  <script src="/studio/config.js"></script>
+  <script>
+    try { navigator.sendBeacon((window.RW_API || '') + '/api/hp', JSON.stringify({ page: location.pathname, ref: document.referrer })); } catch (e) {}
+  </script>
 </head>
 <body>
   <h1>Red Panda Studio — Internal API v2.1</h1>
