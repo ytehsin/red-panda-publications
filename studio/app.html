@@ -1725,8 +1725,14 @@
           <div class="download-asset-card" id="dl-mockup">
             <div class="dl-asset-icon">&#128247;</div>
             <div class="dl-asset-name">3D mockups</div>
-            <div class="dl-asset-desc">6 angles, JPG and transparent PNG</div>
+            <div class="dl-asset-desc">6 angles on a table, JPG and transparent PNG</div>
             <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill ready">Ready</span></div>
+          </div>
+          <div class="download-asset-card" id="dl-scenes">
+            <div class="dl-asset-icon">&#127748;</div>
+            <div class="dl-asset-name">Book in real settings</div>
+            <div class="dl-asset-desc">Your cover in photos: held in hands, on a balcony</div>
+            <div class="dl-asset-status" id="dl-scenes-status"><span class="dl-pill ready">Ready</span></div>
           </div>
           <div class="download-asset-card" id="dl-social">
             <div class="dl-asset-icon">&#127757;</div>
@@ -1809,7 +1815,7 @@
     4: "ISBN-13 is required for Amazon KDP. We validate the checksum and generate the barcode for you.",
     5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
     6: "Check the first and last pages carefully - these are what readers see first on Amazon.",
-    7: "The zip has the print-ready interior and cover, an EPUB, the KDP files, cover images, mockups and Amazon A+ images."
+    7: "The zip has the print-ready interior and cover, an EPUB, the KDP files, cover images, mockups, photos of your book in real settings and Amazon A+ images."
   };
 
   var stepLabels = {
@@ -2935,8 +2941,8 @@
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('download-panel-sub');
     if (sub) sub.textContent = isProse
-      ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, social assets, and Amazon A+ images.'
-      : 'One zip with the print-ready PDF, EPUB, 3D mockups, social images, Amazon KDP set and printer files.';
+      ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, your book in real settings, social assets, and Amazon A+ images.'
+      : 'One zip with the print-ready PDF, EPUB, 3D mockups, your book in real settings, social images, Amazon KDP set and printer files.';
     var revealCard = document.getElementById('dl-reveal');
     if (revealCard) revealCard.style.display = isProse ? 'none' : '';
   }
@@ -3959,7 +3965,7 @@
     var el = document.getElementById('dl-' + key + '-status');
     if (el) el.innerHTML = html;
   }
-  var KEYS = ['pdf', 'epub', 'mockup', 'social', 'aplus'];  // not 'reveal': that card is Soon
+  var KEYS = ['pdf', 'epub', 'mockup', 'scenes', 'social', 'aplus'];  // not 'reveal': that card is Soon
   function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
 
   // Re-create a session the engine has forgotten, with the same manuscript and
