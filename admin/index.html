@@ -211,6 +211,31 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     return esc(d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })) + (rel ? ' <span class="muted small">(' + rel + ')</span>' : '');
   }
   function lang(l) { return l === 'hi' ? 'Hindi' : l === 'ur' ? 'Urdu' : l === 'en' ? 'English' : esc(l || '–'); }
+  function printPill(b) { return b.print_ready === false ? ' <span class="pill bad">Not ready for print</span>' : ''; }
+  function printStatus(b) {
+    if (b.print_ready === true) return '<span class="pill ok">Ready for print</span>';
+    if (b.print_ready !== false) return '';
+    var why = b.made.print_problems || [];
+    return '<span class="pill bad">Not ready for print</span>' + (why.length
+      ? why.map(function (w) { return '<div>' + esc(w) + '</div>'; }).join('')
+      : '<div class="small muted">The reason was not recorded for this book. Making it again records it.</div>');
+  }
+  // What the author changed with the studio's formatting toolbar, in words.
+  function formatUsed(f) {
+    if (!f) return '<span class="muted">not recorded for this book</span>';
+    var say = {
+      align: { left: 'left aligned', center: 'centred', right: 'right aligned', justify: 'both lines equal width', block: 'block aligned' },
+      border: { thin: 'thin border', double: 'double border', lines: 'lines at top and bottom' },
+      heading_align: { center: 'titles centred', right: 'titles on the right' },
+      heading_numbers: { latin: 'title numbers 1 2 3', devanagari: 'title numbers १ २ ३', hidden: 'title numbers hidden' }
+    };
+    var n = function (x, one) { return x + ' ' + one + (x === 1 ? '' : 's'); };
+    var out = Object.keys(say).map(function (k) { return say[k][f[k]]; });
+    out.splice(1, 0, f.bold && 'bold', f.italic && 'italic', f.size && f.size !== 1 && 'text at ' + Math.round(f.size * 100) + '%',
+      f.indent_mm && 'moved ' + Math.abs(f.indent_mm) + ' mm ' + (f.indent_mm > 0 ? 'right' : 'left'));
+    out.push(f.poems && n(f.poems, 'poem') + ' changed', f.couplets && n(f.couplets, 'couplet') + ' changed');
+    return out.filter(Boolean).map(esc).join(', ') || 'standard look';
+  }
   function statePill(b) {
     var s = b.state || '';
     var cls = s === 'made' ? 'ok' : s === 'failed' ? 'bad' : s === 'making' ? 'warn' : '';
@@ -301,7 +326,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       return [b.title, b.author_name, (b.authors || []).join(' '), b.id, b.declaration_id].join(' ').toLowerCase().indexOf(q) >= 0;
     });
     $('b-list').innerHTML = rows.map(function (b) {
-      return '<tr class="click" data-book="' + esc(b.id) + '"><td><strong>' + esc(b.title) + '</strong><div class="small muted">' + esc(b.id) + '</div></td><td>' + author(b) + '</td><td>' + lang(b.language) + (b.form === 'poetry' ? ' · poetry' : '') + '</td><td>' + (b.words || 0).toLocaleString() + '</td><td>' + esc(b.step || '–') + '</td><td>' + statePill(b) + '</td><td>' + when(b.last_active) + '</td><td>' + (b.flag_count ? '<span class="pill warn">' + b.flag_count + '</span>' : '') + '</td></tr>';
+      return '<tr class="click" data-book="' + esc(b.id) + '"><td><strong>' + esc(b.title) + '</strong><div class="small muted">' + esc(b.id) + '</div></td><td>' + author(b) + '</td><td>' + lang(b.language) + (b.form === 'poetry' ? ' · poetry' : '') + '</td><td>' + (b.words || 0).toLocaleString() + '</td><td>' + esc(b.step || '–') + '</td><td>' + statePill(b) + printPill(b) + '</td><td>' + when(b.last_active) + '</td><td>' + (b.flag_count ? '<span class="pill warn">' + b.flag_count + '</span>' : '') + '</td></tr>';
     }).join('');
     $('b-none').textContent = rows.length ? rows.length + ' of ' + DATA.books.length + ' books' : 'No books yet.';
   }
@@ -327,10 +352,12 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       ['Trim', esc(st.trim)], ['Paper', esc(st.paper) + ' · KDP ' + esc(st.kdp_paper)], ['Hindi font', esc(st.font)],
       ['Density', esc(st.density)], ['Chapters start', esc(st.chapter_start)], ['Spelling', esc(st.spelling)],
       ['Cover', esc(st.cover)], ['Title on book', esc(st.title)], ['Author on book', esc(st.author)],
+      ['Couplets per page', (st.form || b.form) === 'poetry' ? (st.stanzas_per_page ? esc(st.stanzas_per_page) : 'as many as fit') : ''],
+      ['Formatting', (st.form || b.form) === 'poetry' ? formatUsed(st.formatting) : ''],
       ['ISBN', esc(st.isbn)], ['Ebook ISBN', esc(st.ebook_isbn)],
       ['Choices', (ch.proofreading || 0) + ' proofreading choices, ' + (ch.text_edits || 0) + ' paragraphs edited, ' + (ch.pictures || 0) + ' pictures, ' + (ch.index_lines || 0) + ' index lines']
     ]) : '<p class="muted small">Not made yet.</p>');
-    if (b.made) html += kv([['Made', when(b.made_at) + ' · ' + esc(b.made.pages || '') + ' pages']]);
+    if (b.made) html += kv([['Made', when(b.made_at) + ' · ' + esc(b.made.pages || '') + ' pages'], ['Print checks', printStatus(b)]]);
     html += '<h3>Proofreading report</h3><p class="small">' + (qa.total || 0) + ' suggestions shown to the author' + (qa.auto_fixed ? ', ' + qa.auto_fixed + ' invisible fixes made automatically' : '') + '</p>';
     var cats = Object.keys(qa.by_category || {});
     if (cats.length) html += '<p class="small">' + cats.map(function (c) { return '<span class="pill">' + esc(c) + ' ' + qa.by_category[c] + '</span>'; }).join(' ') + '</p>';
