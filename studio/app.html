@@ -6,6 +6,7 @@
 <title>Red Panda Studio</title>
 <script src="config.js"></script>
 <script src="access.js"></script>
+<script src="paper-stocks.js"></script>
 <script>RPAccess.guard("index.html");</script>
 <script src="author-agreement-text.js"></script>
 <script src="author-agreement.js"></script>
@@ -1220,6 +1221,21 @@
           </div>
         </div>
 
+        <div class="field-row" style="margin-top:4px">
+          <div class="field-group">
+            <div class="field-label">Printer's paper</div>
+            <select class="field-input" id="fieldPaper"></select>
+            <div class="field-hint">Ask your printer which paper they use: it sets how thick the spine is, so the cover fits exactly.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Paper for the Amazon KDP set</div>
+            <select class="field-input" id="fieldKdpPaper">
+              <option value="cream">Cream (books with text)</option>
+              <option value="white">White (books with photos)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="fontSection">
         <div class="field-label" id="fontLabel">Hindi font</div>
         <div class="font-list" id="fontList">
@@ -1463,6 +1479,36 @@
             <input class="field-input" type="number" min="1400" max="2100" placeholder="e.g. 1886" id="fieldPublicDomain">
             <div class="field-hint">For a classic whose copyright has ended. The copyright page then says it is in the public domain instead of "All rights reserved".</div>
           </div>
+          <div class="field-group">
+            <div class="field-label">City</div>
+            <input class="field-input" type="text" placeholder="New Delhi" id="fieldCity" maxlength="80">
+            <div class="field-hint">Printed beside the publisher. Not used when you publish under your own name.</div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Full address (optional)</div>
+            <input class="field-input" type="text" placeholder="e.g. A-12, Connaught Place, New Delhi 110001" id="fieldAddress" maxlength="200">
+            <div class="field-hint">Only the city is printed if this is empty.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Printed by (optional)</div>
+            <input class="field-input" type="text" placeholder="e.g. Thomson Press, Faridabad" id="fieldPrinter" maxlength="160">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Email for permission requests (optional)</div>
+            <input class="field-input" type="email" placeholder="e.g. rights@yourpublisher.com" id="fieldEmail" maxlength="120">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Kind of book</div>
+            <label class="field-hint" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);margin-top:10px;cursor:pointer">
+              <input type="checkbox" id="fieldFiction"> This is a work of fiction (adds the usual "names and characters are imaginary" line)
+            </label>
+          </div>
         </div>
 
         <div class="matter-section">
@@ -1555,6 +1601,22 @@
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">↑ Upload file</button>
                   <span class="matter-upload-hint">.txt file</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="matter-item">
+            <div class="matter-row">
+              <div><div class="matter-name">Index</div><div class="matter-desc">For non-fiction: tick the names and terms to list, with their page numbers</div></div>
+              <div class="toggle-switch" onclick="toggleMatter(this,'index','matter-content-index');renderIndexTerms()"><div class="toggle-knob"></div></div>
+            </div>
+            <div class="matter-content" id="matter-content-index">
+              <div class="matter-content-inner">
+                <div class="matter-content-label">Names and terms found in your book</div>
+                <div id="indexTerms" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;max-height:240px;overflow:auto"></div>
+                <div class="matter-upload-row" style="gap:10px">
+                  <input class="field-input" type="text" id="indexAdd" placeholder="Add a term the list missed, e.g. Partition" style="flex:1;max-width:320px">
+                  <button class="matter-upload-btn" onclick="addIndexTerm()">+ Add</button>
                 </div>
               </div>
             </div>
@@ -4004,6 +4066,7 @@
     S = await r.json();
     qaResetForNewManuscript();
     renderModeration(S.moderation || []);
+    indexPicked = {}; indexExtra = []; renderIndexTerms();
 
     var bits = [];
     if (S.chapters && S.chapters.length) {
@@ -4343,6 +4406,10 @@
     var t = (typeof typeset === 'object' && typeset) || {};
     var trim = TRIMS[t.pageSize];
     if (trim) body.trim = trim;
+    var paper = document.getElementById('fieldPaper');
+    if (paper && paper.value) body.paper = paper.value;
+    var kdp = document.getElementById('fieldKdpPaper');
+    if (kdp && (kdp.value === 'cream' || kdp.value === 'white')) body.kdp_paper = kdp.value;
     // Sher (or stanzas) per page is poetry only; the engine rejects it otherwise.
     if (S && S.form === 'poetry' && t.sher) {
       body.stanzas_per_page = Math.min(8, Math.max(1, t.sher));
@@ -4376,6 +4443,62 @@
     if (any) body.proof_choices = out;
   }
 
+  // ── step 4: the index ────────────────────────────────────────────────
+  // The engine suggests names and repeated terms when it reads the manuscript;
+  // the author ticks the ones to list and can add their own.
+  var indexPicked = {}, indexExtra = [];
+  window.renderIndexTerms = function () {
+    var box = document.getElementById('indexTerms');
+    if (!box) return;
+    var sug = (S && S.index_suggestions) || [];
+    if (!sug.length && !indexExtra.length) {
+      box.innerHTML = '<span class="matter-desc">' + (S ? 'No names or repeated terms found. Add your own below.'
+        : 'Upload your manuscript first: the names and terms in it appear here.') + '</span>';
+      return;
+    }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    box.innerHTML = sug.map(function (t, i) {
+      return '<label style="cursor:pointer"><input type="checkbox" data-ix="' + i + '"' + (indexPicked[i] ? ' checked' : '') + '> '
+        + esc(t.heading) + ' <span class="matter-desc" style="display:inline">' + t.count + '\u00D7</span></label>';
+    }).join('') + indexExtra.map(function (h, i) {
+      return '<label style="cursor:pointer"><input type="checkbox" checked data-ex="' + i + '"> ' + esc(h) + '</label>';
+    }).join('');
+  };
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#indexTerms')) return;
+    if (t.dataset.ix !== undefined) { if (t.checked) indexPicked[t.dataset.ix] = true; else delete indexPicked[t.dataset.ix]; }
+    if (t.dataset.ex !== undefined && !t.checked) { indexExtra.splice(+t.dataset.ex, 1); renderIndexTerms(); }
+  });
+  window.addIndexTerm = function () {
+    var inp = document.getElementById('indexAdd');
+    var v = inp ? inp.value.trim().slice(0, 120) : '';
+    if (!v) return;
+    var sug = (S && S.index_suggestions) || [], hit = -1;
+    sug.forEach(function (t, i) { if (t.heading.toLowerCase() === v.toLowerCase()) hit = i; });
+    if (hit >= 0) indexPicked[hit] = true;
+    else if (indexExtra.indexOf(v) < 0) indexExtra.push(v);
+    inp.value = '';
+    renderIndexTerms();
+  };
+  function indexEntries() {
+    var sug = (S && S.index_suggestions) || [];
+    var out = Object.keys(indexPicked).map(function (i) { return sug[i]; }).filter(Boolean)
+      .map(function (t) { return { heading: t.heading, match: (t.match || []).slice(0, 12) }; });
+    indexExtra.forEach(function (h) { out.push({ heading: h }); });
+    return out.slice(0, 2000);
+  }
+
+  // ── step 2: the printer's paper list comes from the engine's catalogue ──
+  (function fillPapers() {
+    var sel = document.getElementById('fieldPaper');
+    if (!sel || !window.RP_PAPERS) return;
+    sel.innerHTML = RP_PAPERS.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === 'cream_bookwove_80' ? ' selected' : '') + '>'
+        + p.label + (p.id === 'cream_bookwove_80' ? ' (most Indian book printers)' : '') + '</option>';
+    }).join('');
+  })();
+
   // ── step 4: publishing details ───────────────────────────────────────
   function applyDetails(body) {
     var d = (typeof pubDetails === 'object' && pubDetails) || {};
@@ -4408,6 +4531,19 @@
       if (text && m[k] !== false && (m[k] || k === 'about')) matter[kinds[k]] = text.slice(0, 8000);
     });
     if (Object.keys(matter).length) body.matter = matter;
+    var self = pub === '';
+    var city = el('fieldCity');
+    if (city !== null) body.publisher_city = self ? '' : (city || 'New Delhi');
+    var addr = el('fieldAddress');
+    if (addr && !self) body.publisher_address = addr;
+    var printer = el('fieldPrinter');
+    if (printer) body.printer = printer;
+    var email = el('fieldEmail');
+    if (email) body.contact_email = email;
+    var fic = document.getElementById('fieldFiction');
+    if (fic && fic.checked) body.fiction = true;
+    var entries = indexEntries();
+    if (m.index && entries.length) body.index = { entries: entries };
     var pd = parseInt(el('fieldPublicDomain') || '', 10);
     if (pd >= 1400 && pd <= 2100) body.public_domain_year = pd;
     // The title also feeds the cover preview, so fall back to what step 0 stored.
