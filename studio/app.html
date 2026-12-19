@@ -1427,6 +1427,26 @@
 
         <div class="field-row">
           <div class="field-group">
+            <div class="field-label">Ebook ISBN (optional)</div>
+            <input class="field-input" type="text" placeholder="A second ISBN for the ebook" id="fieldEbookISBN" maxlength="17">
+            <div class="field-hint">The ebook needs its own ISBN if you sell it with one. Leave empty if not.</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Chapters start on</div>
+            <select class="field-input" id="fieldChapterStart">
+              <option value="any">The next page</option>
+              <option value="right">A right-hand page (like most printed novels)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">Back cover text</div>
+          <textarea class="field-input" id="fieldBlurb" rows="4" maxlength="2400" placeholder="Two or three short paragraphs that make a reader pick up the book. Leave a blank line between paragraphs."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
             <div class="field-label">Publisher name</div>
             <input class="field-input" type="text" placeholder="Red Panda Publications" id="fieldPublisher">
             <div class="field-hint">Leave empty to publish under your own name.</div>
@@ -1449,8 +1469,8 @@
           <div class="matter-title">Front matter</div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details</div></div>
-              <div class="toggle-switch on" id="toggleCopyright" onclick="toggleMatter(this,'copyright')"><div class="toggle-knob" style="left:23px"></div></div>
+              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details. Always included.</div></div>
+              <div class="toggle-switch on" id="toggleCopyright" title="Every book has one" style="opacity:.5;cursor:default"><div class="toggle-knob" style="left:23px"></div></div>
             </div>
           </div>
           <div class="matter-item">
@@ -1498,7 +1518,7 @@
                 <textarea class="matter-textarea" id="matter-text-foreword" placeholder="Paste the foreword text here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('foreword')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
@@ -1514,7 +1534,7 @@
                 <textarea class="matter-textarea" id="matter-text-preface" placeholder="Paste your preface here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('preface')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
@@ -1525,47 +1545,29 @@
           <div class="matter-title">Back matter</div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">Glossary</div><div class="matter-desc" id="glossaryDesc">Auto from word meanings if enabled</div></div>
-              <div class="toggle-switch on" onclick="toggleMatter(this,'glossary')"><div class="toggle-knob" style="left:23px"></div></div>
-            </div>
-          </div>
-          <div class="matter-item">
-            <div class="matter-row">
               <div><div class="matter-name">Acknowledgements</div><div class="matter-desc">Thank your people</div></div>
               <div class="toggle-switch" onclick="toggleMatter(this,'acknowledgements','matter-content-acknowledgements')"><div class="toggle-knob"></div></div>
             </div>
             <div class="matter-content" id="matter-content-acknowledgements">
               <div class="matter-content-inner">
                 <div class="matter-content-label">Acknowledgements</div>
-                <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a file below"></textarea>
+                <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a .txt file below"></textarea>
                 <div class="matter-upload-row">
                   <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt</span>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
           </div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">About the author</div><div class="matter-desc">Always included by default</div></div>
+              <div><div class="matter-name">About the author</div><div class="matter-desc">Printed when you write a bio; its first paragraph also goes on the back cover</div></div>
               <div class="toggle-switch on" onclick="toggleMatter(this,'about','matter-content-about')"><div class="toggle-knob" style="left:23px"></div></div>
             </div>
             <div class="matter-content visible" id="matter-content-about">
               <div class="matter-content-inner">
                 <div class="matter-content-label">Author bio</div>
                 <textarea class="matter-textarea" id="matter-text-about" placeholder="A short bio — 2 to 4 sentences. Used on the back cover and the About the author page."></textarea>
-              </div>
-            </div>
-          </div>
-          <div class="matter-item">
-            <div class="matter-row">
-              <div><div class="matter-name">Colophon</div><div class="matter-desc">Traditional in Hindi/Urdu publishing</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'colophon','matter-content-colophon')"><div class="toggle-knob"></div></div>
-            </div>
-            <div class="matter-content" id="matter-content-colophon">
-              <div class="matter-content-inner">
-                <div class="matter-content-label">Colophon text</div>
-                <textarea class="matter-textarea" id="matter-text-colophon" placeholder="Printer details, typesetting notes, paper spec — traditionally appears on the last page"></textarea>
               </div>
             </div>
           </div>
@@ -2488,24 +2490,24 @@
   function triggerMatterUpload(key) {
     var input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.docx,.txt,.doc';
+    input.accept = '.txt';
     input.onchange = function(e) {
       var file = e.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(ev) {
         var ta = document.getElementById('matter-text-' + key);
-        if (ta && file.name.endsWith('.txt')) {
+        if (ta) {
           ta.value = ev.target.result;
           pubDetails.matter[key + '_text'] = ev.target.result;
           showToast('Uploaded', file.name + ' loaded.');
-        } else {
-          pubDetails.matter[key + '_file'] = file.name;
-          showToast('File received', file.name + ' will be used for the ' + key + '.');
         }
       };
-      if (file.name.endsWith('.txt')) { reader.readAsText(file); }
-      else { reader.readAsArrayBuffer(file); }
+      if (!file.name.toLowerCase().endsWith('.txt')) {
+        showToast('Use a .txt file', 'Or paste the text into the box.');
+        return;
+      }
+      reader.readAsText(file);
     };
     input.click();
   }
@@ -3826,7 +3828,7 @@
 </script>
 <script>
 /* ── ENGINE WIRING ─────────────────────────────────────────────────────────
-   Connects this UI to the Red Panda Studio engine — the same one make.html
+   Connects this UI to the Red Panda Studio engine — the same one the retired make.html
    drives. Replaces the simulated upload and download with the real session
    API:  POST /api/sessions  ->  POST .../make  ->  poll  ->  GET .../download
 
@@ -4164,9 +4166,11 @@
     if (sm.cover_ready_for_print === false) bad.push('the printer\u2019s cover');
     if (sm.amazon_interior_ok === false) bad.push('the Amazon KDP interior');
     if (sm.amazon_cover_ok === false) bad.push('the Amazon KDP cover');
+    if (sm.ebook_valid === false) bad.push('the ebook');
     if (!bad.length) {
       box.style.cssText += ';background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;';
-      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP.';
+      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP'
+        + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.');
     } else {
       box.style.cssText += ';background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;';
       box.textContent = '\u26A0 Not ready for print yet: ' + bad.join(', ') + ' did not pass the print checks. '
@@ -4301,6 +4305,9 @@
         offerZip(blob, st.summary);
         building = false;
         allPills('<span class="dl-pill ready">Ready</span>');
+        var sm = st.summary || {};
+        if (sm.ebook_valid === true) setPill('epub', '<span class="dl-pill ready">Ready \u00B7 checked</span>');
+        if (sm.ebook_valid === false) setPill('epub', '<span class="dl-pill">Needs a look</span>');
         toast('Your book is ready',
           'If the download did not start, press the green Save button.');
         return;
@@ -4384,6 +4391,23 @@
     if (pub !== null) body.publisher = pub;  // empty = self-published
     var ed = el('fieldEdition');
     if (ed) body.edition = ed;
+    var eisbn = el('fieldEbookISBN');
+    if (eisbn) body.ebook_isbn = eisbn.replace(/[^0-9Xx]/g, '');
+    var cs = el('fieldChapterStart');
+    if (cs === 'right') body.chapter_start = 'right';
+    var blurb = el('fieldBlurb');
+    if (blurb) body.blurb = blurb.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+    var m = d.matter || {};
+    body.contents = m.toc !== false;
+    var kinds = { dedication: 'dedication', epigraph: 'epigraph', foreword: 'foreword', preface: 'preface',
+                  acknowledgements: 'acknowledgements', about: 'about_author' };
+    var matter = {};
+    Object.keys(kinds).forEach(function (k) {
+      var ta = document.getElementById('matter-text-' + k);
+      var text = ta ? ta.value.trim() : '';
+      if (text && m[k] !== false && (m[k] || k === 'about')) matter[kinds[k]] = text.slice(0, 8000);
+    });
+    if (Object.keys(matter).length) body.matter = matter;
     var pd = parseInt(el('fieldPublicDomain') || '', 10);
     if (pd >= 1400 && pd <= 2100) body.public_domain_year = pd;
     // The title also feeds the cover preview, so fall back to what step 0 stored.
