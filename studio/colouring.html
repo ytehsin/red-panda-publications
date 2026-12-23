@@ -165,7 +165,12 @@ dialog::backdrop { background: rgba(20,22,26,.4); }
 
     <section class="step">
       <h2>Your pages</h2>
-      <p class="sub">Type a topic for AI drawings, or add mandalas, patterns and photos. Everything drawn for your book is yours to publish and sell. Click ↻ on a pattern for a different one.</p>
+      <p class="sub">Add ready-made pages (scenes, pictures, Arabic letters), mandalas, patterns or photos. Everything drawn for your book is yours to publish and sell. Click ↻ on a scene or pattern for a different one.</p>
+      <div class="tools" id="ready-row">
+        <select id="rm-src" aria-label="Ready-made pages"><option value="">Loading ready-made pages…</option></select>
+        <button class="btn red small" id="rm-add" disabled>+ Add pages</button>
+        <label class="check" style="margin:0"><input type="checkbox" id="faces"><span>Show faces on people</span></label>
+      </div>
       <div class="ai-row" id="ai-row">
         <input id="topic" maxlength="200" placeholder="Type what to draw: elephants in a jungle, a temple by a river…" aria-label="What to draw">
         <button class="btn red small" data-draw="1">Draw 1 page</button>
@@ -182,7 +187,7 @@ dialog::backdrop { background: rgba(20,22,26,.4); }
       </div>
       <p class="msg bad" id="page-msg" role="alert"></p>
       <p class="note" style="margin:0 0 10px">Tap a page to see it large. Drag pages to change their order, or drop photos here to add them.</p>
-      <div class="pages" id="pages"><div class="empty">Add mandalas, patterns or photos to begin.</div></div>
+      <div class="pages" id="pages"><div class="empty">Add ready-made pages, mandalas, patterns or photos to begin.</div></div>
       <p class="note">Photos are drawn by a line-art model right here in your browser (the first photo takes a little longer while the 30 MB drawing tool loads). A clear subject on a plain background gives the cleanest page.</p>
       <label class="check"><input type="checkbox" id="one-sided" checked><span><b>Print each drawing on its own sheet</b> (recommended). The back of every drawing becomes a "test your colours" page, so markers never spoil the next drawing.</span></label>
     </section>
@@ -282,6 +287,7 @@ async function begin() {
     C = d.id; minOne = d.min_drawings.one_sided; minTwo = d.min_drawings.two_sided; maxPhotos = d.max_photos;
     if (!d.ai_pages) { $('ai-row').classList.add('off'); $('ai-soon').classList.remove('hidden'); $('topic').disabled = true; document.querySelectorAll('[data-draw]').forEach(b => b.disabled = true); }
     if (!d.stock_photos) { $('add-stock').disabled = true; $('add-stock').title = 'Photo search is not switched on yet'; }
+    loadCatalogue();
     restore();
     document.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x.dataset.c === colours));
     showGate(false); render();
@@ -349,7 +355,12 @@ window.addEventListener('beforeunload', (e) => { if (pages.length && !downloaded
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const mk = (o) => Object.assign({ uid: ++uidNo }, o);   // every page gets a lasting id
 const coverIndex = () => Math.max(0, pages.findIndex(p => p.uid === coverUid));
-const imgFor = (p) => p.kind === 'ai' ? `${API}/api/colouring/${C}/ai/${p.photo}`
+const DRAWN = ['scene', 'object', 'letter'];
+const isPic = (p) => p.kind === 'photo' || p.kind === 'ai';
+const canRedraw = (p) => p.kind === 'scene' || p.kind === 'mandala' || p.kind === 'geometric';
+const drawnUrl = (p) => `${API}/api/colouring/${C}/drawn?kind=${p.kind}&seed=${p.seed || 0}` +
+  (p.theme ? `&theme=${p.theme}` : '') + (p.book ? `&book=${p.book}&item=${encodeURIComponent(p.item)}` : '') + ($('faces').checked ? '&faces=true' : '');
+const imgFor = (p) => DRAWN.includes(p.kind) ? drawnUrl(p) : p.kind === 'ai' ? `${API}/api/colouring/${C}/ai/${p.photo}`
   : p.kind === 'photo'
   ? `${API}/api/colouring/${C}/photos/${p.photo}?audience=${audience}&v=${(drawn[p.photo] || {})[audience] || 0}`
   : `${API}/api/colouring/${C}/pattern?kind=${p.kind}&seed=${p.seed}&audience=${audience}`;
@@ -357,7 +368,7 @@ function render() {
   const box = $('pages');
   if (!pages.some(p => p.uid === coverUid)) coverUid = pages.length ? pages[0].uid : null;
   const nPhotos = new Set(pages.filter(p => p.kind === 'photo').map(p => p.photo)).size;
-  if (!pages.length) box.innerHTML = '<div class="empty">Add mandalas, patterns or photos to begin, or drop photos here.</div>';
+  if (!pages.length) box.innerHTML = '<div class="empty">Add ready-made pages, mandalas, patterns or photos to begin, or drop photos here.</div>';
   else box.innerHTML = pages.map((p, i) => `
     <div class="pg" draggable="true" data-i="${i}">
       ${p.uid === coverUid ? '<span class="star">★ Cover</span>' : ''}
@@ -366,7 +377,7 @@ function render() {
         : `<img loading="lazy" draggable="false" src="${imgFor(p)}" alt="Page ${i + 1}: ${p.kind}" onerror="imgErr()">`}</div>
       <div class="bar"><span class="n">${i + 1}</span>
         <button title="Use on the cover" aria-label="Use page ${i + 1} on the cover" aria-pressed="${p.uid === coverUid}" onclick="coverUid=pages[${i}].uid;render()">★</button>
-        ${p.kind !== 'photo' && p.kind !== 'ai' ? `<button title="A different drawing" aria-label="New drawing for page ${i + 1}" onclick="pages[${i}].seed=newSeed();render()">↻</button>` : ''}
+        ${canRedraw(p) ? `<button title="A different drawing" aria-label="New drawing for page ${i + 1}" onclick="pages[${i}].seed=newSeed();render()">↻</button>` : ''}
         <button title="Move earlier" aria-label="Move page ${i + 1} earlier" onclick="move(${i},${i - 1})" ${i ? '' : 'disabled'}>←</button>
         <button title="Move later" aria-label="Move page ${i + 1} later" onclick="move(${i},${i + 1})" ${i < pages.length - 1 ? '' : 'disabled'}>→</button>
         <button title="Remove" aria-label="Remove page ${i + 1}" onclick="removePage(${i})">✕</button>
@@ -435,7 +446,7 @@ function showView() {
   $('v-img').src = ready ? imgFor(p) : ''; $('v-img').alt = `Page ${viewI + 1}`;
   $('v-n').textContent = `Page ${viewI + 1} of ${pages.length}` + (p.uid === coverUid ? ' · ★ cover' : '');
   $('v-prev').disabled = viewI === 0; $('v-next').disabled = viewI === pages.length - 1;
-  $('v-new').classList.toggle('hidden', p.kind === 'photo' || p.kind === 'ai');
+  $('v-new').classList.toggle('hidden', !canRedraw(p));
 }
 $('v-prev').onclick = () => { if (viewI > 0) { viewI--; showView(); } };
 $('v-next').onclick = () => { if (viewI < pages.length - 1) { viewI++; showView(); } };
@@ -448,15 +459,16 @@ $('view').addEventListener('click', (e) => { if (e.target === $('view')) $('view
 
 // Work survives a reload: patterns, settings and details (photos must be added again).
 function save() {
-  try { localStorage.setItem('rw_colouring', JSON.stringify({ v: 1, audience, colours, coverUid, uidNo,
+  try { localStorage.setItem('rw_colouring', JSON.stringify({ v: 1, audience, colours, coverUid, uidNo, faces: $('faces').checked,
     one: $('one-sided').checked, trim: $('trim').value, f: ['title', 'subtitle', 'author', 'publisher'].map(k => $(k).value),
-    pages: pages.filter(p => p.kind === 'mandala' || p.kind === 'geometric'), photos: pages.length - pages.filter(p => p.kind === 'mandala' || p.kind === 'geometric').length })); } catch (e) {}
+    pages: pages.filter(p => !isPic(p)), photos: pages.filter(isPic).length })); } catch (e) {}
 }
 function restore() {
   let d = null; try { d = JSON.parse(localStorage.getItem('rw_colouring') || 'null'); } catch (e) {}
   if (!d || d.v !== 1) return;
   audience = d.audience || 'adults'; colours = d.colours || 'ochre'; uidNo = d.uidNo || 0; coverUid = d.coverUid;
-  pages = (d.pages || []).map(p => ({ uid: p.uid || ++uidNo, kind: p.kind, seed: p.seed }));
+  pages = (d.pages || []).map(p => ({ uid: p.uid || ++uidNo, kind: p.kind, seed: p.seed, theme: p.theme, book: p.book, item: p.item }));
+  $('faces').checked = !!d.faces;
   $('one-sided').checked = d.one !== false; $('trim').value = d.trim || '8.5x11';
   ['title', 'subtitle', 'author', 'publisher'].forEach((k, i) => { $(k).value = (d.f || [])[i] || ''; });
   document.querySelectorAll('#aud button').forEach(x => x.classList.toggle('on', x.dataset.aud === audience));
@@ -464,6 +476,38 @@ function restore() {
 }
 ['title', 'subtitle', 'author', 'publisher', 'trim'].forEach(k => $(k).addEventListener('input', save));
 $('sum-go').onclick = () => $('make').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+// Ready-made pages drawn in code: scenes (5 variations at a time), whole picture books, letters.
+let CAT = null;
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const BOOK_NAMES = { fruits: 'Fruits', vegetables: 'Vegetables', animals: 'Animals', islamic: 'Islamic pictures' };
+async function loadCatalogue() {
+  try {
+    CAT = await (await call('/api/colouring/catalogue')).json();
+    $('rm-src').innerHTML = '<option value="">Choose ready-made pages…</option>' +
+      '<optgroup label="Picture books (one picture a page)">' + Object.keys(CAT.books).map(b => `<option value="book:${b}">${BOOK_NAMES[b] || cap(b)} (${CAT.books[b].length} pages)</option>`).join('') + '</optgroup>' +
+      `<option value="letters">Arabic letters (${CAT.letters.length} pages)</option>` +
+      '<optgroup label="Scenes (5 pages each time)">' + CAT.themes.map(t => `<option value="scene:${t.id}">${cap(t.id)}</option>`).join('') + '</optgroup>';
+    $('rm-add').disabled = false;
+  } catch (e) { $('rm-src').innerHTML = '<option value="">Ready-made pages could not load</option>'; }
+}
+$('rm-add').onclick = () => {
+  const v = $('rm-src').value, room = 60 - pages.length;
+  if (!v) { $('page-msg').className = 'msg bad'; $('page-msg').textContent = 'Choose which ready-made pages to add.'; return; }
+  if (room <= 0) { $('page-msg').className = 'msg bad'; $('page-msg').textContent = 'A book can have up to 60 drawings. Remove some to add others.'; return; }
+  let add = [];
+  if (v.startsWith('scene:')) for (let k = 0; k < 5; k++) add.push({ kind: 'scene', theme: v.slice(6), seed: newSeed() });
+  else if (v.startsWith('book:')) { const b = v.slice(5); add = CAT.books[b].map(t => ({ kind: 'object', book: b, item: t.id, seed: 0 })); }
+  else if (v === 'letters') add = CAT.letters.map(l => ({ kind: 'letter', seed: l.index }));
+  const have = new Set(pages.map(p => p.kind + ':' + (p.book || '') + ':' + (p.item || '') + (p.kind === 'letter' ? p.seed : '')));
+  add = add.filter(p => p.kind === 'scene' || !have.has(p.kind + ':' + (p.book || '') + ':' + (p.item || '') + (p.kind === 'letter' ? p.seed : '')));
+  const cut = add.length > room;
+  add.slice(0, room).forEach(p => pages.push(mk(p)));
+  $('page-msg').className = cut ? 'msg bad' : 'msg ok';
+  $('page-msg').textContent = add.length ? (cut ? `Added ${room} of ${add.length} pages: a book can have up to 60 drawings.` : `Added ${add.length} page${add.length > 1 ? 's' : ''}.`) : 'These pages are already in your book.';
+  render(); save();
+};
+$('faces').onchange = () => { render(); save(); };
 
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
   if (pages.length >= 60) { $('page-msg').className = 'msg bad'; $('page-msg').textContent = 'A book can have up to 60 drawings. Remove some to add others.'; return; }
@@ -716,7 +760,11 @@ $('make').onclick = async () => {
   const body = {
     title: $('title').value.trim(), subtitle: $('subtitle').value.trim(), author: $('author').value.trim(),
     publisher: $('publisher').value.trim(), audience, trim: $('trim').value, one_sided: $('one-sided').checked,
-    colours, cover_page: coverIndex(), pages: pages.map(p => (p.kind === 'photo' || p.kind === 'ai') ? { kind: p.kind, photo: p.photo } : { kind: p.kind, seed: p.seed }),
+    colours, cover_page: coverIndex(), faces: $('faces').checked,
+    pages: pages.map(p => isPic(p) ? { kind: p.kind, photo: p.photo }
+      : p.kind === 'scene' ? { kind: 'scene', theme: p.theme, seed: p.seed }
+      : p.kind === 'object' ? { kind: 'object', book: p.book, item: p.item }
+      : { kind: p.kind, seed: p.seed }),
     rights_confirmed: $('rights').checked,
   };
   const msg = $('make-msg'); msg.className = 'msg';
