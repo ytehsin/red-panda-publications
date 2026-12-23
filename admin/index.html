@@ -15,10 +15,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
-.bar { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.bar { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand { font-weight: 800; font-size: 17px; margin-right: 8px; color: var(--brand); }
-nav { display: flex; gap: 4px; flex-wrap: wrap; }
-nav button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 7px 11px; border-radius: 10px; cursor: pointer; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+nav button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 7px 9px; border-radius: 10px; cursor: pointer; }
 nav button.on { background: var(--soft); color: var(--brand-dark); }
 nav .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 12px; text-align: center; }
 .spacer { flex: 1; }
@@ -46,6 +46,10 @@ tr.click { cursor: pointer; } tr.click:hover td { background: #FAFAFB; }
 code { font: 600 13px ui-monospace, Consolas, monospace; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .pill.ok { background: #E7F4E8; color: var(--ok); } .pill.warn { background: #FFF1DB; color: var(--warn); }
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+.art-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.art-card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
+.art-card .row { margin: 0; gap: 6px; flex-wrap: wrap; }
 .pill.bad { background: #FDE7EA; color: var(--bad); } .pill.live { background: #E8EEFF; color: #2F4AB2; }
 .excerpt { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #E5C46B; background: #FFFBF0; font-size: 14px; }
 .dispute { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #EEF3FF; font-size: 14px; }
@@ -80,6 +84,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       <button data-tab="scrape">Scraper log</button>
       <button data-tab="show">Showroom</button>
       <button data-tab="codes">Invite codes</button>
+      <button data-tab="art">Pictures <span class="count hidden" id="nav-art"></span></button>
     </nav>
     <span class="spacer"></span>
     <button class="btn ghost sm" id="refresh">Refresh</button>
@@ -187,6 +192,24 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th><th>Given to (note)</th><th></th></tr></thead><tbody id="codes"></tbody></table>
     <p class="small muted" id="c-none"></p></div>
   </section>
+  <!-- 8. PICTURES -->
+  <section id="tab-art" class="tab hidden">
+    <h1>Pictures</h1>
+    <p class="muted small">Colouring pictures drawn by AI. AI can get things wrong (made-up writing, extra fingers, the wrong clothes), so every picture waits here until you look at it. Only pictures you approve are offered in the Studio. Click a picture to see it large.</p>
+    <div class="card" id="art-off" hidden><strong>AI drawing is off.</strong> <span class="small muted">In Render, open redworm-api → Environment and add <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> from your free Cloudflare account, then save. Never paste the token anywhere else.</span></div>
+    <div class="card">
+      <div class="row">
+        <select id="art-subject"></select>
+        <input id="art-custom" maxlength="300" placeholder="…or describe your own picture" style="flex:1;min-width:220px">
+        <label class="small">Draw <select id="art-count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <button class="btn" id="art-draw">Draw</button>
+      </div>
+      <p class="small muted" id="art-msg"></p>
+    </div>
+    <div class="row"><select id="art-filter"><option value="waiting">Waiting for you</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select><span class="small muted" id="art-count-msg"></span></div>
+    <div class="art-grid" id="art-list"></div>
+    <p class="small muted" id="art-none"></p>
+  </section>
 </main>
 
 <dialog id="dlg">
@@ -270,6 +293,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       if (t === 'decl') { var d = await getJSON('/api/admin/declarations'); DATA.decl = d.declarations; renderDecl(d.errors || []); }
       if (t === 'scrape') { DATA.scrape = (await getJSON('/api/admin/scraper?days=14')).rows; renderScrape(); }
       if (t === 'show') { $('sh-none').textContent = 'Loading the showroom…'; DATA.show = await getJSON('/api/admin/showroom'); renderShow(); }
+      if (t === 'art') await loadArt();
       if (t === 'codes') { DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes(); }
     } catch (e) { if (e.message !== 'Please log in.') alert(e.message); }
   }
@@ -569,6 +593,68 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     return c;
   }
 
+  // ── Pictures ─────────────────────────────────────────────────────────
+  var ART = { items: [], urls: {} };
+  async function artImg(id) {
+    if (!ART.urls[id]) ART.urls[id] = URL.createObjectURL(await (await api('/api/admin/art/' + id + '.png?size=700')).blob());
+    return ART.urls[id];
+  }
+  async function loadArt() {
+    $('art-none').textContent = 'Loading pictures…';
+    var d = await getJSON('/api/admin/art');
+    ART.items = d.items;
+    $('art-off').hidden = d.drawing_on;
+    $('art-draw').disabled = !d.drawing_on;
+    if (!$('art-subject').options.length) {
+      $('art-subject').innerHTML = '<option value="">Choose a subject…</option>' + d.subjects.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.label) + '</option>'; }).join('');
+    }
+    $('art-msg').textContent = d.drawn_today + ' of ' + d.daily_limit + ' drawings used today.' + (d.storage === 'memory' ? ' Warning: no database, so pictures are lost when the engine restarts.' : '');
+    renderArt();
+  }
+  function renderArt() {
+    var f = $('art-filter').value;
+    var rows = ART.items.filter(function (r) { return !f || r.status === f; });
+    var waiting = ART.items.filter(function (r) { return r.status === 'waiting'; }).length;
+    var nav = $('nav-art'); nav.textContent = waiting; nav.classList.toggle('hidden', !waiting);
+    $('art-count-msg').textContent = ART.items.filter(function (r) { return r.status === 'approved'; }).length + ' approved, ' + waiting + ' waiting';
+    $('art-none').textContent = rows.length ? '' : (f === 'waiting' ? 'Nothing waiting. Choose a subject above and press Draw.' : 'No pictures here.');
+    var pill = { waiting: 'warn', approved: 'ok', rejected: 'bad' };
+    $('art-list').innerHTML = rows.map(function (r) {
+      return '<div class="art-card" data-art="' + esc(r.id) + '"><img alt="' + esc(r.label) + '" data-art-big>' +
+        '<div><strong>' + esc(r.label) + '</strong> <span class="pill ' + (pill[r.status] || '') + '">' + esc(r.status) + '</span>' +
+        (r.note ? '<div class="small muted">' + esc(r.note) + '</div>' : '') + '<div class="small muted">' + when(r.made_at) + '</div></div>' +
+        '<div class="row">' + (r.status !== 'approved' ? '<button class="btn sm" data-art-act="approve">Approve</button>' : '') +
+        (r.status !== 'rejected' ? '<button class="btn ghost sm" data-art-act="reject">Reject</button>' : '') +
+        '<button class="btn ghost sm" data-art-act="delete">Delete</button></div></div>';
+    }).join('');
+    rows.forEach(function (r) {
+      artImg(r.id).then(function (u) { var im = document.querySelector('[data-art="' + r.id + '"] img'); if (im) im.src = u; }, function () {});
+    });
+  }
+  async function artAct(id, action) {
+    var body = { action: action };
+    if (action === 'reject') { var why = prompt('What is wrong with it? (optional, helps later)'); if (why === null) return; body.note = why; }
+    if (action === 'delete' && !confirm('Delete this picture for good?')) return;
+    var r = await api('/api/admin/art/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var d = await r.json();
+    ART.items = action === 'delete' ? ART.items.filter(function (x) { return x.id !== id; }) : ART.items.map(function (x) { return x.id === id ? d : x; });
+    renderArt();
+  }
+  $('art-filter').onchange = renderArt;
+  $('art-draw').onclick = async function () {
+    var subject = $('art-subject').value, custom = $('art-custom').value.trim();
+    if (!subject && !custom) { $('art-msg').textContent = 'Choose a subject or describe a picture first.'; return; }
+    var b = $('art-draw'); b.disabled = true; $('art-msg').textContent = 'Drawing… about 10 seconds a picture.';
+    try {
+      var r = await api('/api/admin/art/draw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: subject, custom: subject ? '' : custom, count: +$('art-count').value }) });
+      var d = await r.json();
+      $('art-filter').value = 'waiting';
+      await loadArt();
+      if (d.errors && d.errors.length) $('art-msg').textContent = d.made.length + ' drawn; then: ' + d.errors[0];
+    } catch (e) { $('art-msg').textContent = e.message; }
+    b.disabled = false;
+  };
+
   // ── Events ───────────────────────────────────────────────────────────
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
@@ -584,6 +670,8 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       changeCode(cn, { cancelled: turnOff }).then(renderCodes, function (err) { ca.disabled = false; alert(err.message); });
       return;
     }
+    var aa = t.closest('[data-art-act]'); if (aa) { artAct(aa.closest('[data-art]').getAttribute('data-art'), aa.getAttribute('data-art-act')).catch(function (err) { alert(err.message); }); return; }
+    var ab = t.closest('[data-art-big]'); if (ab && ab.src) { $('dlg-title').textContent = ab.alt; $('dlg-body').innerHTML = '<img src="' + ab.src + '" style="width:100%;max-width:700px;display:block;margin:auto">'; $('dlg').showModal(); return; }
     var ac = t.closest('[data-act]'); if (ac) { act(ac.closest('[data-flag]').getAttribute('data-flag'), ac.getAttribute('data-act')); }
   });
   $('b-q').oninput = renderBooks; $('b-state').onchange = renderBooks;
@@ -640,7 +728,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     if (!d || d.kind !== 'admin') { showLogin(); return; }
     $('login').classList.add('hidden'); $('top').classList.remove('hidden');
     var want = (location.hash || '').slice(1);
-    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes'].indexOf(want) >= 0 ? want : 'dash');
+    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes', 'art'].indexOf(want) >= 0 ? want : 'dash');
   }
   if (PASS) start(); else showLogin();
 })();
