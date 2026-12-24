@@ -11,7 +11,14 @@
  */
 (function () {
   var API = window.RW_API || 'https://redworm-api.onrender.com';
-  var KEY = 'rw_pass';          // the key make.html already uses, so one code serves both
+  var KEY = 'rw_pass';
+  // Opened from the admin panel on the owner login: no confirmation screens in this tab.
+  try {
+    var pass0 = localStorage.getItem(KEY) || '';
+    if (/[?&]from=admin\b/.test(location.search) && pass0.indexOf('admin.') === 0) sessionStorage.setItem('rp_owner', '1');
+    if (pass0.indexOf('admin.') !== 0) sessionStorage.removeItem('rp_owner');
+  } catch (e) {}
+  window.RP_OWNER = (function () { try { return sessionStorage.getItem('rp_owner') === '1'; } catch (e) { return false; } })();          // the key make.html already uses, so one code serves both
 
   var Access = {
     pass: function () {
