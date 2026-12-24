@@ -6,6 +6,10 @@
 <title>Make a colouring book — Red Panda Studio</title>
 <script src="config.js"></script>
 <script src="access.js"></script>
+<script>
+// The Colouring Studio is part of the main Studio: it opens from there (studio/ → Colouring book).
+(function () { var ok = false; try { ok = sessionStorage.getItem('rp_colouring_from_studio') === '1'; } catch (e) {} if (!ok) location.replace('./'); })();
+</script>
 <script>RPAccess.guard("index.html");</script>
 <script src="author-agreement-text.js"></script>
 <script src="author-agreement.js"></script>
@@ -150,7 +154,7 @@ dialog::backdrop { background: rgba(20,22,26,.4); }
 
   <section class="step hidden" id="soon-page">
     <h2>Coming soon</h2>
-    <p class="sub">The colouring-book maker is being tested and will open to everyone soon. Meanwhile you can <a href="/studio/">make a book</a>.</p>
+    <p class="sub">The colouring-book maker is being tested and will open to everyone soon. Meanwhile you can <a href="./">make a book</a>.</p>
   </section>
 
   <div id="app" class="hidden">

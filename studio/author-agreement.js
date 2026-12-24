@@ -355,7 +355,7 @@
   function start() {
     setTimeout(flush, 1500); // after the page's own config.js has run
     if (READ_ONLY) { buildReader(); return; }
-    if (!receipt()) buildGate();
+    if (!receipt() && !window.RP_OWNER) buildGate();  // the owner, from the admin panel, signs nothing
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
