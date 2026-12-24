@@ -484,7 +484,7 @@ $('sum-go').onclick = () => $('make').scrollIntoView({ behavior: 'smooth', block
 // Ready-made pages drawn in code: scenes (5 variations at a time), whole picture books, letters.
 let CAT = null;
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const BOOK_NAMES = { fruits: 'Fruits', vegetables: 'Vegetables', animals: 'Animals', islamic: 'Islamic pictures' };
+const BOOK_NAMES = { fruits: 'Fruits', vegetables: 'Vegetables', animals: 'Animals', islamic: 'Islamic pictures', islamic_art: 'Islamic art, full pages' };
 async function loadCatalogue() {
   try {
     CAT = await (await call('/api/colouring/catalogue')).json();
