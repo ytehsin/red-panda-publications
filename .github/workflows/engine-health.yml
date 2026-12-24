@@ -1,0 +1,58 @@
+# Keeps the book engine on Render's free plan awake and tells you when it is down.
+#
+# Render's free plan puts the engine to sleep after 15 minutes without a visit, and waking it
+# takes a minute or more (and sometimes fails). This visits /api/health every 10 minutes so
+# authors rarely meet a sleeping engine. If the engine still does not answer after three tries,
+# the run fails and GitHub emails the repository owner.
+#
+# Cost: none. This repository is public, so Actions minutes are free. A service kept awake all
+# month uses about 744 of Render's 750 free instance hours, so other free Render services on the
+# same account would run out. To pause the pings, disable this workflow in the Actions tab.
+#
+# GitHub may run a scheduled job late or skip it when busy, and pauses schedules in a
+# repository with no commits for 60 days.
+
+name: Engine health
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: engine-health
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Visit the engine
+        env:
+          URL: https://redworm-api.onrender.com/api/health
+        run: |
+          for try in 1 2 3; do
+            code=$(curl -sS -o body.json -D headers.txt -m 90 -w '%{http_code}' "$URL" || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "Engine is up (try $try)."
+              echo "### Engine is up" >> "$GITHUB_STEP_SUMMARY"
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              head -c 2000 body.json >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            routing=$(grep -i '^x-render-routing:' headers.txt 2>/dev/null | tr -d '\r' || true)
+            echo "Try $try: HTTP $code ${routing}"
+            [ "$try" -lt 3 ] && sleep 30
+          done
+          {
+            echo "### Engine is down"
+            echo "Last answer: HTTP $code ${routing}"
+            echo "Open the Render dashboard, check the service's Events and Logs, and try Manual Deploy."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Engine did not answer after 3 tries (HTTP $code ${routing})"
+          exit 1
