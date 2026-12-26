@@ -31,6 +31,7 @@
     ['dedication', 'epigraph', 'foreword', 'preface', 'acknowledgements', 'about'].map(function (k) { return 'matter-text-' + k; }));
   // The last is the receipt of the author's signed declaration: they don't sign again on each device.
   var LOCAL = ['rp_type', 'rp_subtype', 'rp_language', 'rp_title', 'rp_author', 'rp_author_agreement'];
+  var who = RPAccess.label();  // the sign-in this page's book is saved under
   var KEEPALIVE_MAX = 60000;   // browsers refuse a bigger request from a page that is closing
 
   // ── what the author has chosen ────────────────────────────────────────
@@ -168,7 +169,7 @@
       if (r.status === 404) {
         history.replaceState(null, '', location.pathname);
         opening = false; uncover();
-        showToast('No saved book', 'There is no saved book for this code. You can upload one here.');
+        showToast('No saved book', 'There is no saved book for ' + who + '. You can upload one here.');
         return;
       }
       if (!r.ok) {
@@ -325,7 +326,8 @@
     ask({
       title: 'Keep my book on Red Panda’s server so I can come back?',
       text: 'Your file, cover picture and choices are kept, and saved as you work. '
-        + (until() ? 'The same access code opens them on any device ' + until() + '. ' : 'Your owner login opens them on any device. ')
+        + (RPAccess.owner() ? 'They are kept under your owner login: only that opens them, on any device. An access code does not. '
+          : 'On any device, enter ' + who + ' to open them' + (until() ? ', ' + until() : '') + '. ')
         + 'You can delete them at any time.',
       warn: d.draft ? 'This replaces the book you saved before: “' + (d.draft.title || d.draft.file_name) + '”, saved ' + clock(d.draft.saved_at) + '.' : '',
       actions: [[d.draft ? 'Yes, replace it' : 'Yes, keep my book', async function () {
@@ -336,8 +338,9 @@
   function savedCard() {
     ask({
       title: 'Your book is saved',
-      text: 'Saved ' + clock(savedAt) + ', and again after every change. To come back, open the Studio on any device and enter the same access code'
-        + (until() ? ' (it works ' + until() + ')' : '') + '.',
+      text: 'Saved ' + clock(savedAt) + ', and again after every change. To come back on any device, '
+        + (RPAccess.owner() ? 'log in to your admin panel and press Open the Studio. An access code does not open this book.'
+          : 'open the Studio and enter ' + who + (until() ? ' (it works ' + until() + ')' : '') + '.'),
       actions: [['Carry on', null, true], ['Delete my draft', confirmDelete]]
     });
   }
@@ -393,6 +396,7 @@
   box.addEventListener('cancel', function (e) { if (box.dataset.stay) e.preventDefault(); });
 
   $('btnSaveDraft').addEventListener('click', press);
+  $('whoAmI').textContent = who.replace(/^(the|your) /, '').replace(/^./, function (c) { return c.toUpperCase(); });
 
   window.RWDrafts = {
     kept: function () { return kept; },

@@ -256,12 +256,12 @@ dialog::backdrop { background: rgba(20,22,26,.4); }
 const API = window.RW_API;
 const $ = (id) => document.getElementById(id);
 const PAL = { ochre:['#F1B42F','#1C1C1C'], sage:['#C8D9C9','#1E3A2A'], blush:['#FCDBD2','#7A1530'], ultramarine:['#0D4799','#FFFFFF'], vermilion:['#F0542C','#111111'], plum:['#55274D','#FCE47B'], paper:['#FAF5E9','#1B1B1B'], concrete:['#D5D6D5','#111111'] };
-let PASS = null; try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
+let PASS = RPAccess.pass();
 let C = null;              // the colouring session from the engine
 let pages = [];            // [{kind, seed, photo?}]
 let audience = 'adults', colours = 'ochre', coverUid = null, uidNo = 0, minOne = 10, minTwo = 20, maxPhotos = 30;
 
-function setPass(p) { PASS = p; try { p ? localStorage.setItem('rw_pass', p) : localStorage.removeItem('rw_pass'); } catch (e) {} }
+function setPass(p, code) { PASS = p; if (p) RPAccess.store(p, code); else RPAccess.clear(); }
 async function call(path, opts = {}, retried = false) {
   if (PASS) opts.headers = Object.assign({ Authorization: 'Bearer ' + PASS }, opts.headers || {});
   let r;
@@ -302,7 +302,7 @@ $('code-go').onclick = async () => {
   if (!code) { $('code-msg').textContent = 'Please type your access code (it looks like RP-XXXX-XXXX).'; $('code-msg').className = 'msg bad'; return; }
   try {
     const d = await (await call('/api/access/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })).json();
-    setPass(d.pass); $('code-msg').textContent = ''; begin();
+    setPass(d.pass, $('code').value); $('code-msg').textContent = ''; begin();
   } catch (e) { $('code-msg').textContent = e.message; $('code-msg').className = 'msg bad'; }
 };
 if (PASS) begin(); else showGate(true);

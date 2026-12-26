@@ -25,6 +25,7 @@
     <div class="book-meta" id="rpBookMeta">Ghazal · Hindi</div>
   </div>
   <div class="nav-actions">
+    <span class="who" id="whoAmI"></span>
     <button class="btn-ghost" id="btnSaveDraft" type="button">Save draft</button>
     <button class="btn-primary" id="btnContinue" type="button" onclick="showStep(Math.min(7, currentStep + 1))">Continue</button>
   </div>
@@ -2563,7 +2564,8 @@
   // gate, so by the time this page runs there is one. This only re-reads it and,
   // if it has gone stale mid-session, returns the author to the gate.
   async function ensureAccess() {
-    PASS = window.RPAccess ? RPAccess.pass() : PASS;
+    // Never swap one pass for another: the book is saved under the one this page began with.
+    PASS = PASS || (window.RPAccess ? RPAccess.pass() : null);
     if (PASS) return true;
     location.href = 'index.html';
     return false;

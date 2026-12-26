@@ -11,24 +11,55 @@
  */
 (function () {
   var API = window.RW_API || 'https://redworm-api.onrender.com';
-  var KEY = 'rw_pass';
-  // Opened from the admin panel on the owner login: no confirmation screens in this tab.
+  /* Two sign-ins, kept apart: an author's code and the owner's login. Drafts are saved under
+   * the one in use, so neither may ever stand in for the other. The owner's is used only in a
+   * tab opened from the admin panel (?from=admin); everywhere else the Studio asks for a code. */
+  var KEY = 'rw_pass', END = 'rw_code_end', OWNER = 'rw_owner', TAB = 'rp_owner';
   try {
-    var pass0 = localStorage.getItem(KEY) || '';
-    if (/[?&]from=admin\b/.test(location.search) && pass0.indexOf('admin.') === 0) sessionStorage.setItem('rp_owner', '1');
-    if (pass0.indexOf('admin.') !== 0) sessionStorage.removeItem('rp_owner');
+    var old = localStorage.getItem(KEY) || '';
+    if (old.indexOf('admin.') === 0) {     // they used to share one place
+      if (!localStorage.getItem(OWNER)) localStorage.setItem(OWNER, old);
+      localStorage.removeItem(KEY);
+    }
+    if (/[?&]from=admin\b/.test(location.search)) sessionStorage.setItem(TAB, '1');
+    if (!localStorage.getItem(OWNER)) sessionStorage.removeItem(TAB);
   } catch (e) {}
-  window.RP_OWNER = (function () { try { return sessionStorage.getItem('rp_owner') === '1'; } catch (e) { return false; } })();          // the key make.html already uses, so one code serves both
+  function owner() { try { return sessionStorage.getItem(TAB) === '1'; } catch (e) { return false; } }
+  window.RP_OWNER = owner();     // from the admin panel: no confirmation screens in this tab
 
   var Access = {
     pass: function () {
-      try { return localStorage.getItem(KEY); } catch (e) { return null; }
+      try { return localStorage.getItem(owner() ? OWNER : KEY); } catch (e) { return null; }
     },
-    store: function (p) {
-      try { localStorage.setItem(KEY, p); } catch (e) {}
+    store: function (p, code) {
+      try {
+        localStorage.setItem(KEY, p);
+        localStorage.setItem(END, String(code || '').replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase());
+        sessionStorage.removeItem(TAB);
+      } catch (e) {}
+      window.RP_OWNER = false;
     },
+    /* Forget the sign-in this tab uses. */
     clear: function () {
-      try { localStorage.removeItem(KEY); } catch (e) {}
+      try {
+        if (owner()) localStorage.removeItem(OWNER);
+        else { localStorage.removeItem(KEY); localStorage.removeItem(END); }
+      } catch (e) {}
+      this.leaveOwner();
+    },
+    /* The owner wants to use a code in this tab; the admin panel stays logged in. */
+    leaveOwner: function () {
+      try { sessionStorage.removeItem(TAB); } catch (e) {}
+      window.RP_OWNER = false;
+    },
+    owner: owner,
+    /* Is the owner logged in on this browser, whichever sign-in this tab uses? */
+    ownerHere: function () { try { return !!localStorage.getItem(OWNER); } catch (e) { return false; } },
+    /* What to call the sign-in in use. */
+    label: function () {
+      if (owner()) return 'your owner login';
+      var end = ''; try { end = localStorage.getItem(END) || ''; } catch (e) {}
+      return end ? 'the access code ending ' + end : 'your access code';
     },
 
     /* true = valid, false = rejected, null = could not tell (engine asleep or offline) */
@@ -52,7 +83,7 @@
         body: JSON.stringify({ code: String(code || '').trim() })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          if (r.ok && d.pass) { self.store(d.pass); return null; }
+          if (r.ok && d.pass) { self.store(d.pass, code); return null; }
           return d.detail || 'That code wasn’t accepted. Check it and try again.';
         });
       }).catch(function () {
