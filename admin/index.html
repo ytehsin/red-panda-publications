@@ -232,7 +232,16 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
 <script>
 (function () {
   var API = window.RW_API, $ = function (id) { return document.getElementById(id); };
-  var PASS = null; try { PASS = localStorage.getItem('rw_pass'); } catch (e) {}
+  // The owner's login has its own place, apart from an author's access code (studio/access.js).
+  var PASS = null;
+  try {
+    var old = localStorage.getItem('rw_pass') || '';
+    if (old.indexOf('admin.') === 0) {     // they used to share one place
+      if (!localStorage.getItem('rw_owner')) localStorage.setItem('rw_owner', old);
+      localStorage.removeItem('rw_pass');
+    }
+    PASS = localStorage.getItem('rw_owner');
+  } catch (e) {}
   var LAST_VISIT_KEY = 'rp_admin_last_visit';
   var since = ''; try { since = localStorage.getItem(LAST_VISIT_KEY) || ''; } catch (e) {}
   var DATA = { books: [], flags: [], decl: [], scrape: [], codes: [], labels: {}, show: null };
@@ -815,16 +824,15 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       var r = await fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
       var d = await r.json();
       if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Could not log in.');
-      PASS = d.pass; try { localStorage.setItem('rw_pass', PASS); } catch (e) {}
+      PASS = d.pass; try { localStorage.setItem('rw_owner', PASS); } catch (e) {}
       $('pw').value = ''; $('msg').textContent = ''; start();
     } catch (e) { $('msg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
   };
   $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
-  $('out').onclick = function () { PASS = null; try { localStorage.removeItem('rw_pass'); } catch (e) {} location.reload(); };
+  $('out').onclick = function () { PASS = null; try { localStorage.removeItem('rw_owner'); } catch (e) {} location.reload(); };
   window.addEventListener('pagehide', function () { try { localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString()); } catch (e) {} });
 
   async function start() {
-    // An author's invite pass is in the same place; only an owner pass opens this page.
     var r = await fetch(API + '/api/access/check', { headers: { Authorization: 'Bearer ' + PASS } }).catch(function () { return null; });
     var d = r && r.ok ? await r.json() : null;
     if (!d || d.kind !== 'admin') { showLogin(); return; }

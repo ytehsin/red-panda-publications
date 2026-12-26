@@ -33,6 +33,7 @@
       </div>
       <div class="msg" id="gateMsg" role="status"></div>
       <p class="gate-foot">Don’t have a code? Write to <a href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a></p>
+      <p class="gate-foot" id="ownerFoot" hidden>You are logged in to the admin panel. <a href="?from=admin">Open the Studio on your owner login</a></p>
     </div>
   </div>
   <div class="shelfbox">
@@ -54,6 +55,8 @@
 <section class="screen" id="s1">
   <div class="in">
     <h1 tabindex="-1">What are you making?</h1>
+    <p class="who-line">You are using <strong id="whoName"></strong>. <button type="button" class="lnk-inline" id="whoSwitch"></button></p>
+    <p class="back-note" id="backNote" role="status"></p>
     <div class="back-card" id="backCard">
       <div class="mini" id="backMini" aria-hidden="true"></div>
       <div><h2 id="backTitle"></h2><p id="backWhen"></p></div>
@@ -409,8 +412,7 @@
 
   // While the colouring maker is in testing only the owner can open it.
   function colouringAccess() {
-    var p = null; try { p = localStorage.getItem('rw_pass'); } catch (e) {}
-    var owner = !!p && p.indexOf('admin.') === 0;
+    var owner = RPAccess.owner();
     document.getElementById('opt-colouring').classList.toggle('soon', !owner);
     document.getElementById('colouring-soon').style.display = owner ? 'none' : '';
   }
@@ -463,25 +465,52 @@
     go.disabled = on; input.disabled = on;
     go.textContent = on ? 'Checking\u2026' : 'Enter the Studio';
   }
-  function enter() { show('', ''); busy(false); input.value = ''; fill(); goTo('s1'); saved(); }
+  function enter() { show('', ''); busy(false); input.value = ''; fill(); who(); goTo('s1'); saved(); }
 
   // The author's book rises in the gap on the shelf as the code is typed.
   var book = document.getElementById('yourBook');
   function fill() { book.style.setProperty('--fill', input.value.length / 12 * 100 + '%'); }
 
+  // Which sign-in is in use: a saved book opens only with the one it was saved under.
+  function who() {
+    document.getElementById('whoName').textContent = RPAccess.label();
+    document.getElementById('whoSwitch').textContent = RPAccess.owner() ? 'Use an access code' : 'Use a different code';
+  }
+  document.getElementById('whoSwitch').addEventListener('click', function () {
+    RPAccess.leaveOwner();     // the admin panel itself stays logged in
+    RPAccess.clear();
+    location.href = 'index.html';
+  });
+  document.getElementById('ownerFoot').hidden = !RPAccess.ownerHere() || RPAccess.owner();
+
+  // What became of the saved book. The author is always told, never left to guess.
+  function note(text, retry) {
+    var p = document.getElementById('backNote');
+    p.textContent = text;
+    if (!retry) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lnk-inline'; b.textContent = 'Try again';
+    b.addEventListener('click', saved);
+    p.append(' ', b);
+  }
+
   // A saved book for this code, and how long the code has left.
   function saved() {
+    note('Looking for your saved book\u2026');
+    var stop = new AbortController();
+    var late = setTimeout(function () { stop.abort(); }, 45000);
     var day = function (d, year) { return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: year ? 'numeric' : undefined }); };
-    fetch((window.RW_API || 'https://redworm-api.onrender.com') + '/api/draft', { headers: { Authorization: 'Bearer ' + RPAccess.pass() } })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    fetch((window.RW_API || 'https://redworm-api.onrender.com') + '/api/draft', { signal: stop.signal, headers: { Authorization: 'Bearer ' + RPAccess.pass() } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
-        if (!d) return;
-        var c = d.code, b = d.draft, note = '';
+        clearTimeout(late);
+        var c = d.code, b = d.draft, life = '';
         var ends = c && c.ends ? day(new Date(c.ends * 1000), true) : '';
-        if (ends) note = 'Your code works until ' + ends + '. ' + (c.finished
+        if (ends) life = 'Your code works until ' + ends + '. ' + (c.finished
           ? 'It has made “' + (c.title || 'your book') + '”, so it is for that book now. For another book you need a new code.'
           : 'It is for one book.');
-        document.getElementById('codeNote').textContent = note;
+        document.getElementById('codeNote').textContent = life;
+        note(b ? '' : 'There is no saved book for ' + RPAccess.label() + '. Start one below.');
         if (!b) return;
         document.getElementById('backTitle').textContent = document.getElementById('backMini').textContent = b.title || b.file_name || 'Your book';
         var at = new Date(b.saved_at);
@@ -499,7 +528,10 @@
           location.href = 'app.html#draft';
         };
         document.getElementById('backCard').classList.add('on');
-      }).catch(function () { /* the engine is asleep or offline: the rest of the page still works */ });
+      }).catch(function () {     // asleep or offline: the rest of the page still works
+        clearTimeout(late);
+        note('We could not check for your saved book. If you saved one, it is safe.', true);
+      });
   }
 
   // Tidy as they type: RP-73K5-9N6B
@@ -543,7 +575,9 @@
 
   // Already have a valid pass? Don't ask again.
   RPAccess.check().then(function (ok) {
-    if (ok === true) { enter(); } else { input.focus(); }
+    if (ok === true) { enter(); return; }
+    if (ok === false && RPAccess.owner()) RPAccess.clear();    // the owner's login has ended
+    input.focus();
   });
 })();
 
