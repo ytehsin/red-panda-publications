@@ -134,7 +134,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     <p class="muted small">Every book started in the Studio, newest first. Read-only. Click a book for its full record.</p>
     <div class="row">
       <input id="b-q" placeholder="Search title, author or book id" style="flex:1;min-width:220px">
-      <select id="b-state"><option value="">Any state</option><option value="working">Working</option><option value="making">Making</option><option value="made">Made</option><option value="failed">Failed</option><option value="left">Left</option></select>
+      <select id="b-state"><option value="">Any state</option><option value="working">Working</option><option value="making">Making</option><option value="made">Made</option><option value="failed">Failed</option><option value="saved">Saved to finish later</option><option value="left">Left</option></select>
     </div>
     <div class="card scroll"><table><thead><tr><th>Book</th><th>Author</th><th>Language</th><th>Words</th><th>Step</th><th>State</th><th>Last active</th><th>Flags</th></tr></thead><tbody id="b-list"></tbody></table>
     <p class="small muted" id="b-none"></p></div>
@@ -181,15 +181,27 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
   <!-- 7. INVITE CODES -->
   <section id="tab-codes" class="tab hidden">
     <h1>Invite codes</h1>
-    <p class="muted small">Give one code per person and write down who got it. A code works for one day from its first use. Turning a code off stops it at once, even for someone already using it; you can turn it back on.</p>
+    <p class="muted small">One code makes one book. It works for <span id="c-days">90</span> days from its first use, and opens the author's saved book again on any device. Once the first finished book is made, the code is only for that book. Turning a code off stops it at once, even for someone already using it; you can turn it back on.</p>
+    <div class="card">
+      <h2>Give a code</h2>
+      <p class="small muted" style="margin:0">After an author has paid. The next free code is marked as theirs, with a message ready for you to send.</p>
+      <form class="row" id="g-form">
+        <input id="g-name" maxlength="60" required placeholder="Author's name" aria-label="Author's name" style="flex:1;min-width:170px">
+        <input id="g-email" type="email" maxlength="120" placeholder="Email" aria-label="Email" style="flex:1;min-width:190px">
+        <input id="g-phone" type="tel" maxlength="30" placeholder="WhatsApp number" aria-label="WhatsApp number" style="width:170px">
+        <input id="g-invoice" maxlength="40" placeholder="Invoice number" aria-label="Invoice number" style="width:150px">
+        <button class="btn" id="g-go">Give the next code</button>
+      </form>
+      <p class="small err" id="g-msg" role="alert" style="margin:8px 0 0"></p>
+    </div>
     <div class="grid" id="c-counts"></div>
     <div class="row">
-      <input id="c-q" placeholder="Search code or note" style="max-width:220px">
-      <select id="c-state"><option value="">All codes</option><option value="unused">Unused</option><option value="in use">In use</option><option value="used">Used</option><option value="turned off">Turned off</option><option value="noted">Has a note</option><option value="free">Unused, no note</option></select>
+      <input id="c-q" placeholder="Search code, name or book" style="max-width:220px">
+      <select id="c-state"><option value="">All codes</option><option value="unused">Unused</option><option value="in use">In use</option><option value="used">Ended</option><option value="turned off">Turned off</option><option value="noted">Has a note</option><option value="free">Unused, no note</option></select>
       <button class="btn ghost" id="copy">Copy unused codes without a note</button><span id="copy-msg" class="small muted"></span>
     </div>
     <div class="row"><label class="small">Add <input id="c-add-n" type="number" min="1" max="100" value="10" style="width:70px"> more codes</label><button class="btn sm" id="c-add">Add</button><span id="c-add-msg" class="small muted"></span><span style="flex:1"></span><a class="btn ghost sm" href="../studio/?from=admin">Make a book</a></div>
-    <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th><th>Given to (note)</th><th></th></tr></thead><tbody id="codes"></tbody></table>
+    <div class="card scroll"><table><thead><tr><th>#</th><th>Code</th><th>Status</th><th>Given to</th><th>Book</th><th></th></tr></thead><tbody id="codes"></tbody></table>
     <p class="small muted" id="c-none"></p></div>
   </section>
   <!-- 8. PICTURES -->
@@ -294,7 +306,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       if (t === 'scrape') { DATA.scrape = (await getJSON('/api/admin/scraper?days=14')).rows; renderScrape(); }
       if (t === 'show') { $('sh-none').textContent = 'Loading the showroom…'; DATA.show = await getJSON('/api/admin/showroom'); renderShow(); }
       if (t === 'art') await loadArt();
-      if (t === 'codes') { DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes(); }
+      if (t === 'codes') await loadCodes();
     } catch (e) { if (e.message !== 'Please log in.') alert(e.message); }
   }
 
@@ -397,7 +409,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
         return (sec.title ? '<h4>' + esc(sec.title) + '</h4>' : '') + sec.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       }).join('') + '</div>';
     } else {
-      html += '<p class="small muted">' + (b.manuscript_kept ? 'The kept copy could not be read.' : 'Not kept. The text is visible only while the author is working; manuscripts are kept afterwards only when RW_KEEP_MANUSCRIPTS is on.') + '</p>';
+      html += '<p class="small muted">' + (b.manuscript_kept ? 'The kept copy could not be read.' : b.state === 'saved' ? 'The author saved this book to finish later. The text is visible here only while they are working on it.' : 'Not kept. The text is visible only while the author is working; manuscripts are kept afterwards only when RW_KEEP_MANUSCRIPTS is on.') + '</p>';
     }
     $('dlg-body').innerHTML = html;
     var dl = $('dl-ms');
@@ -559,32 +571,104 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
   }
 
   // ── Invite codes ─────────────────────────────────────────────────────
+  async function loadCodes() {
+    var d = await getJSON('/api/admin/codes');
+    DATA.codes = d.codes; $('c-days').textContent = d.book_days; renderCodes();
+  }
+  function day(unix) { return new Date(unix * 1000).toLocaleDateString(undefined, { dateStyle: 'medium' }); }
+  function daysLeft(unix) {
+    var d = Math.ceil((unix * 1000 - Date.now()) / 86400000);
+    return d <= 1 ? 'ends within a day' : d + ' days left';
+  }
   function codeState(c) {
     if (c.state === 'turned off') return '<span class="st-off">Turned off</span>' + (c.cancelled_at ? '<div class="small muted">' + when(c.cancelled_at) + '</div>' : '');
-    if (c.state === 'in use') return '<span class="st-in">In use until ' + esc(new Date(c.until * 1000).toLocaleString()) + '</span>';
-    if (c.state === 'used') return '<span class="st-used">Used</span>' + (c.first_used ? '<div class="small muted">first used ' + when(c.first_used * 1000) + '</div>' : '');
+    if (c.state === 'in use') return '<span class="st-in">In use until ' + esc(day(c.until)) + '</span><div class="small muted">' + daysLeft(c.until) + '</div>';
+    if (c.state === 'used') return '<span class="st-used">Ended</span><div class="small muted">' + esc(day(c.until)) + '</div>';
     return '<span class="st-unused">Unused</span>';
   }
   function codeShown(c) {
     var q = $('c-q').value.trim().toLowerCase(), f = $('c-state').value;
-    if (q && (c.code + ' ' + (c.note || '')).toLowerCase().indexOf(q) < 0) return false;
-    if (f === 'noted') return !!c.note;
-    if (f === 'free') return c.state === 'unused' && !c.note;
+    if (q && [c.code, c.note, (c.given || {}).name, (c.given || {}).email, (c.given || {}).phone, (c.given || {}).invoice, (c.book || {}).title].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    if (f === 'noted') return !!(c.note || c.given);
+    if (f === 'free') return c.state === 'unused' && !c.note && !c.given;
     return !f || c.state === f;
   }
   function renderCodes() {
     var n = { unused: 0, 'in use': 0, used: 0, 'turned off': 0 }, noted = 0;
-    DATA.codes.forEach(function (c) { n[c.state] = (n[c.state] || 0) + 1; if (c.note) noted++; });
-    $('c-counts').innerHTML = [['All codes', DATA.codes.length], ['Unused', n.unused], ['In use now', n['in use']], ['Used', n.used], ['Turned off', n['turned off']], ['Given out (noted)', noted]]
+    DATA.codes.forEach(function (c) { n[c.state] = (n[c.state] || 0) + 1; if (c.note || c.given) noted++; });
+    $('c-counts').innerHTML = [['All codes', DATA.codes.length], ['Unused', n.unused], ['In use now', n['in use']], ['Ended', n.used], ['Turned off', n['turned off']], ['Given out', noted]]
       .map(function (k) { return '<div class="tile"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div></div>'; }).join('');
     var rows = DATA.codes.filter(codeShown);
     $('codes').innerHTML = rows.map(function (c) {
       var off = c.state === 'turned off';
       return '<tr data-code="' + c.n + '"' + (off ? ' class="off"' : '') + '><td>' + c.n + '</td><td><code>' + esc(c.code) + '</code></td><td>' + codeState(c) + '</td>' +
-        '<td><input class="c-note" maxlength="80" placeholder="Who got it?" value="' + esc(c.note || '') + '"><span class="small muted c-saved"></span></td>' +
-        '<td><button class="btn ghost sm" data-code-act="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn on' : 'Turn off') + '</button></td></tr>';
+        '<td><input class="c-note" maxlength="80" placeholder="Who got it?" value="' + esc(c.note || '') + '"><span class="small muted c-saved"></span>' + codeGiven(c) + '</td>' +
+        '<td>' + codeBook(c) + '</td>' +
+        '<td><div class="row" style="margin:0;gap:6px">' + (c.given && !off ? '<button class="btn sm" data-code-do="send">Send</button>' : '') +
+        (c.first_used && !off ? '<button class="btn ghost sm" data-code-do="extend">Add time</button>' : '') +
+        (c.book && c.book.finished ? '<button class="btn ghost sm" data-code-do="release">Allow another file</button>' : '') +
+        '<button class="btn ghost sm" data-code-act="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn on' : 'Turn off') + '</button></div></td></tr>';
     }).join('');
     $('c-none').textContent = rows.length ? (rows.length < DATA.codes.length ? rows.length + ' of ' + DATA.codes.length + ' codes shown' : '') : 'No codes match.';
+  }
+  function codeGiven(c) {
+    var g = c.given;
+    if (!g) return '';
+    // The note starts as the name and invoice number, so they are only repeated once it says something else.
+    var rest = [(c.note || '').indexOf(g.name) < 0 && g.name, g.email, g.phone, g.invoice && (c.note || '').indexOf(g.invoice) < 0 && 'Invoice ' + g.invoice];
+    return '<div class="small muted" style="overflow-wrap:anywhere;margin-top:4px">' + rest.filter(Boolean).map(esc).join('<br>') + '</div>';
+  }
+  function codeBook(c) {
+    var b = c.book;
+    if (!b) return '<span class="muted">–</span>';
+    var title = esc(b.title || 'Untitled');
+    return (b.book_id ? '<a href="#" data-book="' + esc(b.book_id) + '">' + title + '</a>' : title) + '<div style="margin-top:4px">'
+      + (b.finished ? '<span class="pill ok">Finished</span>' : '<span class="pill">Not finished yet</span>') + '</div>';
+  }
+  // The owner sends it from their own email or WhatsApp: nothing goes out from here.
+  function openSend(c) {
+    var g = c.given, link = new URL('../studio/', location.origin + location.pathname).href;
+    var subject = 'Your Red Panda Studio access code';
+    var text = 'Hello ' + g.name + ',\n\nThank you for choosing Red Panda Studio.' + (g.invoice ? ' This is for invoice ' + g.invoice + '.' : '')
+      + '\n\nYour access code: ' + c.code + '\nOpen the Studio: ' + link
+      + '\n\nThe code is for one book and works for ' + $('c-days').textContent + ' days from the day you first use it. '
+      + 'Press "Save draft" while you work, and the same code brings you back to your book on any device. '
+      + 'Please keep the code to yourself, because it opens your book.\n\nWrite to us if anything is not clear.\n\nRed Panda Publications';
+    var phone = (g.phone || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (phone.length === 10) phone = '91' + phone;    // an Indian mobile number, written the usual way
+    $('dlg-title').textContent = 'Code for ' + g.name;
+    $('dlg-body').innerHTML = '<p class="small muted">Check the message, then choose how to send it. It opens in your own email or WhatsApp, and goes out when you press send there.</p>'
+      + '<textarea id="s-text" rows="15" style="width:100%" aria-label="Message"></textarea>'
+      + '<div class="row"><a class="btn" id="s-mail" target="_blank" rel="noopener">Email</a><a class="btn ok" id="s-wa" target="_blank" rel="noopener">WhatsApp</a>'
+      + '<button class="btn ghost" id="s-copy">Copy the message</button><span class="small muted" id="s-msg"></span></div>'
+      + '<p class="small muted">' + (g.email ? 'Email to ' + esc(g.email) + '. ' : 'No email was given, so you fill in the address. ')
+      + (phone ? 'WhatsApp to +' + phone + '.' : 'No WhatsApp number was given, so you choose the person.') + '</p>';
+    var box = $('s-text');
+    function links() {
+      $('s-mail').href = 'mailto:' + encodeURIComponent(g.email).replace('%40', '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(box.value.replace(/\n/g, '\r\n'));
+      $('s-wa').href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(box.value);
+    }
+    box.value = text; box.oninput = links; links();
+    $('s-copy').onclick = async function () {
+      try { await navigator.clipboard.writeText(box.value); $('s-msg').textContent = 'Copied.'; }
+      catch (e) { box.select(); $('s-msg').textContent = 'Press Ctrl+C to copy.'; }
+    };
+    $('dlg').showModal();
+  }
+  function codeDo(c, what, btn) {
+    if (what === 'send') { openSend(c); return; }
+    var body;
+    if (what === 'extend') {
+      var d = prompt('Add how many days to code ' + c.code + '? (1 to 365)', '30');
+      if (d === null) return;
+      if (!/^\d{1,3}$/.test(d.trim()) || +d < 1 || +d > 365) { alert('Please give a number from 1 to 365.'); return; }
+      body = { add_days: +d };
+    } else {
+      if (!confirm('Allow a different file on code ' + c.code + '? The author can then make another book with it, until that one is finished.')) return;
+      body = { release: true };
+    }
+    btn.disabled = true;
+    changeCode(c.n, body).then(renderCodes, function (err) { btn.disabled = false; alert(err.message); });
   }
   async function changeCode(n, body) {
     var r = await api('/api/admin/codes/' + n, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -662,6 +746,10 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     var go = t.closest('[data-go]'); if (go) { showTab(go.getAttribute('data-go')); return; }
     var bk = t.closest('[data-book]'); if (bk) { e.preventDefault(); openBook(bk.getAttribute('data-book')); return; }
     var sh = t.closest('[data-sh]'); if (sh) { showAction(sh.closest('[data-show]').getAttribute('data-show'), sh.getAttribute('data-sh'), sh); return; }
+    var cd = t.closest('[data-code-do]'); if (cd) {
+      var dn = +cd.closest('[data-code]').getAttribute('data-code');
+      codeDo(DATA.codes.filter(function (x) { return x.n === dn; })[0], cd.getAttribute('data-code-do'), cd); return;
+    }
     var ca = t.closest('[data-code-act]'); if (ca) {
       var row = ca.closest('[data-code]'), cn = +row.getAttribute('data-code'), turnOff = ca.getAttribute('data-code-act') === 'off';
       var c0 = DATA.codes.filter(function (x) { return x.n === cn; })[0];
@@ -691,6 +779,20 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     changeCode(+row.getAttribute('data-code'), { note: inp.value.trim() }).then(function () { saved.textContent = ' saved'; setTimeout(function () { saved.textContent = ''; }, 1500); },
       function (err) { saved.innerHTML = ' <span class="err">' + esc(err.message) + '</span>'; });
   });
+  $('g-form').onsubmit = async function (e) {
+    e.preventDefault();
+    var val = function (id) { return $(id).value.trim(); };
+    $('g-go').disabled = true; $('g-msg').textContent = '';
+    try {
+      var r = await api('/api/admin/codes-give', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: val('g-name'), email: val('g-email'), phone: val('g-phone'), invoice: val('g-invoice') }) });
+      var c = (await r.json()).code;
+      $('g-form').reset();
+      openSend(c);
+      await loadCodes();    // giving the last free code makes ten more
+    } catch (err) { $('g-msg').textContent = err.message; }
+    $('g-go').disabled = false;
+  };
   $('c-add').onclick = async function () {
     var k = parseInt($('c-add-n').value, 10);
     if (!(k >= 1 && k <= 100)) { $('c-add-msg').textContent = 'Between 1 and 100 at a time.'; return; }
@@ -698,13 +800,13 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     try {
       var r = await api('/api/admin/codes-add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: k }) });
       var total = (await r.json()).total;
-      DATA.codes = (await getJSON('/api/admin/codes')).codes; renderCodes();
+      await loadCodes();
       $('c-add-msg').textContent = 'Added ' + k + '. You now have ' + total + ' codes.';
     } catch (err) { $('c-add-msg').innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
     $('c-add').disabled = false;
   };
   $('copy').onclick = async function () {
-    var list = DATA.codes.filter(function (c) { return c.state === 'unused' && !c.note; }).map(function (c) { return c.code; }).join('\n');
+    var list = DATA.codes.filter(function (c) { return c.state === 'unused' && !c.note && !c.given; }).map(function (c) { return c.code; }).join('\n');
     try { await navigator.clipboard.writeText(list); $('copy-msg').textContent = 'Copied.'; } catch (e) { $('copy-msg').textContent = 'Copy failed — select them from the table.'; }
   };
   $('go').onclick = async function () {

@@ -234,6 +234,19 @@
   }
   .btn-primary:hover { background: var(--purple-dark); }
 
+  /* ── SAVE DRAFT (drafts.js) ── */
+  #btnSaveDraft { white-space: nowrap; }
+  .rd-box {
+    margin: auto; width: min(460px, calc(100vw - 32px)); padding: 26px 26px 20px;
+    border: none; border-radius: 16px; color: var(--ink); font-family: inherit;
+    box-shadow: 0 24px 70px rgba(26,26,46,0.28);
+  }
+  .rd-box::backdrop { background: rgba(26,26,46,0.45); }
+  .rd-box h2 { font-size: 19px; line-height: 1.3; font-weight: 800; margin: 0 0 10px; }
+  .rd-box p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0 0 12px; }
+  .rd-box .rd-warn { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; color: #92400E; padding: 10px 12px; }
+  .rd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
   /* ── BODY LAYOUT ─────────────────────────── */
   .studio-body {
     display: flex;
@@ -1039,8 +1052,8 @@
   <div class="book-title" id="rpBookTitle">Untitled ghazal collection</div>
   <div class="book-meta" id="rpBookMeta">Ghazal · Hindi</div>
   <div class="nav-actions">
-    <button class="btn-ghost">Save draft</button>
-    <button class="btn-primary">Continue →</button>
+    <button class="btn-ghost" id="btnSaveDraft" type="button">Save draft</button>
+    <button class="btn-primary" type="button" onclick="showStep(Math.min(7, currentStep + 1))">Continue →</button>
   </div>
 </nav>
 
@@ -2151,7 +2164,7 @@
   }
 
   // show first toast on load
-  setTimeout(function() { showToast(stepLabels[1], tips[1]); }, 800);
+  if (location.hash !== '#draft') setTimeout(function() { showToast(stepLabels[1], tips[1]); }, 800);
 
   // ── UPLOAD ──────────────────────────────────
   function simulateUpload() {
@@ -2504,8 +2517,10 @@
     }
     // Pre-fill publisher
     var publisherField = document.getElementById('fieldPublisher');
-    if (publisherField && !publisherField.value) {
-      publisherField.value = 'Red Panda Publications';
+    // Once only: an author who empties it is publishing without an imprint.
+    if (publisherField && !publisherField.dataset.filled) {
+      publisherField.dataset.filled = '1';
+      if (!publisherField.value) publisherField.value = 'Red Panda Publications';
     }
     // Set default state for auto-on toggles in pubDetails
     if (!pubDetails.matter.hasOwnProperty('copyright')) pubDetails.matter['copyright'] = true;
@@ -2774,6 +2789,7 @@
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The engine could not read it.');
+          coverState.artAt = Date.now();   // the engine has it: a saved draft can include it
           return d;
         });
       });
@@ -2800,6 +2816,7 @@
         if (!r.ok) throw new Error('stock-pick ' + r.status);
         return r.json();
       }).then(function(d) {
+        coverState.artAt = Date.now();
         var dpi = d && d.dpi ? Math.round(d.dpi) : null;
         if (dpi && dpi < 300) {
           showToast('This photo is small for print', dpi + ' dpi at this size. It needs 300 to pass the print checks, so use a larger one if you can.');
@@ -2832,7 +2849,8 @@
     coverState.imgBlob = null;
     var sess = qaSession();
     if (sess && sess.id) {   // off the printed cover too, not only this preview
-      fetch(rwApi() + '/api/sessions/' + sess.id + '/art', { method: 'DELETE', headers: rwAuth() }).catch(function () {});
+      fetch(rwApi() + '/api/sessions/' + sess.id + '/art', { method: 'DELETE', headers: rwAuth() })
+        .then(function () { coverState.artAt = Date.now(); }).catch(function () {});
     }
     coverState.imgGenerated = false;
     coverState.stockPhotoId = '';
@@ -3960,7 +3978,11 @@
     call('/api/sessions/' + S.id + '/heartbeat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ step: STEP_NAMES[currentStep] || null })
-    }).then(function (r) { return r.ok ? r.json() : null; })
+    }).then(function (r) {
+      // The engine restarted, or this page slept too long. A saved book can be put straight back.
+      if (r.status === 404 && RWDrafts.kept()) reviveSession();
+      return r.ok ? r.json() : null;
+    })
       .then(function (d) { if (d && d.moderation) { S.moderation_live = d.moderation; renderModeration(d.moderation); } })
       .catch(function () {});
   }
@@ -4080,14 +4102,30 @@
       toast('Could not read it', err.detail || 'Try a .docx, .txt or .epub file.');
       return;
     }
-    S = await r.json();
+    adopt(await r.json(), file.name);
+    toast('Manuscript read', 'Found ' + found() +
+      (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
+    RWDrafts.newFile(file.name);
+  }
+
+  // A book the engine has just read - uploaded now, or a saved draft - becomes this page's book.
+  function adopt(session, fileName) {
+    S = session;
+    document.getElementById('uploadEmpty').style.display = 'none';
+    document.getElementById('uploadDone').style.display = 'block';
+    document.getElementById('uploadZone').classList.add('has-file');
+    document.getElementById('uploadFileName').textContent = fileName;
     uploadState = 'ready';
     qaResetForNewManuscript();
     if (currentStep === 3) initQAPanel();
     refreshTipFacts();
     renderModeration(S.moderation || []);
     indexPicked = {}; indexExtra = []; renderIndexTerms();
+    setMeta('Found: ' + found());
+    startBeat();
+  }
 
+  function found() {
     var bits = [];
     if (S.chapters && S.chapters.length) {
       var n = S.chapters.length;
@@ -4098,16 +4136,12 @@
     if (S.language) {
       bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
     }
-    setMeta('Found: ' + bits.join(' · '));
+    return bits.join(' \u00b7 ');
+  }
 
-    if (S.heartbeat_s) {
-      if (beat) clearInterval(beat);
-      beat = setInterval(function () {
-        beatNow();
-      }, S.heartbeat_s * 1000);
-    }
-    toast('Manuscript read', 'Found ' + bits.join(', ') +
-      (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
+  function startBeat() {
+    if (beat) clearInterval(beat);
+    beat = S.heartbeat_s ? setInterval(function () { beatNow(); }, S.heartbeat_s * 1000) : null;
   }
 
   picker.addEventListener('change', function () {
@@ -4155,6 +4189,13 @@
   // The engine keeps books in memory only, so any restart - including every
   // deploy - clears them. Say so plainly instead of leaving a dead screen.
   function showSessionEnded() {
+    if (RWDrafts.kept()) {
+      toast('The Studio restarted', 'Your saved book is safe. Open it again to carry on.');
+      var s = document.getElementById('download-panel-sub');
+      if (s) s.innerHTML = '<strong>The Studio restarted before the book was finished.</strong> Your saved book is safe. '
+        + '<button type="button" class="lnk-inline" onclick="location.reload()">Open it again</button>';
+      return;
+    }
     toast('Your session ended',
       'The engine restarted, which clears books in progress. Your manuscript needs uploading again - nothing else is lost.');
     var sub = document.getElementById('download-panel-sub');
@@ -4175,7 +4216,24 @@
 
   // Re-create a session the engine has forgotten, with the same manuscript and
   // the same answers. Returns true when the book is back on the engine.
-  async function reviveSession() {
+  var reviving = null;   // the heartbeat, a save and the preview can all notice at once
+  function reviveSession() {
+    if (!reviving) reviving = revive().catch(function () { return false; }).then(function (ok) { reviving = null; return ok; });
+    return reviving;
+  }
+  async function revive() {
+    if (RWDrafts.kept() && S) {
+      var d = await call('/api/draft/open', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ again: S.id }) });
+      if (d.ok) {
+        S = await d.json();
+        renderModeration(S.moderation || []);
+        startBeat();
+        return true;
+      }
+      if (d.status === 409) RWDrafts.elsewhere();
+      if (d.status !== 404) return false;
+    }
     if (!LAST_FILE) return false;
     var fd = uploadForm(LAST_FILE);
     var r;
@@ -4190,12 +4248,7 @@
       else if (coverState.stockPhotoId) await call('/api/sessions/' + S.id + '/stock-pick', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: coverState.stockPhotoId }) });
     } catch (e) { /* the book is still made, without the picture */ }
-    if (beat) clearInterval(beat);
-    if (S.heartbeat_s) {
-      beat = setInterval(function () {
-        beatNow();
-      }, S.heartbeat_s * 1000);
-    }
+    startBeat();
     return true;
   }
 
@@ -4592,12 +4645,13 @@
   window.triggerDownload = function () { buildAndDownload(); };
   window.triggerDownloadAll = function () { buildAndDownload(); };
 
-  // The engine serves one book at a time. A session left open holds that slot and
-  // every other author is told the studio is busy, so give it back on the way out -
-  // the same DELETE make.html sends.
+  // The engine serves a few books at a time. A session left open holds one of those
+  // places, so give it back on the way out, saving first if the author keeps a draft.
+  // On pagehide only: beforeunload also fires when the page then stays open.
   function release() {
     if (beat) { clearInterval(beat); beat = null; }
     if (!S) return;
+    if (RWDrafts.leave(S, API, PASS)) { S = null; return; }
     var url = API + '/api/sessions/' + S.id;
     try {
       fetch(url, { method: 'DELETE', keepalive: true, headers: PASS
@@ -4606,10 +4660,28 @@
     S = null;
   }
   window.addEventListener('pagehide', release);
-  window.addEventListener('beforeunload', release);
+
+  // For drafts.js
+  window.RWStudio = {
+    session: function () { return S; },
+    call: call,
+    adopt: adopt,
+    revive: reviveSession,
+    index: function () {   // by name: the numbers are only places in the engine's list
+      var sug = (S && S.index_suggestions) || [];
+      return { picked: Object.keys(indexPicked).map(function (i) { return (sug[i] || {}).heading; }).filter(Boolean), extra: indexExtra };
+    },
+    setIndex: function (x) {
+      x = x || {};
+      indexPicked = {}; indexExtra = (x.extra || []).slice();
+      ((S && S.index_suggestions) || []).forEach(function (t, i) { if ((x.picked || []).indexOf(t.heading) >= 0) indexPicked[i] = true; });
+      renderIndexTerms();
+    }
+  };
 })();
 </script>
 <script src="review.js"></script>
+<script src="drafts.js"></script>
 </body>
 
 </html>
