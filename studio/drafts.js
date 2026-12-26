@@ -46,7 +46,6 @@
       fields: fields,
       publisherSeen: !!$('fieldPublisher').dataset.filled,
       fiction: $('fieldFiction').checked,
-      glossary: glossaryOn,
       cover: {
         layout: coverState.layout, colour: coverState.colour, imgMode: coverState.imgMode,
         imgFile: coverState.imgFile, stockPhotoId: coverState.stockPhotoId,
@@ -103,8 +102,6 @@
       toggle(sw, !!on);
       if (args[2] && $(args[2])) $(args[2]).classList.toggle('visible', !!on);
     });
-    glossaryOn = !!c.glossary;
-    $('glossaryToggle').classList.toggle('on', glossaryOn);
     Studio.setIndex(c.index);
 
     each('#coverLayoutGrid .cover-layout-card', function (el) { el.classList.toggle('selected', el.dataset.layout === c.cover.layout); });

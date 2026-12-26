@@ -37,8 +37,8 @@
       'He was austere with himself; drank gin when he was alone, to mortify a taste for vintages; and though he enjoyed the theatre, had not crossed the doors of one for twenty years. But he had an approved tolerance for others; sometimes wondering, almost with envy, at the high pressure of spirits involved in their misdeeds; and in any extremity inclined to help rather than to reprove.',
       'No doubt the feat was easy to Mr. Utterson; for he was undemonstrative at the best, and even his friendship seemed to be founded in a similar catholicity of good-nature. It is the mark of a modest man to accept his friendly circle ready-made from the hands of opportunity; and that was the lawyer’s way.']
   };
-  // density: margin top and side in inches, line height, space between couplets
-  var DENSITY = { tight: [.6, .55, 1.45, .35], standard: [.8, .7, 1.55, .55], wide: [1.05, 1, 1.65, .7] };
+  // density: margin top and side in inches (the same for all three, as in the book), line height, space between couplets
+  var DENSITY = { tight: [.8, .7, 1.45, .35], standard: [.8, .7, 1.55, .55], wide: [.8, .7, 1.65, .7] };
 
   function size() { return (typeset.pageSize || '5.5x8.5').split('x').map(Number); }
 
