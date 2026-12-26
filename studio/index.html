@@ -4,900 +4,340 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Panda Studio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
 <script src="access.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --purple:       #5B35E0;
-    --purple-dark:  #3D1FAD;
-    --purple-hero:  #4A28B8;
-    --purple-soft:  #EEE9FF;
-    --purple-mid:   #C4B5FD;
-    --coral:        #FF6B47;
-    --white:        #FFFFFF;
-    --ink:          #1A1A2E;
-    --ink-2:        #4A4A6A;
-    --ink-3:        #8A8AAA;
-    --bg:           #FFFFFF;
-    --tag-bg:       #F5F3FF;
-  }
-
-  html, body {
-    height: 100%;
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ── SCREENS ── */
-  .screen {
-    display: none;
-    min-height: 100vh;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 40px;
-    animation: fadeIn 0.3s ease;
-  }
-  .screen.active { display: flex; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── NAV ── */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    padding: 0 32px;
-    z-index: 100;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(91,53,224,0.08);
-  }
-  .nav-logo {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--purple);
-    letter-spacing: -0.3px;
-  }
-
-  /* ── EYEBROW ── */
-  .eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--purple);
-    margin-bottom: 24px;
-  }
-
-  /* ── HEADLINE ── */
-  h1.hero {
-    font-size: clamp(40px, 6vw, 72px);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-    text-align: center;
-    max-width: 640px;
-  }
-  h1.hero em {
-    font-style: normal;
-    color: var(--purple);
-  }
-
-  h2.question {
-    font-size: clamp(28px, 4vw, 42px);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-    text-align: center;
-    max-width: 540px;
-    margin-bottom: 48px;
-  }
-
-  /* ── OPTIONS ROW ── */
-  .options {
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 48px;
-  }
-
-  .opt {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 20px 28px;
-    min-width: 160px;
-    background: var(--white);
-    border: 1.5px solid rgba(91,53,224,0.18);
-    border-radius: 14px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    text-align: left;
-  }
-  .opt:hover {
-    border-color: var(--purple);
-    background: var(--purple-soft);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(91,53,224,0.14);
-  }
-  .opt .opt-label {
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--ink);
-    letter-spacing: -0.02em;
-  }
-  .opt .opt-sub {
-    font-size: 12px;
-    color: var(--ink-3);
-    font-weight: 400;
-  }
-  .opt.soon {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-  .opt.soon:hover { transform: none; }
-
-  .soon-badge {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    background: #F0F0F5;
-    border-radius: 4px;
-    padding: 2px 7px;
-  }
-
-  /* large 2-opt layout (screen 1) */
-  .options.two .opt {
-    min-width: 200px;
-    padding: 28px 36px;
-  }
-  .options.two .opt .opt-label {
-    font-size: 20px;
-  }
-
-  /* ── TRAIL ── */
-  .trail {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .trail-chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--purple);
-    background: var(--purple-soft);
-    border: 1px solid rgba(91,53,224,0.2);
-    border-radius: 100px;
-    padding: 5px 14px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .trail-chip:hover { background: #E0D8FF; }
-  .trail-arrow {
-    color: var(--ink-3);
-    font-size: 14px;
-  }
-
-  /* ── SCREEN 3 — GHAZAL ENVIRONMENT ── */
-  .env-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    max-width: 680px;
-    width: 100%;
-  }
-
-  .env-title-block {
-    margin-bottom: 52px;
-  }
-
-  .ghazal-word {
-    font-size: clamp(56px, 9vw, 96px);
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    color: var(--ink);
-  }
-  .ghazal-word em {
-    font-style: normal;
-    color: var(--purple);
-  }
-  .ghazal-devanagari {
-    font-family: 'Tiro Devanagari Hindi', serif;
-    font-size: 22px;
-    color: var(--ink-3);
-    margin-top: 10px;
-    letter-spacing: 0.01em;
-  }
-
-  .lang-question {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 28px;
-    letter-spacing: -0.02em;
-  }
-
-  .lang-opts {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .lang-opt {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 16px 24px;
-    min-width: 110px;
-    background: var(--white);
-    border: 1.5px solid rgba(91,53,224,0.18);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .lang-opt:hover {
-    border-color: var(--purple);
-    background: var(--purple-soft);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(91,53,224,0.12);
-  }
-  .lang-opt .lang-native {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-  }
-  .lang-opt .lang-native.devanagari { font-family: 'Tiro Devanagari Hindi', serif; }
-  .lang-opt .lang-en { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
-
-  /* ── STAT STRIP (Pitch-style) ── */
-  .stat-strip {
-    display: flex;
-    gap: 48px;
-    margin-top: 80px;
-    padding-top: 40px;
-    border-top: 1px solid rgba(91,53,224,0.1);
-    justify-content: center;
-  }
-  .stat { text-align: left; }
-  .stat .num { font-size: 32px; font-weight: 800; color: var(--purple); letter-spacing: -0.04em; }
-  .stat .desc { font-size: 12px; color: var(--ink-3); margin-top: 4px; max-width: 120px; line-height: 1.5; }
-
-  /* ── LEGAL ── */
-  .legal-block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-width: 520px;
-    width: 100%;
-  }
-  .legal-sub {
-    font-size: 14px;
-    color: var(--ink-3);
-    margin-bottom: 40px;
-    line-height: 1.6;
-  }
-  .checks {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 100%;
-    margin-bottom: 40px;
-  }
-  .check-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    cursor: pointer;
-  }
-  .check-box {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    border: 1.5px solid rgba(91,53,224,0.3);
-    border-radius: 6px;
-    margin-top: 1px;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-  }
-  .check-text {
-    font-size: 15px;
-    color: var(--ink);
-    line-height: 1.55;
-  }
-  .legal-link {
-    color: var(--purple);
-    text-decoration: none;
-  }
-  .legal-link:hover { text-decoration: underline; }
-
-  .continue-btn {
-    padding: 14px 32px;
-    background: var(--purple);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: 'Inter', sans-serif;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    letter-spacing: -0.01em;
-  }
-  .continue-btn:hover:not(:disabled) {
-    background: var(--purple-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(91,53,224,0.25);
-  }
-  .continue-btn:disabled {
-    background: #D0C9F0;
-    cursor: not-allowed;
-  }
-  .legal-fine {
-    font-size: 12px;
-    color: var(--ink-3);
-    margin-top: 20px;
-    line-height: 1.6;
-  }
-
-
-  /* ── ACCESS GATE ── */
-  .code-row { margin-top: 38px; display: flex; gap: 10px; align-items: stretch; }
-  input.code {
-    width: 260px; padding: 16px 20px;
-    font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 600;
-    letter-spacing: 0.06em; text-align: center; text-transform: uppercase;
-    color: var(--ink); background: var(--white);
-    border: 1.5px solid rgba(91,53,224,0.18); border-radius: 14px;
-    outline: none; transition: all 0.18s ease;
-  }
-  input.code::placeholder { color: var(--purple-mid); font-weight: 500; letter-spacing: 0.08em; }
-  input.code:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--purple-soft); }
-  input.code.bad { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(255,107,71,0.12); }
-  button.go {
-    padding: 16px 26px; font-family: 'Inter', sans-serif; font-size: 15px;
-    font-weight: 700; color: var(--white); background: var(--purple);
-    border: none; border-radius: 14px; cursor: pointer; white-space: nowrap;
-    transition: all 0.18s ease;
-  }
-  button.go:hover:not(:disabled) { background: var(--purple-dark); }
-  button.go:disabled { opacity: 0.55; cursor: default; }
-  .msg {
-    margin-top: 16px; min-height: 22px; font-size: 13.5px; font-weight: 500;
-    text-align: center; display: flex; align-items: center; gap: 8px; color: var(--ink-3);
-  }
-  .msg.error { color: var(--coral); }
-  .msg.ok { color: var(--purple); }
-  .spinner {
-    width: 13px; height: 13px; border: 2px solid var(--purple-soft);
-    border-top-color: var(--purple); border-radius: 50%;
-    animation: spin 0.7s linear infinite; flex: none;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .back-card {
-    display: none; width: 100%; max-width: 560px; margin: 28px auto 0; padding: 20px 22px; text-align: left;
-    background: var(--purple-soft); border-radius: 16px;
-  }
-  .back-card.on { display: block; }
-  .back-card h2 { font-size: 17px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
-  .back-card p { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin: 6px 0 14px; }
-  .back-card button.go { padding: 11px 22px; font-size: 14px; }
-  .code-note { margin-top: 26px; font-size: 13px; line-height: 1.6; color: var(--ink-2); text-align: center; max-width: 520px; }
-  .gate-foot { margin-top: 44px; font-size: 12.5px; color: var(--ink-3); text-align: center; line-height: 1.7; }
-  .gate-foot a { color: var(--ink-3); }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/studio.css">
 </head>
-<body>
+<body class="open">
 
-<nav>
-  <div class="nav-logo">Red Panda Studio</div>
-</nav>
+<header class="top">
+  <div class="brand">Red Panda Studio</div>
+  <a href="/">Red Panda Publications</a>
+</header>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 1 — WELCOME
-════════════════════════════════════════ -->
-<div class="screen active" id="s0-gate">
-  <h1 class="hero">You&#39;ll need an<br><em>access code</em></h1>
-
-  <p style="margin-top:18px; font-size:15px; line-height:1.6; color:var(--ink-3); text-align:center; max-width:420px;">
-    One code makes one book. It works for 90 days from the moment you first
-    use it, and brings you back to a book you saved.
-  </p>
-
-  <div class="code-row">
-    <input class="code" id="gateCode" placeholder="RP-XXXX-XXXX" maxlength="12"
-           autocomplete="off" spellcheck="false" aria-label="Access code">
-    <button class="go" id="gateGo">Enter studio &rarr;</button>
-  </div>
-
-  <div class="msg" id="gateMsg"></div>
-
-  <p class="gate-foot">
-    Don&#39;t have one? Write to
-    <a href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a><br>
-    <a href="/">&larr; Red Panda Publications</a>
-  </p>
-</div>
-
-<div class="screen" id="s1">
-  <h1 class="hero">What are you<br><em>building today?</em></h1>
-
-  <div class="back-card" id="backCard">
-    <h2 id="backTitle"></h2>
-    <p id="backWhen"></p>
-    <button class="go" id="backGo" type="button">Continue this book &rarr;</button>
-  </div>
-
-  <div class="options two">
-    <div class="opt" onclick="goTo('s2-prose')">
-      <div class="opt-label">Prose</div>
-      <div class="opt-sub">Fiction, non-fiction, essays</div>
+<!-- The access code, and a shelf with a space on it -->
+<section class="screen active" id="s0-gate">
+  <div class="in gate">
+    <div>
+      <h1>There’s a space on the shelf for your book</h1>
+      <p class="lead">Enter your access code to start. One code makes one book. It works for 90 days from the moment you first use it, and brings you back to a book you saved.</p>
     </div>
-    <div class="opt" onclick="goTo('s2-poetry')">
-      <div class="opt-label">Poetry</div>
-      <div class="opt-sub">Ghazal, Nazm, Kavita &amp; more</div>
-    </div>
-    <div class="opt" id="opt-colouring" onclick="saveAndGo('Colouring book', '', 's4-legal')">
-      <div class="opt-label">Colouring book <span class="soon-badge" id="colouring-soon" style="display:none">Soon</span></div>
-      <div class="opt-sub">Scenes, pictures &amp; Arabic letters</div>
+    <div>
+      <div class="code-row">
+        <input class="code" id="gateCode" placeholder="RP-XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Access code">
+        <button class="bt" id="gateGo" type="button">Enter the Studio</button>
+      </div>
+      <div class="msg" id="gateMsg" role="status"></div>
+      <p class="gate-foot">Don’t have a code? Write to <a href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a></p>
     </div>
   </div>
-  <p class="code-note" id="codeNote"></p>
-
-</div>
-
-<!-- ═══════════════════════════════════════
-     SCREEN 2A — POETRY CATEGORIES
-════════════════════════════════════════ -->
-<div class="screen" id="s2-poetry">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Poetry</div>
+  <div class="shelfbox">
+    <div class="shelf" id="shelf">
+      <button class="bk" type="button" style="--k:1" aria-label="The Patient King"><span class="b"><span class="sp" style="background:#F2B01E;color:#8E1812"><span>The Patient King</span><small>RP</small></span><img class="fc" src="/img/site/cover-patient-king.webp" alt=""></span></button>
+      <button class="bk" type="button" style="--k:0.93" aria-label="रात के फूल"><span class="b"><span class="sp" style="background:#1B2C44;color:#FFD9E2"><span class="deva" lang="hi">रात के फूल</span><small>RP</small></span><img class="fc" src="/img/site/cover-raat-ke-phool.webp" alt=""></span></button>
+      <button class="bk on" type="button" style="--k:0.98" aria-label="Letters to a Peacock"><span class="b"><span class="sp" style="background:#D8361F;color:#fff"><span>Letters to a Peacock</span><small>RP</small></span><img class="fc" src="/img/site/cover-letters-to-a-peacock.webp" alt=""></span></button>
+      <button class="bk" type="button" style="--k:0.95" aria-label="The Year of Birds"><span class="b"><span class="sp" style="background:#F39B6D;color:#12304A"><span>The Year of Birds</span><small>RP</small></span><img class="fc" src="/img/site/cover-year-of-birds.webp" alt=""></span></button>
+      <div class="bk you" id="yourBook" style="--k:.97" aria-hidden="true"><span class="b"><span class="sp"><span>Your book</span><small>RP</small></span><span class="fc">Your book<small>Red Panda Studio</small></span></span></div>
+      <button class="bk far" type="button" style="--k:1" aria-label="Mirrors of Daryaganj"><span class="b"><span class="sp" style="background:#C22B1E;color:#FFE9C2"><span>Mirrors of Daryaganj</span><small>RP</small></span><img class="fc" src="/img/site/cover-mirrors-of-daryaganj.webp" alt=""></span></button>
+      <button class="bk on small-shut" type="button" style="--k:0.94" aria-label="The Summer House"><span class="b"><span class="sp" style="background:#F6D34B;color:#23422A"><span>The Summer House</span><small>RP</small></span><img class="fc" src="/img/site/cover-summer-house.webp" alt=""></span></button>
+      <button class="bk far" type="button" style="--k:0.97" aria-label="Dr. Jekyll and Mr. Hyde"><span class="b"><span class="sp" style="background:#0F2C52;color:#F1E3C0"><span>Dr. Jekyll and Mr. Hyde</span><small>RP</small></span><img class="fc" src="/img/site/cover-jekyll-and-hyde.webp" alt=""></span></button>
+      <button class="bk far" type="button" style="--k:0.92" aria-label="The Star"><span class="b"><span class="sp" style="background:#55284B;color:#F6DFA4"><span>The Star</span><small>RP</small></span><img class="fc" src="/img/site/cover-the-star.webp" alt=""></span></button>
+    </div>
+    <div class="ledge"></div><div class="under"></div>
   </div>
+</section>
 
-  <h2 class="question">What form?</h2>
-
-  <div class="options">
-    <div class="opt" onclick="goTo('s3-ghazal')">
-      <div class="opt-label">Ghazal</div>
-      <div class="opt-sub">غزل — sher &amp; radif</div>
+<section class="screen" id="s1">
+  <div class="in">
+    <h1 tabindex="-1">What are you making?</h1>
+    <div class="back-card" id="backCard">
+      <div class="mini" id="backMini" aria-hidden="true"></div>
+      <div><h2 id="backTitle"></h2><p id="backWhen"></p></div>
+      <button class="bt dark" id="backGo" type="button">Continue this book</button>
     </div>
-    <div class="opt" onclick="goTo('s3-nazm')">
-      <div class="opt-label">Nazm</div>
-      <div class="opt-sub">نظم — free verse</div>
+    <div class="picks">
+      <button class="opt" type="button" style="--b:var(--red);--at:50% 38%" onclick="goTo('s2-prose')">
+        <i><img src="/img/site/art-books.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Prose</span><span class="opt-sub">Fiction, non-fiction, essays</span></span>
+      </button>
+      <button class="opt" type="button" style="--b:var(--navy);--at:50% 58%" onclick="goTo('s2-poetry')">
+        <i><img src="/img/site/art-young-woman.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Poetry</span><span class="opt-sub">Ghazal, nazm, kavita and more</span></span>
+      </button>
+      <button class="opt" type="button" id="opt-colouring" style="--b:var(--mint);--f:var(--ink)" onclick="saveAndGo('Colouring book', '', 's4-legal')">
+        <i><img src="/img/site/studio-colouring.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Colouring book <span class="soon-badge" id="colouring-soon" style="display:none">Soon</span></span><span class="opt-sub">Scenes, pictures and Arabic letters</span></span>
+      </button>
     </div>
-    <div class="opt" onclick="goTo('s3-kavita')">
-      <div class="opt-label">Kavita</div>
-      <div class="opt-sub">कविता — Hindi poetry</div>
-    </div>
-    <div class="opt" onclick="goTo('s3-freeverse')">
-      <div class="opt-label">Free verse</div>
-      <div class="opt-sub">No fixed form</div>
-    </div>
+    <p class="code-note" id="codeNote"></p>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 2B — PROSE CATEGORIES
-════════════════════════════════════════ -->
-<div class="screen" id="s2-prose">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Prose</div>
-  </div>
-
-  <h2 class="question">What kind of prose?</h2>
-
-  <div class="options">
-    <div class="opt" onclick="goTo('s3-fiction')">
-      <div class="opt-label">Fiction</div>
-      <div class="opt-sub">Novel, short story</div>
+<section class="screen" id="s2-poetry">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <span class="trail-chip">Poetry</span>
     </div>
-    <div class="opt" onclick="goTo('s3-nonfiction')">
-      <div class="opt-label">Non-fiction</div>
-      <div class="opt-sub">Memoir, essay, guide</div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════
-     SCREEN 3 — GHAZAL ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-ghazal">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Ghazal</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Gha<em>zal</em></div>
-      <div class="ghazal-devanagari">ग़ज़ल</div>
-    </div>
-
-    <div class="lang-question">Which language?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveAndGo('Ghazal','English','s4-legal')">
-        <div class="lang-native">English</div>
-        <div class="lang-en">EN</div>
-      </div>
-      <div class="lang-opt" onclick="saveAndGo('Ghazal','Hindi','s4-legal')">
-        <div class="lang-native devanagari">हिन्दी</div>
-        <div class="lang-en">HI</div>
-      </div>
-      <div class="lang-opt" onclick="saveAndGo('Ghazal','Urdu','s4-legal')">
-        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
-        <div class="lang-en">UR</div>
-      </div>
-      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
-        <div class="lang-native">Bilingual</div>
-        <div class="lang-en"><span class="soon-badge">Soon</span></div>
-      </div>
+    <h1 tabindex="-1">What form?</h1>
+    <div class="picks">
+      <button class="opt" type="button" style="--b:var(--navy);--at:50% 40%" onclick="goTo('s3-ghazal')">
+        <i><img src="/img/site/art-poet-at-court.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Ghazal <span class="deva" lang="hi">ग़ज़ल</span></span><span class="opt-sub">Sher and radif</span></span>
+      </button>
+      <button class="opt" type="button" style="--b:var(--green);--at:50% 40%" onclick="goTo('s3-nazm')">
+        <i><img src="/img/site/art-summer-month.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Nazm <span class="deva" lang="hi">नज़्म</span></span><span class="opt-sub">Free verse</span></span>
+      </button>
+      <button class="opt" type="button" style="--b:var(--orange);--at:50% 40%;--f:#2A0D08" onclick="goTo('s3-kavita')">
+        <i><img src="/img/site/art-dhanasri-ragini.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Kavita <span class="deva" lang="hi">कविता</span></span><span class="opt-sub">Hindi poetry</span></span>
+      </button>
+      <button class="opt" type="button" style="--b:var(--pink);--at:50% 40%;--f:#4A0A2B" onclick="goTo('s3-freeverse')">
+        <i><img src="/img/site/art-birds-at-baran.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Free verse</span><span class="opt-sub">No fixed form</span></span>
+      </button>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3B — NAZM ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-nazm">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Nazm</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Na<em>zm</em></div>
-      <div class="ghazal-devanagari">नज़्म</div>
+<section class="screen" id="s2-prose">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <span class="trail-chip">Prose</span>
     </div>
-
-    <div class="lang-question">Which language?</div>
-
-    <!-- No English here: a nazm is written in Hindi/Urdu, and romanised (English-letter)
-         nazms are not offered. The owner asked for the option to be left out. -->
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveAndGo('Nazm','Hindi','s4-legal')">
-        <div class="lang-native devanagari">हिन्दी</div>
-        <div class="lang-en">HI</div>
-      </div>
-      <div class="lang-opt" onclick="saveAndGo('Nazm','Urdu','s4-legal')">
-        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
-        <div class="lang-en">UR</div>
-      </div>
-      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
-        <div class="lang-native">Bilingual</div>
-        <div class="lang-en"><span class="soon-badge">Soon</span></div>
-      </div>
+    <h1 tabindex="-1">What kind of prose?</h1>
+    <div class="picks pair">
+      <button class="opt" type="button" style="--b:var(--red);--at:50% 40%" onclick="goTo('s3-fiction')">
+        <i><img src="/img/site/art-book-of-dreams.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Fiction</span><span class="opt-sub">Novel, short story</span></span>
+      </button>
+      <button class="opt" type="button" style="--b:var(--yellow);--at:50% 38%;--f:var(--brown)" onclick="goTo('s3-nonfiction')">
+        <i><img src="/img/site/art-books.webp" alt="" loading="lazy"></i>
+        <span><span class="opt-label">Non-fiction</span><span class="opt-sub">Memoir, essay, guide</span></span>
+      </button>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3C — KAVITA ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-kavita">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Kavita</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Ka<em>vita</em></div>
-      <div class="ghazal-devanagari">कविता</div>
+<section class="screen" id="s3-ghazal">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-poetry')">Poetry</button>
+      <span class="trail-chip">Ghazal</span>
     </div>
-
-    <div class="lang-question">Which language?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveAndGo('Kavita','English','s4-legal')">
-        <div class="lang-native">English</div>
-        <div class="lang-en">EN</div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Ghazal</h1>
+        <p class="ghazal-devanagari deva" lang="hi">ग़ज़ल</p>
+        <p class="lang-question">Which language?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveAndGo('Ghazal','English','s4-legal')"><span class="lang-native">English</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Ghazal','Hindi','s4-legal')"><span class="lang-native deva" lang="hi">हिन्दी</span><span class="lang-en">Hindi</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Ghazal','Urdu','s4-legal')"><span class="lang-native nasta" lang="ur">اردو</span><span class="lang-en">Urdu</span></button>
+        <div class="lang-opt soon"><span class="lang-native">Bilingual</span><span class="lang-en">Soon</span></div>
+        </div>
       </div>
-      <div class="lang-opt" onclick="saveAndGo('Kavita','Hindi','s4-legal')">
-        <div class="lang-native devanagari">हिन्दी</div>
-        <div class="lang-en">HI</div>
-      </div>
-      <div class="lang-opt" onclick="saveAndGo('Kavita','Urdu','s4-legal')">
-        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
-        <div class="lang-en">UR</div>
-      </div>
-      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
-        <div class="lang-native">Bilingual</div>
-        <div class="lang-en"><span class="soon-badge">Soon</span></div>
-      </div>
+      <img src="/img/site/art-poet-at-court.webp" alt="" loading="lazy" style="--at:50% 40%">
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3D — FREE VERSE ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-freeverse">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-poetry')">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Free Verse</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Free <em>Verse</em></div>
+<!-- No English here: a nazm is written in Hindi/Urdu, and romanised (English-letter)
+     nazms are not offered. The owner asked for the option to be left out. -->
+<section class="screen" id="s3-nazm">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-poetry')">Poetry</button>
+      <span class="trail-chip">Nazm</span>
     </div>
-
-    <div class="lang-question">Which language?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveAndGo('Free Verse','English','s4-legal')">
-        <div class="lang-native">English</div>
-        <div class="lang-en">EN</div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Nazm</h1>
+        <p class="ghazal-devanagari deva" lang="hi">नज़्म</p>
+        <p class="lang-question">Which language?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveAndGo('Nazm','Hindi','s4-legal')"><span class="lang-native deva" lang="hi">हिन्दी</span><span class="lang-en">Hindi</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Nazm','Urdu','s4-legal')"><span class="lang-native nasta" lang="ur">اردو</span><span class="lang-en">Urdu</span></button>
+        <div class="lang-opt soon"><span class="lang-native">Bilingual</span><span class="lang-en">Soon</span></div>
+        </div>
       </div>
-      <div class="lang-opt" onclick="saveAndGo('Free Verse','Hindi','s4-legal')">
-        <div class="lang-native devanagari">हिन्दी</div>
-        <div class="lang-en">HI</div>
-      </div>
-      <div class="lang-opt" onclick="saveAndGo('Free Verse','Urdu','s4-legal')">
-        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
-        <div class="lang-en">UR</div>
-      </div>
-      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
-        <div class="lang-native">Bilingual</div>
-        <div class="lang-en"><span class="soon-badge">Soon</span></div>
-      </div>
+      <img src="/img/site/art-summer-month.webp" alt="" loading="lazy" style="--at:50% 40%">
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3E — FICTION ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-fiction">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Fiction</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Fic<em>tion</em></div>
+<section class="screen" id="s3-kavita">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-poetry')">Poetry</button>
+      <span class="trail-chip">Kavita</span>
     </div>
-
-    <div class="lang-question">What kind?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveProse('Fiction','Literary fiction')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Literary</div>
-        <div class="lang-en">fiction</div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Kavita</h1>
+        <p class="ghazal-devanagari deva" lang="hi">कविता</p>
+        <p class="lang-question">Which language?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveAndGo('Kavita','English','s4-legal')"><span class="lang-native">English</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Kavita','Hindi','s4-legal')"><span class="lang-native deva" lang="hi">हिन्दी</span><span class="lang-en">Hindi</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Kavita','Urdu','s4-legal')"><span class="lang-native nasta" lang="ur">اردو</span><span class="lang-en">Urdu</span></button>
+        <div class="lang-opt soon"><span class="lang-native">Bilingual</span><span class="lang-en">Soon</span></div>
+        </div>
       </div>
-      <div class="lang-opt" onclick="saveProse('Fiction','Commercial fiction')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Commercial</div>
-        <div class="lang-en">fiction</div>
-      </div>
-      <div class="lang-opt" onclick="saveProse('Fiction','Genre fiction')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Genre</div>
-        <div class="lang-en">fiction</div>
-      </div>
-      <div class="lang-opt" onclick="saveProse('Fiction','Short stories')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Short</div>
-        <div class="lang-en">stories</div>
-      </div>
+      <img src="/img/site/art-dhanasri-ragini.webp" alt="" loading="lazy" style="--at:50% 40%">
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3F — NON-FICTION ENVIRONMENT
-════════════════════════════════════════ -->
-<div class="screen" id="s3-nonfiction">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Non-fiction</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word">Non-<em>fiction</em></div>
+<section class="screen" id="s3-freeverse">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-poetry')">Poetry</button>
+      <span class="trail-chip">Free verse</span>
     </div>
-
-    <div class="lang-question">What kind?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveProse('Non-fiction','Memoir')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Memoir</div>
-        <div class="lang-en">personal</div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Free verse</h1>
+        <p class="lang-question">Which language?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveAndGo('Free Verse','English','s4-legal')"><span class="lang-native">English</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Free Verse','Hindi','s4-legal')"><span class="lang-native deva" lang="hi">हिन्दी</span><span class="lang-en">Hindi</span></button>
+        <button class="lang-opt" type="button" onclick="saveAndGo('Free Verse','Urdu','s4-legal')"><span class="lang-native nasta" lang="ur">اردو</span><span class="lang-en">Urdu</span></button>
+        <div class="lang-opt soon"><span class="lang-native">Bilingual</span><span class="lang-en">Soon</span></div>
+        </div>
       </div>
-      <div class="lang-opt" onclick="saveProse('Non-fiction','Essay collection')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Essays</div>
-        <div class="lang-en">collection</div>
-      </div>
-      <div class="lang-opt" onclick="saveProse('Non-fiction','Guide / How-to')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Guide</div>
-        <div class="lang-en">how-to</div>
-      </div>
-      <div class="lang-opt" onclick="saveProse('Non-fiction','Academic')">
-        <div class="lang-native" style="font-size:15px; font-weight:600;">Academic</div>
-        <div class="lang-en">research</div>
-      </div>
+      <img src="/img/site/art-birds-at-baran.webp" alt="" loading="lazy" style="--at:50% 40%">
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 3C — PROSE LANGUAGE (shared by fiction and non-fiction)
-════════════════════════════════════════ -->
-<div class="screen" id="s3-prose-lang">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" onclick="goTo('s2-prose')">Prose</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" id="proseLangTrail">Fiction</div>
-  </div>
-
-  <div class="env-hero">
-    <div class="env-title-block">
-      <div class="eyebrow">Your environment</div>
-      <div class="ghazal-word" id="proseLangKind">Fiction</div>
-      <div class="ghazal-devanagari" id="proseLangSub">Literary fiction</div>
+<section class="screen" id="s3-fiction">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-prose')">Prose</button>
+      <span class="trail-chip">Fiction</span>
     </div>
-
-    <div class="lang-question">Which language?</div>
-
-    <div class="lang-opts">
-      <div class="lang-opt" onclick="saveProseLang('English')">
-        <div class="lang-native">English</div>
-        <div class="lang-en">EN</div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Fiction</h1>
+        <p class="lang-question">What kind?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveProse('Fiction','Literary fiction')"><span class="lang-native">Literary</span><span class="lang-en">fiction</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Fiction','Commercial fiction')"><span class="lang-native">Commercial</span><span class="lang-en">fiction</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Fiction','Genre fiction')"><span class="lang-native">Genre</span><span class="lang-en">fiction</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Fiction','Short stories')"><span class="lang-native">Short</span><span class="lang-en">stories</span></button>
+        </div>
       </div>
-      <div class="lang-opt" onclick="saveProseLang('Hindi')">
-        <div class="lang-native devanagari">हिन्दी</div>
-        <div class="lang-en">HI</div>
-      </div>
-      <div class="lang-opt" onclick="saveProseLang('Urdu')">
-        <div class="lang-native" style="font-family:'Noto Nastaliq Urdu',serif; font-size:22px; padding-top:3px;">اردو</div>
-        <div class="lang-en">UR</div>
-      </div>
-      <div class="lang-opt soon" style="opacity:0.4; pointer-events:none;">
-        <div class="lang-native">Bilingual</div>
-        <div class="lang-en"><span class="soon-badge">Soon</span></div>
-      </div>
+      <img src="/img/site/art-book-of-dreams.webp" alt="" loading="lazy" style="--at:50% 40%">
     </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 4 — LEGAL DECLARATION
-════════════════════════════════════════ -->
-<div class="screen" id="s4-legal">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" id="legal-trail-cat" onclick="goTo('s2-poetry')">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" id="legal-trail-env">Ghazal · Hindi</div>
-  </div>
-
-  <div class="legal-block">
-    <div class="eyebrow">Before you begin</div>
-    <h2 class="question" style="margin-bottom:12px;">A few things to confirm</h2>
-    <p class="legal-sub">This takes three seconds. We ask every author, every time.</p>
-
-    <div class="checks">
-      <div class="check-row" onclick="toggle('c1')">
-        <div class="check-box" id="c1"></div>
-        <span class="check-text">This is my original work. I wrote it.</span>
-      </div>
-      <div class="check-row" onclick="toggle('c2')">
-        <div class="check-box" id="c2"></div>
-        <span class="check-text">I have the right to publish this — no copyright conflicts, no plagiarism.</span>
-      </div>
-      <div class="check-row" onclick="toggle('c3')">
-        <div class="check-box" id="c3"></div>
-        <span class="check-text">I accept Red Panda's <span class="legal-link">terms of use</span>.</span>
-      </div>
+<section class="screen" id="s3-nonfiction">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-prose')">Prose</button>
+      <span class="trail-chip">Non-fiction</span>
     </div>
-
-    <button class="continue-btn" id="continueBtn" disabled onclick="goTo('s5-studio')">
-      Continue to Studio →
-    </button>
-
-    <p class="legal-fine">Your declaration is timestamped and stored. <a href="#" class="legal-link">Learn why →</a></p>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1">Non-fiction</h1>
+        <p class="lang-question">What kind?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveProse('Non-fiction','Memoir')"><span class="lang-native">Memoir</span><span class="lang-en">personal</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Non-fiction','Essay collection')"><span class="lang-native">Essays</span><span class="lang-en">collection</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Non-fiction','Guide / How-to')"><span class="lang-native">Guide</span><span class="lang-en">how-to</span></button>
+        <button class="lang-opt" type="button" onclick="saveProse('Non-fiction','Academic')"><span class="lang-native">Academic</span><span class="lang-en">research</span></button>
+        </div>
+      </div>
+      <img src="/img/site/art-books.webp" alt="" loading="lazy" style="--at:50% 38%">
+    </div>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════════════════════════
-     SCREEN 5 — STUDIO PLACEHOLDER
-════════════════════════════════════════ -->
-<div class="screen" id="s5-studio">
-  <div class="trail">
-    <div class="trail-chip" onclick="goTo('s1')">What are you building?</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" id="trail-type">Poetry</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip" id="trail-subtype">Ghazal · Hindi</div>
-    <div class="trail-arrow">›</div>
-    <div class="trail-chip">Studio</div>
+<!-- Shared by fiction and non-fiction -->
+<section class="screen" id="s3-prose-lang">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" onclick="goTo('s2-prose')">Prose</button>
+      <span class="trail-chip" id="proseLangTrail">Fiction</span>
+    </div>
+    <div class="env-hero">
+      <div>
+        <h1 tabindex="-1" id="proseLangKind">Fiction</h1>
+        <p class="ghazal-devanagari" id="proseLangSub">Literary fiction</p>
+        <p class="lang-question">Which language?</p>
+        <div class="lang-opts">
+        <button class="lang-opt" type="button" onclick="saveProseLang('English')"><span class="lang-native">English</span></button>
+        <button class="lang-opt" type="button" onclick="saveProseLang('Hindi')"><span class="lang-native deva" lang="hi">हिन्दी</span><span class="lang-en">Hindi</span></button>
+        <button class="lang-opt" type="button" onclick="saveProseLang('Urdu')"><span class="lang-native nasta" lang="ur">اردو</span><span class="lang-en">Urdu</span></button>
+        <div class="lang-opt soon"><span class="lang-native">Bilingual</span><span class="lang-en">Soon</span></div>
+        </div>
+      </div>
+      <img src="/img/site/art-garden-gathering.webp" alt="" loading="lazy" style="--at:50% 40%">
+    </div>
   </div>
-  <div style="text-align:center; padding: 48px 24px;">
-    <div style="font-size:48px; margin-bottom:16px;">🐼</div>
-    <div class="eyebrow">Ready</div>
-    <h2 class="question" id="launch-heading">Launching Studio</h2>
-    <p style="color:var(--ink-3); font-size:15px; margin-bottom:32px;" id="launch-sub">Your workspace is being prepared</p>
-    <a id="launch-btn" href="app.html"
-      style="display:inline-block; background:#5B35E0; color:white; font-size:16px; font-weight:700;
-             padding:14px 32px; border-radius:50px; text-decoration:none; cursor:pointer;
-             transition: background 0.15s;">
-      Open Studio →
-    </a>
-    <p style="color:var(--ink-3); font-size:12px; margin-top:16px;"><a href="/" style="color:var(--ink-3);">← Red Panda Publications</a></p>
+</section>
+
+<section class="screen" id="s4-legal">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <button class="trail-chip" type="button" id="legal-trail-cat" onclick="goTo('s2-poetry')">Poetry</button>
+      <span class="trail-chip" id="legal-trail-env">Ghazal · Hindi</span>
+    </div>
+    <div class="sheetcard">
+      <h1 tabindex="-1">A few things to confirm</h1>
+      <p class="legal-sub">This takes three seconds. We ask every author, every time.</p>
+      <div class="checks">
+        <button class="check-row" type="button" role="checkbox" aria-checked="false" id="c1" onclick="toggle('c1')"><span class="check-box"></span><span class="check-text">This is my original work. I wrote it.</span></button>
+        <button class="check-row" type="button" role="checkbox" aria-checked="false" id="c2" onclick="toggle('c2')"><span class="check-box"></span><span class="check-text">I have the right to publish this — no copyright conflicts, no plagiarism.</span></button>
+        <button class="check-row" type="button" role="checkbox" aria-checked="false" id="c3" onclick="toggle('c3')"><span class="check-box"></span><span class="check-text">I accept Red Panda's <span class="legal-link">terms of use</span>.</span></button>
+      </div>
+      <button class="bt" type="button" id="continueBtn" disabled onclick="goTo('s5-studio')">Continue to the Studio</button>
+      <p class="legal-fine">Your declaration is timestamped and stored. <a href="#" class="legal-link">Learn why</a></p>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="screen" id="s5-studio">
+  <div class="in">
+    <div class="trail">
+      <button class="trail-chip" type="button" onclick="goTo('s1')">What are you making?</button>
+      <span class="trail-chip" id="trail-type">Poetry</span>
+      <span class="trail-chip" id="trail-subtype">Ghazal · Hindi</span>
+    </div>
+    <div class="ready">
+      <div>
+        <h1 tabindex="-1" id="launch-heading">Your Studio is ready</h1>
+        <p class="lead" id="launch-sub">Your workspace is being prepared</p>
+        <a class="bt yellow" id="launch-btn" href="app.html">Open the Studio</a>
+      </div>
+      <div aria-hidden="true"><ul class="pile"><li class="s1" style="--i:6">1<span>Upload</span></li><li class="s2" style="--i:5">2<span>Typeset</span></li><li class="s3" style="--i:4">3<span>Proof</span></li><li class="s4" style="--i:3">4<span>Publishing details</span></li><li class="s5" style="--i:2">5<span>Cover</span></li><li class="s6" style="--i:1">6<span>Review</span></li><li class="s7" style="--i:0">7<span>Download</span></li></ul><div class="plank"></div></div>
+    </div>
+  </div>
+</section>
 
 <script>
   function goTo(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
+    var head = document.querySelector('#' + id + ' h1[tabindex]');
+    if (head) head.focus({ preventScroll: true });   // screen readers hear the new page
     if (id === 's1') { colouringAccess(); }
     if (id === 's4-legal' && window.RP_OWNER) { goTo('s5-studio'); return; }  // the owner, from the admin panel
     if (id === 's4-legal') { updateLegalTrail(); }
@@ -936,18 +376,18 @@
       if (type === 'Colouring book') {
         trailType.textContent = 'Drawing';
         trailSub.textContent  = 'Colouring book';
-        heading.textContent   = 'Launching the Colouring Studio';
+        heading.textContent   = 'Your Colouring Studio is ready';
         subline.textContent   = 'Pick pages, preview them, and download print-ready files';
         btn.href = 'colouring.html';
-        btn.textContent = 'Open Colouring Studio \u2192';
+        btn.textContent = 'Open the Colouring Studio';
       } else if (type) {
         var cat = ['Ghazal','Nazm','Kavita','Free Verse'].indexOf(type) >= 0 ? 'Poetry' : 'Prose';
         trailType.textContent = cat;
         trailSub.textContent  = label || type;
-        heading.textContent   = 'Launching Studio';
-        subline.textContent   = label + ' · 7-step workspace ready';
+        heading.textContent   = 'Your Studio is ready';
+        subline.textContent   = label + '. Seven steps from your file to a finished book.';
         btn.href = 'app.html';
-        btn.textContent = 'Open Studio \u2192';
+        btn.textContent = 'Open the Studio';
       }
     } catch(e) {}
   }
@@ -1001,21 +441,9 @@
 
   function toggle(id) {
     checked[id] = !checked[id];
-    var box = document.getElementById(id);
-    if (checked[id]) {
-      box.style.background = '#5B35E0';
-      box.style.borderColor = '#5B35E0';
-      box.innerHTML = '<svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    } else {
-      box.style.background = 'white';
-      box.style.borderColor = 'rgba(91,53,224,0.3)';
-      box.innerHTML = '';
-    }
+    document.getElementById(id).setAttribute('aria-checked', String(checked[id]));
     var all = checked.c1 && checked.c2 && checked.c3;
-    var btn = document.getElementById('continueBtn');
-    btn.disabled = !all;
-    btn.style.background = all ? '#5B35E0' : '#D0C9F0';
-    btn.style.cursor = all ? 'pointer' : 'not-allowed';
+    document.getElementById('continueBtn').disabled = !all;
   }
 /* ── ACCESS GATE ──────────────────────────────────────────────────────────
    The first screen. A code is redeemed with the engine, which returns a signed
@@ -1033,9 +461,13 @@
   }
   function busy(on) {
     go.disabled = on; input.disabled = on;
-    go.textContent = on ? 'Checking\u2026' : 'Enter studio \u2192';
+    go.textContent = on ? 'Checking\u2026' : 'Enter the Studio';
   }
-  function enter() { show('', ''); busy(false); input.value = ''; goTo('s1'); saved(); }
+  function enter() { show('', ''); busy(false); input.value = ''; fill(); goTo('s1'); saved(); }
+
+  // The author's book rises in the gap on the shelf as the code is typed.
+  var book = document.getElementById('yourBook');
+  function fill() { book.style.setProperty('--fill', input.value.length / 12 * 100 + '%'); }
 
   // A saved book for this code, and how long the code has left.
   function saved() {
@@ -1051,7 +483,7 @@
           : 'It is for one book.');
         document.getElementById('codeNote').textContent = note;
         if (!b) return;
-        document.getElementById('backTitle').textContent = b.title || b.file_name || 'Your book';
+        document.getElementById('backTitle').textContent = document.getElementById('backMini').textContent = b.title || b.file_name || 'Your book';
         var at = new Date(b.saved_at);
         document.getElementById('backWhen').textContent = 'You saved this book on ' + day(at) + ' at '
           + at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ', at step ' + b.step + ' of 7.';
@@ -1076,6 +508,7 @@
     if (v.length > 2) v = v.slice(0, 2) + '-' + v.slice(2);
     if (v.length > 7) v = v.slice(0, 7) + '-' + v.slice(7, 11);
     input.value = v;
+    fill();
     input.classList.remove('bad');
     if (msg.classList.contains('error')) show('', '');
   });
@@ -1088,15 +521,17 @@
     show('', '<span class="spinner"></span> Checking your code\u2026');
     // The engine sleeps after 15 idle minutes. Say so rather than look frozen.
     slow = setTimeout(function () {
-      show('', '<span class="spinner"></span> Waking the studio up \u2014 this can take a minute\u2026');
+      show('', '<span class="spinner"></span> Waking the Studio up. This can take a minute\u2026');
     }, 3000);
 
     RPAccess.redeem(code).then(function (problem) {
       clearTimeout(slow);
       if (!problem) {
-        show('ok', '\u2713 Welcome in.');
+        show('ok', 'Welcome in.');
         go.textContent = 'Opening\u2026';
-        setTimeout(enter, 500);
+        document.querySelectorAll('.bk').forEach(function (x) { x.classList.remove('on'); });
+        book.classList.add('on');
+        setTimeout(enter, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1300);
         return;
       }
       busy(false);
@@ -1112,6 +547,18 @@
   });
 })();
 
+/* The shelf: a book opens when it is pressed. */
+(function () {
+  var shelf = document.getElementById('shelf');
+  if (innerWidth <= 820) shelf.querySelector('.small-shut').classList.remove('on');   // one open book fits a phone
+  shelf.addEventListener('click', function (e) {
+    var b = e.target.closest('button.bk');
+    if (!b) return;
+    var was = b.classList.contains('on');
+    shelf.querySelectorAll('button.bk').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.toggle('on', !was);
+  });
+})();
 </script>
 </body>
 </html>

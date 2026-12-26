@@ -301,7 +301,7 @@
 
   function paint() {
     var b = $('btnSaveDraft');
-    b.textContent = saving ? 'Saving…' : !kept ? 'Save draft' : troubled ? 'Not saved yet' : 'Saved ✓';
+    b.textContent = saving ? 'Saving…' : !kept ? 'Save draft' : troubled ? 'Not saved yet' : 'Saved';
     b.title = kept && savedAt ? 'Saved ' + clock(savedAt) : 'Keep this book so you can come back to it';
   }
   function about() {
