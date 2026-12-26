@@ -2,590 +2,255 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Red Panda Publications — Stories worth keeping</title>
-<meta name="description" content="An independent literary press in New Delhi. Fiction, poetry, ghazals, essays and translation, in English, Hindi and Urdu.">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Panda Publications</title>
+<meta name="description" content="An independent press in New Delhi for new writing: fiction, poetry, ghazals, essays and translations. Publish with our editors, or make your own book with Red Panda Studio.">
+<link rel="canonical" href="https://redpandapublications.com/">
+<meta property="og:title" content="Red Panda Publications">
+<meta property="og:description" content="An independent press in New Delhi for new writing: fiction, poetry, ghazals, essays and translations. Publish with our editors, or make your own book with Red Panda Studio.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://redpandapublications.com/">
+<meta property="og:image" content="https://redpandapublications.com/img/site/book-on-balcony.webp">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
-
-<!-- Layout utilities. showroom.js injects markup that uses these classes, so this
-     stylesheet stays. Every colour and font in it is re-themed just below. -->
-<link rel="stylesheet" href="css/home.css">
-<!-- The 3D hardcover, the cloth weaves, the open spread and the page-turn animation. -->
-<link rel="stylesheet" href="css/book-render.css">
-<link rel="stylesheet" href="css/showroom-motion.css">
-
-<style>
-  /* ─────────────────────────────────────────────────────────────────
-     Red Panda — the Studio's purple, set in the house's own type.
-     Headings Cormorant Garamond, interface Inter (DESIGN_DIRECTION.md).
-     Flat colour throughout: no gradients, no glows, no tinted shadows.
-     ───────────────────────────────────────────────────────────────── */
-  :root{
-    --purple:#5B35E0; --purple-dark:#3D1FAD; --purple-soft:#EEE9FF; --purple-mid:#C4B5FD;
-    --coral:#FF6B47;
-    --ink:#1A1A2E; --ink-2:#4A4A6A; --ink-3:#8A8AAA;
-    --paper:#FFFFFF; --rule:#E4E1EE;
-    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-    --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-  }
-
-  /* ── Re-theme the built utility sheet ───────────────────────────── */
-  html,body,.font-sans{font-family:var(--sans) !important}
-  .font-fraunces,.font-playfair,.font-reader{font-family:var(--serif) !important}
-  .font-mono{font-family:ui-monospace,"SF Mono",Menlo,monospace !important}
-  .text-ink,.text-\[\#141414\]{color:var(--ink) !important}
-  .text-ink\/90{color:rgba(26,26,46,.9) !important}
-  .text-claret,.hover\:text-claret:hover,.group:hover .group-hover\:text-claret{color:var(--purple) !important}
-  .text-slateMuted{color:var(--ink-2) !important}
-  .text-slateMuted\/80{color:rgba(74,74,106,.8) !important}
-  .text-slateMuted\/60{color:rgba(74,74,106,.6) !important}
-  .text-pureWhite,.text-white{color:#fff !important}
-  .bg-ink,.group:hover .group-hover\:bg-claret,.bg-claret{background-color:var(--purple) !important}
-  .hover\:bg-inkHover:hover{background-color:var(--purple-dark) !important}
-  .bg-subtleSurface{background-color:#FAFAFD !important}
-  .bg-pureWhite{background-color:#fff !important}
-  .border-borderCrisp,.border-hairline,.divide-hairline>:not([hidden])~:not([hidden]),
-  .md\:divide-hairline>:not([hidden])~:not([hidden]){border-color:var(--rule) !important}
-  .border-ink,.hover\:border-ink:hover,.focus\:border-ink:focus{border-color:var(--purple) !important}
-  .border-claret,.border-claret\/50,.border-claret\/35{border-color:var(--purple-mid) !important}
-  .accent-ink{accent-color:var(--purple) !important}
-  ::selection{background:var(--purple-soft);color:var(--ink)}
-
-  /* ── Shell ──────────────────────────────────────────────────────── */
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
-       -webkit-font-smoothing:antialiased}
-  .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
-  a{color:inherit;text-decoration:none}
-  h1,h2,h3{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:-.005em;line-height:1.08}
-  .eyebrow{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.2em;
-           text-transform:uppercase;color:var(--purple)}
-  .rule{height:1px;background:var(--rule);border:0;margin:0}
-
-  /* a quiet ornament, in place of a gradient */
-  .orn{display:flex;align-items:center;gap:14px;color:var(--purple-mid);font-size:13px}
-  .orn::before,.orn::after{content:"";height:1px;background:var(--rule);flex:1}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;
-       font:600 13px/1 var(--sans);letter-spacing:.02em;padding:13px 24px;border-radius:2px;transition:.18s}
-  .btn-p{background:var(--purple);color:#fff}
-  .btn-p:hover{background:var(--purple-dark)}
-  .btn-g{background:transparent;color:var(--ink);border:1px solid var(--rule)}
-  .btn-g:hover{border-color:var(--purple);color:var(--purple)}
-  .lnk{font:600 13px var(--sans);color:var(--purple);border-bottom:1px solid var(--purple-mid);
-       padding-bottom:2px;transition:.18s}
-  .lnk:hover{border-bottom-color:var(--purple)}
-
-  /* ── Masthead ───────────────────────────────────────────────────── */
-  header.site{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:1px solid var(--rule)}
-  .hrow{display:flex;align-items:center;justify-content:space-between;height:78px}
-  .mark{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-weight:700;
-        font-size:25px;letter-spacing:.01em}
-  .glyph{width:28px;height:28px;border-radius:3px;background:var(--purple);position:relative;flex:0 0 auto}
-  .glyph::before,.glyph::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;
-       background:var(--coral);top:5px}
-  .glyph::before{left:4px} .glyph::after{right:4px}
-  .glyph i{position:absolute;inset:11px 7px 5px;background:#fff;border-radius:0 0 3px 3px}
-  nav.main{display:none;gap:30px}
-  @media(min-width:860px){nav.main{display:flex}}
-  nav.main button{background:none;border:0;cursor:pointer;padding:4px 0;color:var(--ink-2);
-       font:600 11px var(--sans);letter-spacing:.17em;text-transform:uppercase;
-       border-bottom:1.5px solid transparent;transition:.18s}
-  nav.main button:hover{color:var(--purple)}
-  nav.main button[aria-current="true"]{color:var(--purple);border-bottom-color:var(--purple)}
-  #burger{display:block;background:none;border:0;cursor:pointer;padding:8px;color:var(--ink)}
-  @media(min-width:860px){#burger{display:none}}
-  #drawer{display:none;border-top:1px solid var(--rule)}
-  #drawer.open{display:block}
-  #drawer button{display:block;width:100%;text-align:left;background:none;border:0;padding:16px 28px;
-       font:600 11px var(--sans);letter-spacing:.17em;text-transform:uppercase;
-       border-bottom:1px solid var(--rule);cursor:pointer;color:var(--ink-2)}
-
-  /* ── Hero: flat paper, no mesh ──────────────────────────────────── */
-  .hero{border-bottom:1px solid var(--rule)}
-  .hero-in{display:grid;gap:52px;padding:86px 0 90px;align-items:center}
-  @media(min-width:980px){.hero-in{grid-template-columns:1.1fr .9fr;padding:104px 0 108px}}
-  h1.big{font-size:clamp(50px,8vw,88px);font-weight:500;line-height:1.02;letter-spacing:-.015em}
-  h1.big em{font-style:italic;color:var(--purple)}
-  .hero p.lede{margin:26px 0 32px;font-family:var(--serif);font-size:22px;line-height:1.5;
-       color:var(--ink-2);max-width:34ch}
-  .hero-stage{display:flex;justify-content:center;align-items:center;min-height:330px}
-
-  /* ── Section furniture ──────────────────────────────────────────── */
-  section.band{padding:84px 0;border-bottom:1px solid var(--rule)}
-  .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;
-         margin-bottom:38px;flex-wrap:wrap}
-  .shead h2{font-size:clamp(34px,4.4vw,48px);font-weight:500}
-  .shead h2 em{font-style:italic;color:var(--purple)}
-  .pills{display:flex;flex-wrap:wrap;gap:8px}
-
-  /* ── Three marks, set as a classical three-column rule ──────────── */
-  .trio{display:grid;gap:0;border-top:1px solid var(--rule)}
-  @media(min-width:860px){.trio{grid-template-columns:repeat(3,1fr)}}
-  .mark-card{padding:34px 34px 34px 0;border-bottom:1px solid var(--rule)}
-  @media(min-width:860px){
-    .mark-card{border-bottom:0;border-right:1px solid var(--rule);padding:38px 34px}
-    .mark-card:first-child{padding-left:0}
-    .mark-card:last-child{border-right:0;padding-right:0}
-  }
-  .mark-card .n{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--purple)}
-  .mark-card h3{font-size:27px;font-weight:500;margin:10px 0 10px}
-  .mark-card p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
-
-  /* ── Services ───────────────────────────────────────────────────── */
-  .svc-grid{display:grid;gap:0;border-top:1px solid var(--rule)}
-  @media(min-width:880px){.svc-grid{grid-template-columns:1fr 1fr}}
-  .svc-card{padding:38px 0;border-bottom:1px solid var(--rule)}
-  @media(min-width:880px){
-    .svc-card{border-bottom:0;padding:40px 44px 40px 0}
-    .svc-card:last-child{border-left:1px solid var(--rule);padding:40px 0 40px 44px}
-  }
-  .svc-card .tag{display:inline-block;font:600 9.5px var(--sans);letter-spacing:.17em;
-       text-transform:uppercase;padding:4px 9px;border-radius:2px;margin-bottom:16px}
-  .tag.on{background:var(--purple);color:#fff}
-  .tag.soon{background:transparent;color:var(--ink-3);border:1px solid var(--rule)}
-  .svc-card h3{font-size:30px;font-weight:500;margin-bottom:12px}
-  .svc-card p{margin:0 0 24px;font-size:15px;line-height:1.68;color:var(--ink-2);max-width:42ch}
-
-  /* ── Reveal ─────────────────────────────────────────────────────── */
-  .rv{opacity:0;transform:translateY(14px);
-      transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
-  .rv.in{opacity:1;transform:none}
-  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
-
-  /* ── Views ──────────────────────────────────────────────────────── */
-  .site-view[hidden]{display:none}
-  .page-head{padding:72px 0 34px}
-  .page-head h2{font-size:clamp(38px,5.6vw,58px);font-weight:500}
-  .page-head h2 em{font-style:italic;color:var(--purple)}
-  .page-head p{margin:18px 0 0;color:var(--ink-2);font-family:var(--serif);font-size:20px;max-width:54ch}
-
-  /* journal */
-  .j-list{display:grid;gap:0;border-top:1px solid var(--rule)}
-  .j-card{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;
-       font-family:inherit;padding:30px 0;border-bottom:1px solid var(--rule);transition:.18s}
-  .j-card:hover h3{color:var(--purple)}
-  .j-card .ru{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}
-  .j-card h3{font-size:30px;font-weight:500;margin:12px 0 10px;transition:.18s;max-width:24ch}
-  .j-card p{margin:0;font-size:15px;line-height:1.68;color:var(--ink-2);max-width:62ch}
-  .j-card .dt{margin-top:14px;font:600 11px var(--sans);letter-spacing:.1em;
-       text-transform:uppercase;color:var(--ink-3)}
-
-  /* journal reader */
-  #reader{position:fixed;inset:0;z-index:95;display:none;background:rgba(26,26,46,.4);
-       padding:22px;overflow-y:auto}
-  #reader.open{display:block}
-  .reader-in{max-width:700px;margin:44px auto;background:#fff;border:1px solid var(--rule);
-       border-radius:2px;padding:52px 46px}
-  .reader-in h2{font-size:40px;font-weight:500;margin-bottom:12px}
-  .reader-in .body p{font-family:var(--serif);font-size:20px;line-height:1.72;
-       color:var(--ink);margin:0 0 20px}
-  #reader-close{float:right;background:none;color:var(--ink-2);border:0;
-       font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px}
-  #reader-close:hover{color:var(--purple)}
-
-  /* about */
-  .about-grid{display:grid;gap:0;border-top:1px solid var(--rule)}
-  @media(min-width:860px){.about-grid{grid-template-columns:repeat(3,1fr)}}
-  .fact{padding:32px 0;border-bottom:1px solid var(--rule)}
-  @media(min-width:860px){
-    .fact{border-bottom:0;border-right:1px solid var(--rule);padding:34px 32px}
-    .fact:first-child{padding-left:0} .fact:last-child{border-right:0;padding-right:0}
-  }
-  .fact .k{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}
-  .fact .v{font-family:var(--serif);font-size:25px;font-weight:500;margin-top:12px}
-  .fact .s{font-size:14.5px;color:var(--ink-2);margin-top:8px;line-height:1.65}
-
-  /* ── Footer ─────────────────────────────────────────────────────── */
-  footer.site{padding:70px 0 36px;border-top:1px solid var(--rule)}
-  .f-top{display:grid;gap:40px;margin-bottom:48px}
-  @media(min-width:860px){.f-top{grid-template-columns:1.5fr 1fr 1fr}}
-  .f-note{font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--ink-2);
-       max-width:34ch;margin:16px 0 0}
-  .f-col h4{font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;
-       color:var(--purple);margin:0 0 16px}
-  .f-col a,.f-col p{display:block;font-size:14px;color:var(--ink-2);margin:0 0 11px;line-height:1.55}
-  .f-col a:hover{color:var(--purple)}
-  .f-bot{border-top:1px solid var(--rule);padding-top:26px;display:flex;justify-content:space-between;
-       gap:20px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);line-height:1.75}
-  .f-bot a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
-  .f-bot a:hover{color:var(--purple)}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Tiro+Devanagari+Hindi&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Rozha+One&amp;display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  // Old addresses: the catalogue used to be a tab of this page.
+  if (/^#(books|authors)$/.test(location.hash)) location.replace('/showroom/');
+</script>
 </head>
-<body class="antialiased">
-
-<!-- ══════════════ MASTHEAD ══════════════ -->
-<header class="site">
-  <div class="wrap hrow">
-    <a href="#" class="mark" onclick="go('home');return false">Red&nbsp;Panda</a>
-    <nav class="main" id="nav">
-      <button onclick="go('books')"   data-tab="books">Books</button>
-      <button onclick="go('authors')" data-tab="authors">Authors</button>
-      <button onclick="go('journal')" data-tab="journal">Journal</button>
-      <button onclick="go('about')"   data-tab="about">About</button>
-    </nav>
-    <button id="burger" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
-        <path d="M3 6h18M3 12h18M3 18h18"/></svg>
-    </button>
-  </div>
-  <div id="drawer">
-    <button onclick="go('books')">Books</button>
-    <button onclick="go('authors')">Authors</button>
-    <button onclick="go('journal')">Journal</button>
-    <button onclick="go('about')">About</button>
-  </div>
-</header>
-
-<!-- ══════════════ HOME ══════════════ -->
-<main id="site-view-home" class="site-view">
-
-  <div class="hero">
-    <div class="wrap hero-in">
-      <div>
-        <div class="eyebrow rv">An independent press · New Delhi</div>
-        <h1 class="big rv" style="margin-top:22px">Stories worth keeping,<br><em>beautifully made.</em></h1>
-        <p class="lede rv">Fiction, poetry, ghazals, essays and translation — in English, Hindi and Urdu.</p>
-        <div class="rv">
-          <button class="btn btn-p"
-                  onclick="document.getElementById('showroom-sec').scrollIntoView({behavior:'smooth'})">
-            Browse the catalogue
-          </button>
-        </div>
-      </div>
-      <div class="hero-stage rv"><div id="hero-3d-mount"></div></div>
+<body>
+<div class="hero tint">
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="px">
+    <div class="w top">
+      <a class="nl brand" href="/">Red Panda Publications</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nl" href="/#publish">Publish</a>
+        <a class="nl" href="/red-panda-studio/">Studio</a>
+        <a class="nl" href="/showroom/">Showroom</a>
+        <a class="nl" href="/#about">About</a>
+        <a class="nl cta" href="/#submit">Submit</a>
+      </nav>
     </div>
-  </div>
-
-  <!-- Showroom — rendered by showroom.js -->
-  <section class="band" id="showroom-sec">
-    <div class="wrap">
-      <div class="shead rv">
-        <h2>The <em>Showroom</em></h2>
-        <div class="pills" id="rw-home-pills"></div>
+  </header>
+  <section class="px" id="main">
+    <div class="w in">
+      <h1>An independent press for new writing</h1>
+      <div class="sub">
+        <p class="lead">Fiction, poetry, ghazals, essays and translations from New Delhi, in English, Hindi and Urdu.</p>
+        <a class="bt swap" href="#publish">Publish with us</a>
       </div>
-      <div id="home-books-grid" class="grid gap-8"></div>
     </div>
+    <div class="shelf w" id="shelf" role="group" aria-label="Books on the shelf"></div>
   </section>
-
-  <!-- Three marks -->
-  <section class="band">
-    <div class="wrap">
-      <div class="trio">
-        <div class="mark-card rv">
-          <div class="n">i.</div><h3>Edited with patience</h3>
-          <p>Every manuscript read closely and shaped alongside its author.</p>
-        </div>
-        <div class="mark-card rv">
-          <div class="n">ii.</div><h3>Bound to endure</h3>
-          <p>Sewn signatures, archival paper, and boards made to age well.</p>
-        </div>
-        <div class="mark-card rv">
-          <div class="n">iii.</div><h3>Open to new voices</h3>
-          <p>A reading window kept open year-round, for unagented work.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Services -->
-  <section class="band" id="services" style="border-bottom:0">
-    <div class="wrap">
-      <div class="shead rv">
-        <div>
-          <div class="eyebrow">What we offer</div>
-          <h2 style="margin-top:14px">Our <em>services</em></h2>
-        </div>
-      </div>
-      <div class="svc-grid">
-        <div class="svc-card rv">
-          <span class="tag on">Available now</span>
-          <h3>Red Panda Studio</h3>
-          <p>Our own book-making workbench — typesetting, proofreading, covers and
-             print-ready files, in English, Hindi and Urdu.</p>
-          <a class="lnk" href="studio/">Open the Studio →</a>
-        </div>
-        <div class="svc-card rv">
-          <span class="tag soon">Coming soon</span>
-          <h3>AI-assisted book translation</h3>
-          <p>Whole books carried across languages with the voice intact, alongside
-             the Studio, so a translated manuscript goes straight to print.</p>
-          <span class="lnk" style="color:var(--ink-3);border-bottom-color:var(--rule);cursor:default">In development</span>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- ══════════════ BOOKS ══════════════ -->
-<section id="site-view-books" class="site-view" hidden>
-  <div class="wrap page-head">
-    <div class="eyebrow">Catalogue</div>
-    <h2 style="margin-top:14px">Complete <em>catalogue</em></h2>
-    <p>Clothbound first editions and trade paperbacks in print.</p>
-  </div>
-  <div class="wrap" style="padding-bottom:88px">
-    <div class="pills book-view-pills" id="rw-books-pills" style="margin-bottom:34px"></div>
-    <div id="full-books-grid" class="grid gap-8"></div>
-  </div>
-</section>
-
-<!-- ══════════════ AUTHORS ══════════════ -->
-<section id="site-view-authors" class="site-view" hidden>
-  <div class="wrap page-head">
-    <div class="eyebrow">House list</div>
-    <h2 style="margin-top:14px">House <em>authors</em></h2>
-    <p>Novelists, poets, essayists and translators published by Red Panda.</p>
-  </div>
-  <div class="wrap" style="padding-bottom:88px">
-    <div id="authors-roster-grid" class="grid gap-8"></div>
-  </div>
-</section>
-
-<!-- ══════════════ JOURNAL ══════════════ -->
-<section id="site-view-journal" class="site-view" hidden>
-  <div class="wrap page-head">
-    <div class="eyebrow">Writing</div>
-    <h2 style="margin-top:14px">The <em>Journal</em></h2>
-    <p>Essays on craft, translation dispatches, and long-form conversations.</p>
-  </div>
-  <div class="wrap" style="padding-bottom:88px">
-    <div class="j-list" id="journal-list"></div>
-  </div>
-</section>
-
-<!-- ══════════════ ABOUT ══════════════ -->
-<section id="site-view-about" class="site-view" hidden>
-  <div class="wrap page-head">
-    <div class="eyebrow">Who we are</div>
-    <h2 style="margin-top:14px">An independent house<br>for <em>lasting literature.</em></h2>
-    <p>Founded in New Delhi, publishing a focused annual list.</p>
-  </div>
-  <div class="wrap" style="padding-bottom:88px">
-    <div class="about-grid">
-      <div class="fact rv"><div class="k">Founded</div><div class="v">New Delhi</div>
-        <div class="s">An imprint of Al Tech Solutions.</div></div>
-      <div class="fact rv"><div class="k">The list</div><div class="v">Small, on purpose</div>
-        <div class="s">Literary fiction, poetry, ghazals, essays and translation.</div></div>
-      <div class="fact rv"><div class="k">Our view</div><div class="v">Tools serve craft</div>
-        <div class="s">We build our own, so authors keep command of their books.</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- Book detail: 360 spin and the open two-page spread -->
-<div id="monograph-modal" class="fixed inset-0 z-50 bg-ink/35 backdrop-blur-xs hidden items-center justify-center p-4 sm:p-8">
-    <div class="bg-pureWhite border border-borderCrisp rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-      
-      <!-- Modal Top Header -->
-      <div class="px-6 sm:px-10 py-5 border-b border-hairline sticky top-0 z-30 bg-white/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
-        <div class="inline-flex bg-subtleSurface p-1 rounded-lg border border-borderCrisp text-xs font-medium">
-          <button onclick="setMonographTab('3d')" id="mono-tab-3d" class="px-4 py-1.5 rounded-md bg-ink text-pureWhite font-semibold transition">360° Edition</button>
-          <button onclick="setMonographTab('read')" id="mono-tab-read" class="px-4 py-1.5 rounded-md text-slateMuted hover:text-ink transition">Open &amp; Read Excerpt</button>
-        </div>
-        <button onclick="closeMonograph()" class="text-xs font-medium text-slateMuted hover:text-ink px-2 py-1">
-          Close ✕
-        </button>
-      </div>
-
-      <!-- Modal Content -->
-      <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-pureWhite">
-        <!-- Left 7 Cols: Pure White Stage for 360° Spin OR Open Two-Page Spread -->
-        <div class="lg:col-span-7 min-h-[420px] flex flex-col items-center justify-center py-4">
-          
-          <!-- 360° Drag-to-Rotate Hardcover -->
-          <div id="mono-stage-3d" class="w-full flex flex-col items-center select-none">
-            <div id="mono-drag-zone" class="book-stage-3d py-6 px-10 cursor-grab active:cursor-grabbing">
-              <div id="mono-3d-book" class="hardcover-3d" style="transform: rotateY(-25deg) rotateX(6deg);"></div>
-            </div>
-            <div class="flex flex-wrap justify-center gap-2 mt-6 text-[11px] text-slateMuted">
-              <button onclick="spinMonographBook(-25, 6)" class="px-3 py-1 rounded-full border border-borderCrisp hover:border-ink hover:text-ink transition">Front</button>
-              <button onclick="spinMonographBook(82, 2)" class="px-3 py-1 rounded-full border border-borderCrisp hover:border-ink hover:text-ink transition">Spine</button>
-              <button onclick="spinMonographBook(-86, 2)" class="px-3 py-1 rounded-full border border-borderCrisp hover:border-ink hover:text-ink transition">Paper Edges</button>
-              <button onclick="spinMonographBook(-174, 4)" class="px-3 py-1 rounded-full border border-borderCrisp hover:border-ink hover:text-ink transition">Back &amp; ISBN</button>
-            </div>
-            <p class="text-[11px] text-slateMuted mt-2.5">Drag horizontally across the cover to inspect in 360°</p>
-          </div>
-
-          <!-- Open Curved Two-Page Excerpt Reader -->
-          <div id="mono-stage-read" class="hidden w-full flex-col items-center">
-            <div class="open-spread-shell w-full">
-              <div class="open-page-stack grid grid-cols-1 sm:grid-cols-2 min-h-[365px] overflow-hidden relative">
-                <div id="mono-flip-leaf" class="page-flip-leaf hidden spread-recto border-l border-black/10"></div>
-
-                <div class="spread-verso p-6 sm:p-7 flex flex-col justify-between border-b sm:border-b-0 border-black/10">
-                  <div class="flex justify-between font-mono text-[9px] uppercase tracking-widest text-slateMuted">
-                    <span id="mono-pnum-l">12</span><span id="mono-head-l"></span>
-                  </div>
-                  <div id="mono-body-l" class="font-reader text-[14px] leading-[1.68] text-ink/90 text-justify my-4 space-y-2.5"></div>
-                  <div class="font-mono text-[8px] text-slateMuted/60">Verso</div>
-                </div>
-
-                <div class="spread-recto p-6 sm:p-7 flex flex-col justify-between">
-                  <div class="flex justify-between font-mono text-[9px] uppercase tracking-widest text-slateMuted">
-                    <span>EXCERPT</span><span id="mono-pnum-r">13</span>
-                  </div>
-                  <div id="mono-body-r" class="font-reader text-[14px] leading-[1.68] text-ink/90 text-justify my-4 space-y-2.5"></div>
-                  <div class="font-mono text-[8px] text-slateMuted/60 text-right">Recto</div>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-4 mt-5 text-xs font-medium">
-              <button onclick="turnMonographPage(-1)" class="px-4 py-1.5 rounded-full border border-borderCrisp hover:border-ink transition">← Previous</button>
-              <span id="mono-page-stat" class="font-mono text-[11px] text-slateMuted">1 / 3</span>
-              <button onclick="turnMonographPage(1)" class="px-4 py-1.5 rounded-full bg-ink text-pureWhite hover:bg-inkHover transition">Next Page →</button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Right 5 Cols: Editorial Monograph Details & Format Selector -->
-        <div id="mono-meta-col" class="lg:col-span-5 space-y-6 border-t lg:border-t-0 lg:border-l border-hairline pt-6 lg:pt-0 lg:pl-8"></div>
-      </div>
-    </div>
-  </div>
-
-<!-- Journal reader -->
-<div id="reader" onclick="if(event.target===this)closeReader()">
-  <div class="reader-in">
-    <button id="reader-close" onclick="closeReader()">Close ✕</button>
-    <div class="eyebrow" id="reader-rubric"></div>
-    <h2 id="reader-title" style="margin-top:14px"></h2>
-    <div id="reader-date" style="color:var(--ink-3);font:600 11px Inter,sans-serif;
-         letter-spacing:.1em;text-transform:uppercase;margin-bottom:30px"></div>
-    <div class="body" id="reader-body"></div>
-  </div>
+  <div class="ledge"></div>
 </div>
 
-<!-- ══════════════ FOOTER ══════════════ -->
-<footer class="site">
-  <div class="wrap">
-    <div class="f-top">
-      <div>
-        <div class="mark"><span class="glyph"><i></i></span> Red&nbsp;Panda</div>
-        <p class="f-note">An independent literary press in New Delhi, publishing stories worth keeping.</p>
-      </div>
-      <div class="f-col">
-        <h4>Read</h4>
-        <a href="#" onclick="go('books');return false">Books</a>
-        <a href="#" onclick="go('authors');return false">Authors</a>
-        <a href="#" onclick="go('journal');return false">Journal</a>
-        <a href="#" onclick="go('about');return false">About</a>
-      </div>
-      <div class="f-col">
-        <h4>The house</h4>
-        <a href="#services" onclick="go('home');setTimeout(function(){document.getElementById('services').scrollIntoView({behavior:'smooth'})},60);return false">Services</a>
-        <p style="margin-top:16px">Editorial Desk<br>Connaught Place, New Delhi 110001</p>
-        <p>Reading window: open year-round for unagented work.</p>
+<section class="strip cream sec">
+  <div class="px">
+    <div class="w strip-head">
+      <h2 data-in="0">Page by page, India has always made beautiful books</h2>
+      <p>These were painted for albums and manuscripts, some of them four hundred years ago. We work in the same tradition, with newer tools.</p>
+    </div>
+  </div>
+  <div class="marquee">
+    <figure class="pt"><img src="/img/site/art-kamod-ragini.webp" alt="Kamod Ragini, about 1670–1690" width="760" height="1019" loading="lazy"><figcaption><span>Kamod Ragini, about 1670–1690</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-young-woman.webp" alt="Head of a young woman, about 1620" width="760" height="1298" loading="lazy"><figcaption><span>Head of a young woman, about 1620</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-book-of-dreams.webp" alt="A page from a Book of Dreams, about 1720" width="760" height="957" loading="lazy"><figcaption><span>A page from a Book of Dreams, about 1720</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-vilaval-ragini.webp" alt="Vilaval Ragini, about 1680" width="760" height="1129" loading="lazy"><figcaption><span>Vilaval Ragini, about 1680</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-birds-at-baran.webp" alt="Birds at Baran, late 1500s" width="760" height="1368" loading="lazy"><figcaption><span>Birds at Baran, late 1500s</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-kaccheli-ragini.webp" alt="Kaccheli Ragini, about 1710" width="760" height="824" loading="lazy"><figcaption><span>Kaccheli Ragini, about 1710</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-summer-month.webp" alt="A summer month, about 1750" width="760" height="1194" loading="lazy"><figcaption><span>A summer month, about 1750</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-dhanasri-ragini.webp" alt="Dhanasri Ragini, about 1680" width="760" height="987" loading="lazy"><figcaption><span>Dhanasri Ragini, about 1680</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-garden-gathering.webp" alt="A garden gathering, mid 1700s" width="760" height="1106" loading="lazy"><figcaption><span>A garden gathering, mid 1700s</span></figcaption></figure>
+  </div>
+  <div class="px"><div class="w strip-foot"><button type="button" class="nl" id="play">Pause movement</button></div></div>
+</section>
+
+<section class="list tint sec px" id="list">
+  <div class="w split">
+    <div class="wide">
+      <h2 data-in="0">What we publish</h2>
+      <div role="group" aria-label="Kinds of books">
+        <button type="button" class="kind" aria-pressed="true" data-bg="#F6D34B" data-fg="#3A1206"><b>Fiction</b><span>Novels and short stories</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#1B2C44" data-fg="#FFD9E2"><b>Poetry and ghazals</b><span>Ghazal, nazm, kavita and free verse</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#F39B6D" data-fg="#12304A"><b>Essays</b><span>Essays and other non-fiction</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#B3221B" data-fg="#ffffff"><b>Translations</b><span>Books carried between languages</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#5B35E0" data-fg="#ffffff"><b>Red Panda Classics</b><span>Older books, newly typeset</span></button>
       </div>
     </div>
-    <div class="f-bot">
-      <div>© <span id="yr"></span> Red Panda Publications. An imprint of Al Tech Solutions, New Delhi.</div>
-      <div style="max-width:62ch">
-        Red Panda Studio's spelling check uses
-        <a href="https://github.com/shreeshrii/hindi-hunspell">Hindi Hunspell</a> by ShreeDevi Kumar (GPL v3),
-        the <a href="http://wordlist.aspell.net/">SCOWL</a> English word lists, and
-        <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (CC BY-SA 4.0).
-        With thanks.
+    <div class="arch" data-in="120">
+      <img class="fade on" src="/img/site/art-summer-month.webp" alt="" width="760" height="1194" loading="lazy" style="object-position:50% 100%">
+      <img class="fade" src="/img/site/art-young-woman.webp" alt="" width="760" height="1298" loading="lazy" style="object-position:50% 70%">
+      <img class="fade" src="/img/site/art-birds-at-baran.webp" alt="" width="760" height="1368" loading="lazy" style="object-position:50% 30%">
+      <img class="fade" src="/img/site/art-book-of-dreams.webp" alt="" width="760" height="957" loading="lazy" style="object-position:50% 0%">
+      <img class="fade" src="/img/site/art-books.webp" alt="" width="760" height="1206" loading="lazy" style="object-position:50% 50%">
+    </div>
+  </div>
+</section>
+
+<section class="sec px" id="publish">
+  <div class="w">
+    <h2 class="gap" data-in="0">Two ways to publish</h2>
+    <div class="ways">
+      <article class="way red" data-in="0">
+        <div class="ph"><img src="/img/site/book-in-hands.webp" alt="A reader holding Letters to a Peacock, a sample book" width="1000" height="1250" loading="lazy"></div>
+        <div class="tx">
+          <h3>With the house</h3>
+          <p>Send your manuscript to our editors to be considered for the Red Panda list.</p>
+          <ul class="plain"><li>Fiction, poetry, essays and translations</li><li>Expert editing in all Indian languages</li><li>Submissions open all year</li></ul>
+          <a class="bt white" href="#submit">Submit a manuscript</a>
+        </div>
+      </article>
+      <article class="way self" data-in="120">
+        <div class="ph"><img src="/img/site/book-on-balcony.webp" alt="The Patient King, a sample book, on a balcony beside a glass of chai" width="1000" height="1250" loading="lazy"></div>
+        <div class="tx">
+          <h3>By yourself</h3>
+          <p>Use Red Panda Studio to make the book, then print and sell it on your own terms.</p>
+          <ul class="plain"><li>You choose the page size, cover and paper</li><li>You keep your rights</li><li>Publish under your own name or imprint</li></ul>
+          <a class="bt dark" href="/red-panda-studio/">See the Studio</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="purple sec px" id="studio">
+  <div class="w">
+    <div class="split">
+      <div class="stack">
+        <h2 data-in="0">Make your own book with Red Panda Studio</h2>
+        <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. It works in your browser, for prose and poetry in English, Hindi and Urdu.</p>
+        <div class="row">
+          <a class="bt" href="/red-panda-studio/">See everything it does</a>
+          <a class="bt line" href="#plans">See the prices</a>
+        </div>
+      </div>
+      <div data-in="120"><img class="shot" src="/img/site/studio-typeset.webp" alt="The Typeset step in Red Panda Studio, with page size, paper and density choices" width="1620" height="960" loading="lazy"></div>
+    </div>
+    <div id="plans"><div class="plans">
+      <article class="plan" data-in="0">
+        <h3>Standard</h3>
+        <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
+        <ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, or a free photo</li><li>Files for your printer, Amazon KDP and Kindle</li><li>Mockups and social pictures</li></ul>
+        <a class="bt dark" href="mailto:altechsolution.official@gmail.com?subject=Studio%20access%3A%20Standard%20plan">Get Standard</a>
+      </article>
+      <article class="plan up" data-in="100">
+        <h3>Upgraded</h3>
+        <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
+        <ul class="ticks"><li>Everything in Standard</li><li><b>AI proofreading.</b> Suggestions on grammar, wrong words and missing words, for you to accept or refuse</li><li><b>AI cover pictures.</b> A picture made for your cover from your description</li></ul>
+        <p class="note">Write to us first, and we set up the AI tools for your book.</p>
+        <a class="bt dark" href="mailto:altechsolution.official@gmail.com?subject=Question%20about%20the%20Upgraded%20plan">Ask about Upgraded</a>
+      </article>
+    </div></div>
+    <ol class="steps">
+      <li data-in="0"><h3>1. Upload</h3><p>Bring a Word, plain text or EPUB file. It finds your chapters or poems.</p></li>
+      <li data-in="80"><h3>2. Typeset</h3><p>Pick the page size, spacing and paper. The pages are laid out for you.</p></li>
+      <li data-in="160"><h3>3. Proof</h3><p>See spelling and punctuation slips, then keep or change each one.</p></li>
+      <li data-in="240"><h3>4. Publishing details</h3><p>Your copyright page, contents and barcode are made from what you fill in.</p></li>
+      <li data-in="0"><h3>5. Cover</h3><p>Front, spine and back, with the spine sized to your page count.</p></li>
+      <li data-in="80"><h3>6. Review</h3><p>Turn the pages exactly as they will print, and fix anything you spot.</p></li>
+      <li data-in="160"><h3>7. Download</h3><p>One zip with files for your printer, Amazon KDP and Kindle, plus pictures to promote the book.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="services cream sec px" id="services">
+  <div class="w">
+    <h2 class="gap" data-in="0">One house, start to finish</h2>
+    <ul class="cards">
+      <li class="card red" data-in="0"><h3>Manuscript submissions</h3><div><p>Send us your book at any time. Our reading window is open all year.</p></div></li>
+      <li class="card purple" data-in="90"><h3>Editing and proofreading</h3><div><p>Editors who are experts in your subject edit and proofread your book, in all Indian languages.</p></div></li>
+      <li class="card yellow" data-in="180"><h3>AI-generated content</h3><div><p>Tell us what you need and we create it for you, using premium AI models.</p></div></li>
+      <li class="card green" data-in="0"><h3>Printing and selling</h3><div><p>We publish your book and list it on Amazon.</p></div></li>
+      <li class="card pink" data-in="90"><h3>Red Panda Studio</h3><div><p>Our own book-making tool, for authors who want to make the whole book themselves.</p></div></li>
+      <li class="card navy" data-in="180"><h3>AI-assisted translation</h3><div><div class="tag">In development</div><p>Whole books carried from one language to another, then sent straight to the Studio.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="about green" id="about">
+  <div class="court"><img src="/img/site/art-poet-at-court.webp" alt="A Mughal court scene: the poet Sundar Das stands before Emperor Shah Jahan" width="1449" height="925" loading="lazy"></div>
+  <div class="px">
+    <div class="w in">
+      <p class="cap small">The poet Sundar Das before Emperor Shah Jahan, from a poetry manuscript, about 1750–1760</p>
+      <div class="split">
+        <div>
+          <h2 data-in="0">From New Delhi, for every Indian language</h2>
+          <p class="lead">Red Panda is an independent press in New Delhi. We publish our own list and give other writers the tools to publish theirs.</p>
+        </div>
+        <div class="facts">
+          <div><h3>Chosen with care</h3><p>A focused list each year, each book considered by our editors.</p></div>
+          <div><h3>Tools serve craft</h3><p>We build our own tools, so authors keep command of their books.</p></div>
+          <div><h3>Your book is yours</h3><p>Using the Studio gives Red Panda no ownership of your book or its cover.</p></div>
+          <div><h3>Open to new voices</h3><p>The reading window never closes.</p></div>
+        </div>
       </div>
     </div>
   </div>
+</section>
+
+<section class="book pink sec px" id="hero-book">
+  <div class="w split">
+    <div class="wide stack">
+      <p class="soon">Coming soon from Red Panda</p>
+      <h2 lang="hi" data-in="0">मुहब्बत की 100&nbsp;ग़ज़लें</h2>
+      <p class="lead">A hundred love ghazals by 49 poets, from Wali Dakni to Jigar Moradabadi, in Devanagari.</p>
+      <div class="verses" lang="hi">
+        <blockquote class="on"><p>पत्ता पत्ता बूटा बूटा हाल हमारा जाने है<br>जाने न जाने गुल ही न जाने बाग़ तो सारा जाने है</p><footer>मीर तक़ी मीर</footer></blockquote>
+        <blockquote><p>दिल-ए-नादाँ तुझे हुआ क्या है<br>आख़िर इस दर्द की दवा क्या है</p><footer>मिर्ज़ा ग़ालिब</footer></blockquote>
+        <blockquote><p>तुम मिरे पास होते हो गोया<br>जब कोई दूसरा नहीं होता</p><footer>मोमिन ख़ाँ मोमिन</footer></blockquote>
+      </div>
+    </div>
+    <div class="cover">
+      <div data-in="120"><img class="float" src="/img/site/hero-book-ghazlein.webp" alt="Sample cover of Muhabbat ki 100 Ghazlein: a woman holding flower garlands between two trees, with peacocks" width="900" height="1066" loading="lazy"></div>
+      <p class="small">Sample cover</p>
+    </div>
+  </div>
+</section>
+
+<section class="purple sec px" id="submit">
+  <div class="w ask">
+    <div>
+      <h2 data-in="0">Your book could be next</h2>
+      <p class="lead">We read all year. Write to <a href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a> with your name, the language and what the book is about.</p>
+    </div>
+    <a class="bt" href="mailto:altechsolution.official@gmail.com?subject=Manuscript">Email your manuscript</a>
+  </div>
+</section>
+
+<footer class="foot px">
+  <div class="w">
+    <div class="cols">
+      <div>
+        <div class="brand">Red Panda Publications</div>
+        <p>An independent press and an imprint of Al Tech Solutions.</p>
+        <address>C1, Okhla Vihar,<br>New Delhi 110025</address>
+      </div>
+      <div>
+        <h2>For authors</h2>
+        <a class="nl" href="/#publish">Publish with us</a>
+        <a class="nl" href="/red-panda-studio/">Red Panda Studio</a>
+        <a class="nl" href="/#submit">Submit a manuscript</a>
+      </div>
+      <div>
+        <h2>For readers</h2>
+        <a class="nl" href="/showroom/">Showroom</a>
+        <a class="nl" href="/#about">About the house</a>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <a class="nl" href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a>
+      </div>
+    </div>
+    <p class="fine">Paintings: National Museum of Asian Art, Smithsonian Institution (CC0).</p>
+    <p class="fine">Red Panda Studio's spelling check uses <a href="https://github.com/shreeshrii/hindi-hunspell">Hindi Hunspell</a> by ShreeDevi Kumar (GPL v3), the <a href="http://wordlist.aspell.net/">SCOWL</a> English word lists, and <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (CC BY-SA 4.0). With thanks.</p>
+  </div>
 </footer>
-
-<script>
-  /* ── Journal entries (carried over unchanged) ────────────────────── */
-  const JOURNAL_ENTRIES = [
-      {
-        rubric: 'Conversation · A. Khan',
-        date: 'Autumn Issue',
-        title: 'Walking the Forgotten Salt Corridors of Ladakh',
-        summary: 'How nineteenth-century customs ledgers and winter caravan songs shaped the architecture of The Salt Roads.',
-        body: `<p>Long before asphalt connected the western passes to the plains, salt caravans kept their own calendar—measured by thawed fords, high pastures, and customs houses where brass seals were warmed over apricot-wood charcoal.</p><p>While researching <em>The Salt Roads</em>, I spent two winters reading surviving toll registers. Between columns of weight and tariff, clerks occasionally jotted a quiet sentence in the margin: an early snowfall, an unclaimed mule, or a boat arriving after curfew. Fiction lives inside those margins.</p>`
-      },
-      {
-        rubric: 'On Craft · T. Iyer',
-        date: 'Typography Dispatch',
-        title: 'Why the Margin of a Printed Page Helps Us Think',
-        summary: 'Notes on generous white space, quiet mechanical tools, and why enduring books resist hurry.',
-        body: `<p>A generous inner gutter and outer margin are not wasted paper; they are acoustic insulation for the reader’s eye. When type is crowded to the trim edge, prose feels breathless and transactional.</p><p>Whether in an old letterpress workshop or a modern digital typesetter like Red Panda Studio, good bookmaking begins with proportion—giving every paragraph room to breathe.</p>`
-      },
-      {
-        rubric: 'Translation Note · Z. Siddiqui',
-        date: 'Poetics',
-        title: 'Carrying the Radif Across Two Scripts',
-        summary: 'On translating the refrain of an Urdu ghazal into English without losing its hush and return.',
-        body: `<p>In a classical ghazal, the refrain—the <em>radif</em>—is not a decorative echo at the end of a couplet; it is the gravitational centre toward which two seemingly unrelated images bend.</p><p>Set en face on crisp archival paper, two scripts converse across the gutter, allowing the reader’s eye to rest in the silence between languages.</p>`
-      }
-    ];
-
-  /* ── View router ─────────────────────────────────────────────────── */
-  function go(tab){
-    document.querySelectorAll('.site-view').forEach(v => v.hidden = true);
-    const v = document.getElementById('site-view-' + tab);
-    if (v) v.hidden = false;
-    document.querySelectorAll('#nav button').forEach(b =>
-      b.setAttribute('aria-current', String(b.dataset.tab === tab)));
-    document.getElementById('drawer').classList.remove('open');
-    window.scrollTo({top:0, behavior:'instant'});
-    if (history.replaceState) history.replaceState(null,'', tab === 'home' ? location.pathname : '#'+tab);
-    reveal();
-  }
-  document.getElementById('burger').onclick = () =>
-    document.getElementById('drawer').classList.toggle('open');
-
-  /* ── Journal ─────────────────────────────────────────────────────── */
-  document.getElementById('journal-list').innerHTML = JOURNAL_ENTRIES.map((j,i) => `
-    <button class="j-card" onclick="openReader(${i})">
-      <div class="ru">${j.rubric}</div>
-      <h3>${j.title}</h3>
-      <p>${j.summary}</p>
-      <div class="dt">${j.date}</div>
-    </button>`).join('');
-
-  function openReader(i){
-    const j = JOURNAL_ENTRIES[i] || JOURNAL_ENTRIES[0];
-    document.getElementById('reader-rubric').textContent = j.rubric;
-    document.getElementById('reader-title').textContent  = j.title;
-    document.getElementById('reader-date').textContent   = j.date;
-    document.getElementById('reader-body').innerHTML =
-      String(j.body).split(/\n{2,}/).map(p => `<p>${p.trim()}</p>`).join('');
-    document.getElementById('reader').classList.add('open');
-    document.documentElement.style.overflow = 'hidden';
-  }
-  function closeReader(){
-    document.getElementById('reader').classList.remove('open');
-    document.documentElement.style.overflow = '';
-  }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
-
-  /* ── Reveal on scroll ────────────────────────────────────────────── */
-  let io;
-  function reveal(){
-    if (!('IntersectionObserver' in window)) {
-      document.querySelectorAll('.rv').forEach(el => el.classList.add('in')); return;
-    }
-    io = io || new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    document.querySelectorAll('.rv:not(.in)').forEach((el,i) => {
-      el.style.transitionDelay = Math.min(i,5) * 70 + 'ms';
-      io.observe(el);
-    });
-  }
-
-  document.getElementById('yr').textContent = new Date().getFullYear();
-  reveal();
-  const start = (location.hash || '').replace('#','');
-  if (['books','authors','journal','about'].includes(start)) go(start);
-</script>
-
-<!-- The book renderer must be defined before showroom.js wraps it. -->
-<script src="book-render.js"></script>
-<script src="showroom-data.js"></script>
-<script src="showroom.js"></script>
-<script src="showroom-motion.js"></script>
+<script src="/js/sample-books.js"></script>
+<script src="/js/site.js"></script>
 </body>
 </html>
