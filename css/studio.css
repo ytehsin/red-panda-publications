@@ -253,7 +253,6 @@ div.ready .bt { margin-top: 24px; min-height: 50px; padding-inline: 26px; font-s
 .info-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 760px; }
 .info-card { padding: 14px 18px; border-radius: 14px; background: var(--cream); color: #5D3B22; font-size: 13px; }
 .info-card b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
-.glossary-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--soft); }
 .gt-title, .matter-name { font-weight: 700; }
 .gt-desc, .matter-desc { font-size: 13px; line-height: 1.45; color: var(--mute); }
 .toggle-switch { position: relative; flex: none; width: 44px; height: 24px; border: 0; border-radius: 12px; background: #94806A; transition: background-color .2s; }

@@ -209,6 +209,7 @@
     var q = new URLSearchParams({ choice: c });
     if (body.title) q.set('title', body.title);
     if (body.author) q.set('author', body.author);
+    if (body.trim) q.set('trim', body.trim);
     var key = q.toString() + '|' + (coverState.stockPhotoId || '') + '|' + (coverState.imgFile || '');
     if (key === coverKey && coverUrl) return;
     var url = await picture('/api/sessions/' + sid() + '/cover-preview?' + q);
