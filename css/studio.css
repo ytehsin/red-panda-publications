@@ -415,6 +415,45 @@ label.matter-content-label { display: block; }
 #coverSearchGrid > span { grid-column: 1 / -1; }
 #coverSearchAttrib { margin-top: 8px; font-size: 13px; }
 #coverSearchAttrib a { color: var(--dark); }
+
+/* Pictures inside the book (pictures.js) */
+.pic-note { max-width: none; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #4A2A08; }
+.pic-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.pic { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 14px; background: var(--soft); scroll-margin: 90px; }
+.pic > img { width: 112px; max-height: 150px; object-fit: contain; border-radius: 6px; }
+.pic-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.pic-main p { max-width: none; }
+.pic-where { font-weight: 600; overflow-wrap: anywhere; }
+.pic-look { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.pic-look select { flex: 1 1 210px; min-width: 0; max-width: 100%; width: auto; }
+.pic-size { flex: 1 1 170px; display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
+.pic-size input { flex: 1; min-width: 0; accent-color: var(--dark); }
+.pic-mm { font-size: 13px; color: var(--mute); }
+.pic-acts { display: flex; gap: 20px; }
+.pic-acts button { min-height: 32px; }
+.pic-add { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+#picAdd:disabled, #picFind:disabled { opacity: .45; cursor: default; }
+#picSearch { margin-top: 12px; }
+#picAttrib { margin-top: 8px; font-size: 13px; }
+#picAttrib a { color: var(--dark); }
+.pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; max-height: 320px; margin-top: 12px; overflow-y: auto; }
+.pic-grid > span { grid-column: 1 / -1; }
+.pic-photo { aspect-ratio: 1; border: 0; border-radius: 8px; overflow: hidden; }
+.pic-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pp { width: min(660px, calc(100vw - 24px)); }
+.pp[open] { display: flex; flex-direction: column; max-height: min(820px, calc(100dvh - 24px)); }
+.pp-top { display: grid; gap: 12px; }
+.pp-text { flex: 1; min-height: 0; margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: #FFFDF6; box-shadow: inset 0 0 0 2px var(--line); overflow-y: auto; }
+.pp-text h3 { font-size: 17px; }
+.pp-text p { max-width: none; margin: 0; font: 400 15px/1.6 Newsreader, var(--deva), var(--nasta), serif; }
+.pp-text p.subheading { font-weight: 700; } .pp-text p.scene_break { text-align: center; }
+.pp-gap { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; border: 0; background: none; color: var(--mute); font-size: 13px; font-weight: 600; }
+.pp-gap::before, .pp-gap::after { content: ""; flex: 1; border-top: 2px dashed #D9C496; }
+.pp-gap:hover, .pp-gap:focus-visible { color: var(--brown); }
+.pp-gap:hover::before, .pp-gap:hover::after { border-color: var(--brown); }
+.pp-now, .pp-pic { display: flex; align-items: center; gap: 12px; margin: 8px 0; padding: 8px; border-radius: 10px; background: var(--soft); }
+.pp-now { background: var(--yellow); color: var(--brown); }
+.pp-now img, .pp-pic img { width: 64px; max-height: 64px; object-fit: contain; }
 .cover-preview-bar { display: flex; width: min(100%, 300px); filter: drop-shadow(0 24px 26px rgba(14, 59, 51, .36)); }
 .cover-preview-spine { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; padding: 14px 0; writing-mode: vertical-rl; border-radius: 3px 0 0 3px; overflow: hidden; box-shadow: inset -3px 0 5px rgba(0, 0, 0, .16); }
 .cover-preview-spine span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 700; }
@@ -639,6 +678,10 @@ label.matter-content-label { display: block; }
   .step-nav, .split .step-nav { margin-inline: -18px; padding-inline: 18px; }
   #pageSizeCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-row { grid-template-columns: minmax(0, 1fr); }
+  .pic { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .pic > img { width: 72px; }
+  .pp { padding: 18px; }
+  .pp-text { padding: 12px 14px; }
   .file-info { gap: 12px; }
   .qa-all-actions > button { flex: 1 1 auto; }
   .qa-issue-body { padding: 16px; }
