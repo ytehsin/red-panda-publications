@@ -350,7 +350,7 @@
         if (saving) await saving;
         kept = false;
         var r = await Studio.call('/api/draft', { method: 'DELETE' }).catch(function () { return null; });
-        if (r && r.ok) { forget(); showToast('Draft deleted', 'Nothing of it is kept on our server.'); return; }
+        if (r && r.ok) { forget(); showToast('Draft deleted', 'The saved copy is gone from our server.'); return; }
         kept = true; paint();
         showToast('Not deleted', 'The Studio did not answer. Try again in a minute.');
       }], ['Keep it', null, true]]

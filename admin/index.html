@@ -409,7 +409,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
         return (sec.title ? '<h4>' + esc(sec.title) + '</h4>' : '') + sec.paragraphs.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       }).join('') + '</div>';
     } else {
-      html += '<p class="small muted">' + (b.manuscript_kept ? 'The kept copy could not be read.' : 'Not kept. The text is visible only while the author is working; manuscripts are kept afterwards only when RW_KEEP_MANUSCRIPTS is on.') + '</p>';
+      html += '<p class="small muted">' + (b.manuscript_kept ? 'The kept copy could not be read.' : b.state === 'saved' ? 'The author saved this book to finish later. The text is visible here only while they are working on it.' : 'Not kept. The text is visible only while the author is working; manuscripts are kept afterwards only when RW_KEEP_MANUSCRIPTS is on.') + '</p>';
     }
     $('dlg-body').innerHTML = html;
     var dl = $('dl-ms');
