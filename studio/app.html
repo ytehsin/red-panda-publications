@@ -45,6 +45,7 @@
     </ol>
     <div class="plank steps"></div>
     <p class="progress-label" id="progressLabel" role="status">Step 1 of 7</p>
+    <details class="tip" id="stepTip"><summary>About this step</summary><p id="stepTipText"></p></details>
     <dl class="facts">
       <div><dt>Type</dt><dd id="tipType">—</dd></div>
       <div><dt>Language</dt><dd id="tipLang">—</dd></div>
@@ -726,7 +727,7 @@
         <div class="pad">
           <h2>What’s in your zip</h2>
           <div class="files" id="downloadAssetGrid">
-            <article class="file" id="dl-pdf" style="--b:#EEE9FF">
+            <article class="file" id="dl-pdf" style="--b:#FFF3D6">
               <div aria-hidden="true"><div class="leaves"><i></i><i></i></div></div>
               <h3>Print-ready PDF<span id="dl-pdf-status"><span class="dl-pill">Not made yet</span></span></h3>
               <p>Complete book, printer files and the Amazon KDP paperback</p>
@@ -741,12 +742,12 @@
               <h3>3D mockups<span id="dl-mockup-status"><span class="dl-pill">Not made yet</span></span></h3>
               <p>Six angles on a table, as JPG and transparent PNG</p>
             </article>
-            <article class="file" id="dl-scenes" style="--b:#EEE9FF">
+            <article class="file" id="dl-scenes" style="--b:#BFE3DC">
               <div aria-hidden="true"><img src="/img/site/open-book.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><span class="example">Example</span></div>
               <h3>Book in real settings<span id="dl-scenes-status"><span class="dl-pill">Not made yet</span></span></h3>
               <p>Open on a table at your own pages, held in hands, and on a balcony</p>
             </article>
-            <article class="file" id="dl-social" style="--b:#5B35E0">
+            <article class="file" id="dl-social" style="--b:#D8361F">
               <div aria-hidden="true"><div class="cut" style="width:84px;height:84px"><div class="art" data-cover style="width:84px;aspect-ratio:var(--ratio,.647);"></div></div><div class="cut" style="width:66px;height:118px"><div class="art" data-cover style="width:78px;aspect-ratio:var(--ratio,.647);margin-left:-6px"></div></div><div class="cut extra" style="width:104px;height:58px;display:grid;place-items:center"><div class="art" data-cover style="width:34px;aspect-ratio:var(--ratio,.647);"></div></div></div>
               <h3>Social images<span id="dl-social-status"><span class="dl-pill">Not made yet</span></span></h3>
               <p>Square, story, wide banner and thumbnail</p>
@@ -788,11 +789,6 @@
     5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
     6: "Check the first and last pages carefully - these are what readers see first on Amazon.",
     7: "The zip has the print-ready interior and cover, an EPUB, the KDP files, cover images, mockups, photos of your book in real settings and Amazon A+ images."
-  };
-
-  var stepLabels = {
-    1: "Step 1 - Upload", 2: "Step 2 - Typeset", 3: "Step 3 - Proof",
-    4: "Step 4 - Publishing", 5: "Step 5 - Cover", 6: "Step 6 - Review", 7: "Step 7 - Download"
   };
 
   // HTML-escape helper used by stock photo grid and other dynamic HTML
@@ -957,10 +953,8 @@
     if (n === 7) { initDownloadPanel(); }
     if (window.RWLook) RWLook.step(n);
 
-    // show toast after short delay
-    setTimeout(function() {
-      showToast(stepLabels[n], tips[n]);
-    }, 400);
+    document.getElementById('stepTipText').textContent = tips[n];
+    refreshTipFacts();
   }
 
   function toggleGlossary() {
@@ -972,8 +966,9 @@
       : 'Word meanings off. You can turn this on again at any time.');
   }
 
-  // show first toast on load
-  if (location.hash !== '#draft') setTimeout(function() { showToast(stepLabels[1], tips[1]); }, 800);
+  // The tip sits under the steps, never over the page. On a phone it opens on a tap.
+  document.getElementById('stepTipText').textContent = tips[1];
+  document.getElementById('stepTip').open = window.innerWidth > 820;
 
   // ── UPLOAD ──────────────────────────────────
   function simulateUpload() {
@@ -1269,12 +1264,6 @@
     if (!g) return;
     g.ids.forEach(function (id) { qaChoices[id] = choice; });
     qaMarkRow(rowId, choice);
-    if (choice === 'change') {
-      showToast(g.count > 1 ? g.count + ' places will be changed' : 'Will be changed',
-                'Applied when you build the book.');
-    } else {
-      showToast('Left as you wrote it', 'Your text stays as it is.');
-    }
   }
 
   function acceptAllQA() {
@@ -1334,7 +1323,6 @@
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     typeset[key] = val;
-    showToast('Typeset updated', el.querySelector('.sel-card-title').textContent + ' chosen.');
     if (window.RWLook) RWLook.page();
   }
 
@@ -1342,14 +1330,12 @@
     document.querySelectorAll('#fontList .font-row').forEach(function(r){ r.classList.remove('selected'); });
     el.classList.add('selected');
     typeset.font = name;
-    showToast('Font selected', name + ' chosen for this book.');
     if (window.RWLook) RWLook.page();
   }
 
   function adjustSher(delta) {
     typeset.sher = Math.min(10, Math.max(4, typeset.sher + delta));
     document.getElementById('sherVal').textContent = typeset.sher;
-    showToast('Sher per page', typeset.sher + ' sher per page. This changes the page count.');
     if (window.RWLook) RWLook.page();
   }
 
