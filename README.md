@@ -47,5 +47,6 @@ panel (`featured_slug`) stands open at the start of the shelf.
 ## Pictures
 
 The paintings are from the Smithsonian's National Museum of Asian Art (CC0). `book-in-hands.webp`
-and `book-on-balcony.webp` use the Studio's AI-made scenes from Canva: check the licence before
-using them elsewhere.
+and `book-on-balcony.webp` use the Studio's AI-made scenes from Canva. Canva's AI Product
+Terms (30 November 2026) allow commercial use but not passing AI pictures off as human-made, so the
+footers of the pages that show them say how they were made. Keep that line while the photos are there.
