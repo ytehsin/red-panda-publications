@@ -8,7 +8,10 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 
 | Path | What |
 |---|---|
-| `/` (`index.html`, `showroom.js`, `showroom-data.js`, `covers/`) | Landing page and showroom |
+| `/` (`index.html`) | Homepage |
+| `/showroom/` | Books. Lists books published from the Studio (`showroom-data.js`, `covers/`) first, then the sample books in `js/sample-books.js` |
+| `/red-panda-studio/` | What the Studio does, its price and how to get access |
+| `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those three pages. Written by hand, no build step. The header and footer are repeated in each page: change all three |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
 | `/studio/drafts.js` | Save draft: keeps the book on the engine once the author agrees, and opens it again with the same code on any device |
@@ -33,3 +36,18 @@ features are on. On the free plan it sleeps when idle and takes about a minute t
 The pages listed in `tools/build-css.js` get a small CSS file each in `css/`, built with Tailwind
 from `tools/tailwind/*.config.js`. After changing classes in one of them, run
 `npm install && npm run css` and commit the built files. Node is used only for this.
+
+## Sample books
+
+The books in `js/sample-books.js` are placeholders. When the first real books are out, empty that
+list. The old samples still in `showroom-data.js` are skipped by the showroom (`OLD_SAMPLES` in
+`js/site.js`); every other published book in that file is shown,
+first in the showroom and first on the homepage shelf. The book ticked "homepage" in the admin
+panel (`featured_slug`) stands open at the start of the shelf.
+
+## Pictures
+
+The paintings are from the Smithsonian's National Museum of Asian Art (CC0). `book-in-hands.webp`
+and `book-on-balcony.webp` use the Studio's AI-made scenes from Canva. Canva's AI Product
+Terms (30 November 2026) allow commercial use but not passing AI pictures off as human-made, so the
+footers of the pages that show them say how they were made. Keep that line while the photos are there.
