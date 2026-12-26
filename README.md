@@ -11,6 +11,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/` (`index.html`, `showroom.js`, `showroom-data.js`, `covers/`) | Landing page and showroom |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
+| `/studio/drafts.js` | Save draft: keeps the book on the engine once the author agrees, and opens it again with the same code on any device |
 | `/studio/colouring.html` | Colouring-book maker |
 | `/studio/proofread.html`, `index-maker.html`, `cover-picker.html` | Sample-book tools (the old `make.html` and `classic.html` screens were retired on 19 Dec 2026 and redirect to `/studio/`) |
 | `/admin/` | Owner page: invite codes |

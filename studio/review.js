@@ -172,6 +172,7 @@
       panel();
     },
     paint: paint,
+    get: function () { return copy(F); },
     set: function (f) { F = copy(f); refresh(); },
     reset: function () { F = blank(); scope = 'book'; sel = null; },
     apply: function (body) { if (changed()) body.formatting = copy(F); }
