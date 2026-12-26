@@ -14,6 +14,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those three pages. Written by hand, no build step. The header and footer are repeated in each page: change all three |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
+| `/studio/drafts.js` | Save draft: keeps the book on the engine once the author agrees, and opens it again with the same code on any device |
 | `/studio/colouring.html` | Colouring-book maker |
 | `/studio/proofread.html`, `index-maker.html`, `cover-picker.html` | Sample-book tools (the old `make.html` and `classic.html` screens were retired on 19 Dec 2026 and redirect to `/studio/`) |
 | `/admin/` | Owner page: invite codes |

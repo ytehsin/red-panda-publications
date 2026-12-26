@@ -408,6 +408,15 @@
     animation: spin 0.7s linear infinite; flex: none;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .back-card {
+    display: none; width: 100%; max-width: 560px; margin: 28px auto 0; padding: 20px 22px; text-align: left;
+    background: var(--purple-soft); border-radius: 16px;
+  }
+  .back-card.on { display: block; }
+  .back-card h2 { font-size: 17px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .back-card p { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin: 6px 0 14px; }
+  .back-card button.go { padding: 11px 22px; font-size: 14px; }
+  .code-note { margin-top: 26px; font-size: 13px; line-height: 1.6; color: var(--ink-2); text-align: center; max-width: 520px; }
   .gate-foot { margin-top: 44px; font-size: 12.5px; color: var(--ink-3); text-align: center; line-height: 1.7; }
   .gate-foot a { color: var(--ink-3); }
 </style>
@@ -425,8 +434,8 @@
   <h1 class="hero">You&#39;ll need an<br><em>access code</em></h1>
 
   <p style="margin-top:18px; font-size:15px; line-height:1.6; color:var(--ink-3); text-align:center; max-width:420px;">
-    Red Panda Studio is in private beta. Each code works for one day
-    from the moment you first use it.
+    One code makes one book. It works for 90 days from the moment you first
+    use it, and brings you back to a book you saved.
   </p>
 
   <div class="code-row">
@@ -447,6 +456,12 @@
 <div class="screen" id="s1">
   <h1 class="hero">What are you<br><em>building today?</em></h1>
 
+  <div class="back-card" id="backCard">
+    <h2 id="backTitle"></h2>
+    <p id="backWhen"></p>
+    <button class="go" id="backGo" type="button">Continue this book &rarr;</button>
+  </div>
+
   <div class="options two">
     <div class="opt" onclick="goTo('s2-prose')">
       <div class="opt-label">Prose</div>
@@ -461,6 +476,7 @@
       <div class="opt-sub">Scenes, pictures &amp; Arabic letters</div>
     </div>
   </div>
+  <p class="code-note" id="codeNote"></p>
 
 </div>
 
@@ -1019,7 +1035,40 @@
     go.disabled = on; input.disabled = on;
     go.textContent = on ? 'Checking\u2026' : 'Enter studio \u2192';
   }
-  function enter() { show('', ''); busy(false); input.value = ''; goTo('s1'); }
+  function enter() { show('', ''); busy(false); input.value = ''; goTo('s1'); saved(); }
+
+  // A saved book for this code, and how long the code has left.
+  function saved() {
+    var day = function (d, year) { return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: year ? 'numeric' : undefined }); };
+    fetch((window.RW_API || 'https://redworm-api.onrender.com') + '/api/draft', { headers: { Authorization: 'Bearer ' + RPAccess.pass() } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var c = d.code, b = d.draft, note = '';
+        var ends = c && c.ends ? day(new Date(c.ends * 1000), true) : '';
+        if (ends) note = 'Your code works until ' + ends + '. ' + (c.finished
+          ? 'It has made “' + (c.title || 'your book') + '”, so it is for that book now. For another book you need a new code.'
+          : 'It is for one book.');
+        document.getElementById('codeNote').textContent = note;
+        if (!b) return;
+        document.getElementById('backTitle').textContent = b.title || b.file_name || 'Your book';
+        var at = new Date(b.saved_at);
+        document.getElementById('backWhen').textContent = 'You saved this book on ' + day(at) + ' at '
+          + at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ', at step ' + b.step + ' of 7.';
+        document.getElementById('backGo').onclick = function () {
+          // What this browser remembers may be of another book, or nothing at all.
+          ['rp_type', 'rp_subtype', 'rp_language', 'rp_title', 'rp_author'].forEach(function (k) {
+            try { if (b.local && b.local[k]) localStorage.setItem(k, b.local[k]); else localStorage.removeItem(k); } catch (e) {}
+          });
+          try {   // the declaration they signed for this book, if this browser has none
+            var signed = 'rp_author_agreement';
+            if (b.local && b.local[signed] && !localStorage.getItem(signed)) localStorage.setItem(signed, b.local[signed]);
+          } catch (e) {}
+          location.href = 'app.html#draft';
+        };
+        document.getElementById('backCard').classList.add('on');
+      }).catch(function () { /* the engine is asleep or offline: the rest of the page still works */ });
+  }
 
   // Tidy as they type: RP-73K5-9N6B
   input.addEventListener('input', function () {
