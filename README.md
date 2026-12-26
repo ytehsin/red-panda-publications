@@ -40,7 +40,9 @@ from `tools/tailwind/*.config.js`. After changing classes in one of them, run
 
 The books in `js/sample-books.js` are placeholders. When the first real books are out, empty that
 list. The old samples still in `showroom-data.js` are skipped by the showroom (`OLD_SAMPLES` in
-`js/site.js`); every other published book in that file is shown.
+`js/site.js`); every other published book in that file is shown,
+first in the showroom and first on the homepage shelf. The book ticked "homepage" in the admin
+panel (`featured_slug`) stands open at the start of the shelf.
 
 ## Pictures
 

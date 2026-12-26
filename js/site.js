@@ -60,20 +60,45 @@
   });
 
   /* ── Books: those published from the Studio first, then the samples ── */
-  const OLD_SAMPLES = ['jekyll-and-hyde|2026-11-14', 'the-salt-roads|2026-11-20', 'the-star|2026-11-23',
-    'book|2026-11-29']; // slug and date, because the Studio gives every Hindi title the slug "book"
-  const KINDS = { Fiction: 'fiction', 'Poetry & Ghazals': 'poetry', Essays: 'essays', Translations: 'translations' };
+  // The old samples, by slug, date and title. The Studio gives Hindi titles the slug "book", and
+  // publishing under a used slug keeps the old date, so slug and date alone would hide a real book.
+  const OLD_SAMPLES = ['jekyll-and-hyde|2026-11-14|The Strange Case of Dr. Jekyll and Mr. Hyde',
+    'the-salt-roads|2026-11-20|The Salt Roads', 'the-star|2026-11-23|The Star', 'book|2026-11-29|आँसू'];
+  // Genres are typed freely in the admin panel. One that fits no filter shows under All only.
+  function kindOf(genre) {
+    const g = (genre || '').toLowerCase();
+    if (/translat/.test(g)) return 'translations';
+    if (/classic/.test(g)) return 'classics';
+    if (/poe|ghazal|nazm|kavita|shayari|verse/.test(g)) return 'poetry';
+    if (/essay|non-?\s?fiction|memoir|biograph|guide|academic/.test(g)) return 'essays';
+    if (/fiction|novel|stor(y|ies)/.test(g)) return 'fiction';
+    return '';
+  }
+  const FORMATS = { hardcover: 'Hardcover', paperback: 'Paperback', ebook: 'Ebook' };
+  const priceOf = (b) => (b.editions || []).filter((e) => e.available !== false && e.price_inr && FORMATS[e.format])
+    .map((e) => FORMATS[e.format] + ' ₹' + e.price_inr.toLocaleString('en-IN')).join(' · ');
+  function textOn(hex) { // black or white, whichever is easier to read on this colour
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#1A1A2E' : '#ffffff';
+  }
   const COLOURS = [['#5B35E0', '#ffffff'], ['#1F5B3A', '#ffffff'], ['#F6D34B', '#3A1206'], ['#12406B', '#ffffff'], ['#F7B7C8', '#4A0A2B']];
   const SCRIPTS = { hi: 'deva', ur: 'nasta' };
 
+  const homeSlug = ((window.SHOWROOM_CONFIG || {}).layout || {}).featured_slug;
   const published = (window.SHOWROOM_BOOKS || [])
-    .filter((b) => b.status === 'published' && !OLD_SAMPLES.includes(b.slug + '|' + b.published_on) && b.look && b.look.cover_image)
+    .filter((b) => b.status === 'published' && !OLD_SAMPLES.includes([b.slug, b.published_on, b.title].join('|')) && b.look && b.look.cover_image)
     .sort((a, b) => (b.sort_weight || 0) - (a.sort_weight || 0))
     .map((b, i) => ({
       title: b.title,
       author: (b.credits || []).map((c) => c.name).join(', '),
       about: b.genre,
-      kind: KINDS[b.genre] || 'fiction',
+      kind: kindOf(b.genre),
+      price: priceOf(b),
+      home: b.slug === homeSlug,
+      spine: b.look.spine_cloth || '#1A1A2E',
+      spineText: textOn(b.look.spine_cloth || '#1A1A2E'),
+      tall: [1, 0.95, 0.98, 0.93][i % 4],
       src: /^(https?:)?\//.test(b.look.cover_image) ? b.look.cover_image : '/' + b.look.cover_image,
       synopsis: b.synopsis || '',
       script: SCRIPTS[(b.languages || [])[0]],
@@ -82,11 +107,12 @@
     }));
   const samples = (window.SAMPLE_BOOKS || []).map((b) => ({ ...b, src: '/img/site/' + b.cover + '.webp' }));
 
-  /* ── Homepage: the shelf ── */
+  /* ── Homepage: the shelf. The book ticked "homepage" in the admin panel stands first and open ── */
   const shelf = $('#shelf');
-  if (shelf && samples.length) {
+  const onShelf = published.filter((b) => b.home).concat(published.filter((b) => !b.home), samples).slice(0, 11);
+  if (shelf && onShelf.length) {
     const hero = $('.hero');
-    const nodes = samples.map((b, i) => {
+    const nodes = onShelf.map((b, i) => {
       const spine = el('span', { className: 'spine' }, [
         el('span', { textContent: b.title, className: b.script || '' }), el('small', { textContent: 'RP' })]);
       spine.style.background = b.spine;
@@ -99,7 +125,7 @@
       return n;
     });
     let now = 0, chosen = false, held = false;
-    const show = (i) => { now = i; press(nodes, i); tint(hero, samples[i].bg, samples[i].fg); };
+    const show = (i) => { now = i; press(nodes, i); tint(hero, onShelf[i].bg, onShelf[i].fg); };
     shelf.append(...nodes);
     show(0);
     shelf.addEventListener('mouseenter', () => { held = true; });
@@ -176,7 +202,7 @@
       tint(top, b.bg, b.fg);
       $('.now .t').textContent = b.title;
       $('.now .t').className = 't ' + (b.script || '');
-      $('.now .a').textContent = b.author + ' · ' + b.about;
+      $('.now .a').textContent = [b.author, b.about, b.price].filter(Boolean).join(' · ');
       $('.now .s').textContent = b.synopsis || '';
       $('.now .s').hidden = !b.synopsis;
     };
@@ -184,7 +210,7 @@
       const n = el('button', { type: 'button', className: 'bcard' }, [
         el('img', { src: b.src, alt: '', loading: 'lazy', width: 640, height: 990 }),
         el('span', { className: 't ' + (b.script || ''), textContent: b.title }),
-        el('span', { textContent: b.author }), el('span', { textContent: b.about })]);
+        el('span', { textContent: b.author }), el('span', { textContent: b.price || b.about })]);
       n.setAttribute('aria-label', 'Show ' + b.title + ', ' + b.author);
       n.addEventListener('click', () => {
         setPlaying(false);
