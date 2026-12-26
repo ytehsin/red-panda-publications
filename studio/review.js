@@ -210,8 +210,9 @@
     if (body.title) q.set('title', body.title);
     if (body.author) q.set('author', body.author);
     if (body.trim) q.set('trim', body.trim);
-    var key = q.toString() + '|' + (coverState.stockPhotoId || '') + '|' + (coverState.imgFile || '');
+    var key = q.toString() + '|' + (coverState.stockPhotoId || '') + '|' + (coverState.imgFile || '') + '|' + (coverState.painting || '');
     if (key === coverKey && coverUrl) return;
+    await RWPaintings.idle();    // the picture may still be on its way to the engine
     var url = await picture('/api/sessions/' + sid() + '/cover-preview?' + q);
     if (me !== run) { if (url) URL.revokeObjectURL(url); return; }
     if (coverUrl) URL.revokeObjectURL(coverUrl);

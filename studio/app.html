@@ -562,8 +562,37 @@
         <div class="form">
 
         <!-- Layout picker -->
-        <div class="field-label">Layout</div>
-        <div class="cover-layout-grid" id="coverLayoutGrid">
+        <div id="coverLayoutGrid">
+        <div class="field-label">Illustrated covers</div>
+        <p class="cover-hint">Each comes with a museum painting. You can change it, or use a picture of your own.</p>
+        <div class="cover-layout-grid drawn">
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'sky')" data-layout="sky">
+            <span class="cover-layout-thumb" data-thumb="sky"></span>
+            <span class="cover-layout-name">Open sky</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'side')" data-layout="side">
+            <span class="cover-layout-thumb" data-thumb="side"></span>
+            <span class="cover-layout-name">Side strip</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'scene')" data-layout="scene">
+            <span class="cover-layout-thumb" data-thumb="scene"></span>
+            <span class="cover-layout-name">Full scene</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'portrait')" data-layout="portrait">
+            <span class="cover-layout-thumb" data-thumb="portrait"></span>
+            <span class="cover-layout-name">Portrait</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'bold')" data-layout="bold">
+            <span class="cover-layout-thumb" data-thumb="bold"></span>
+            <span class="cover-layout-name">Big title</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'header')" data-layout="header">
+            <span class="cover-layout-thumb" data-thumb="header"></span>
+            <span class="cover-layout-name">Title block</span>
+          </button>
+        </div>
+        <div class="field-label">Plain covers</div>
+        <div class="cover-layout-grid">
           <button type="button" class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
             <span class="cover-layout-thumb" data-thumb="centered"></span>
             <span class="cover-layout-name">Centred</span>
@@ -593,10 +622,12 @@
             <span class="cover-layout-name">Ornate</span>
           </button>
         </div>
+        </div>
 
         <!-- Colour set picker -->
         <div class="field-label">Colour set</div>
         <div class="cover-colour-row" id="coverColourRow">
+          <button type="button" class="cover-colour-swatch" id="coverColourArt" onclick="selectCoverColour(this,'art')" data-colour="art" title="From the picture" aria-label="From the picture" disabled></button>
           <button type="button" class="cover-colour-swatch selected" onclick="selectCoverColour(this,'night')" data-colour="night" title="Night" aria-label="Night" style="background:#000000"></button>
           <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'dawn')" data-colour="dawn" title="Dawn" aria-label="Dawn" style="background:#ffd6e0"></button>
           <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'forest')" data-colour="forest" title="Forest" aria-label="Forest" style="background:#c9ebc4"></button>
@@ -608,19 +639,28 @@
         <!-- Cover image -->
         <div class="field-label">Cover image</div>
         <div class="cover-image-row">
-          <button type="button" class="cover-img-option selected" id="coverImgNone" onclick="selectCoverImg('none')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><span>None</span></button>
+          <button type="button" class="cover-img-option selected" id="coverImgNone" onclick="removeCoverImg()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><span>None</span></button>
+          <button type="button" class="cover-img-option" id="coverImgPaint" onclick="RWPaintings.open()" aria-expanded="false" aria-controls="coverPaintWrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15" cy="8.5" r="1.3"/></svg><span>Paintings</span></button>
           <button type="button" class="cover-img-option" id="coverImgUpload" onclick="triggerCoverUpload()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload</span></button>
           <button type="button" class="cover-img-option" id="coverImgGenerate" onclick="triggerCoverSearch()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span>Search photos</span></button>
+        </div>
+        <div id="coverPaintWrap" style="display:none;">
+          <div class="matter-content-inner">
+            <div class="matter-content-label">Paintings from the National Museum of Asian Art, Smithsonian</div>
+            <div id="coverPaintGrid"></div>
+          </div>
         </div>
         <div id="coverImgPreviewWrap" style="display:none;">
           <div class="cover-img-preview-row">
             <div class="cover-img-thumb" id="coverImgThumb"></div>
             <div>
               <div class="cover-img-filename" id="coverImgFilename"></div>
+              <p class="cover-hint" id="coverPaintNote" hidden></p>
               <button class="cover-img-remove" onclick="removeCoverImg()">Remove image</button>
             </div>
           </div>
         </div>
+        <p class="pic-note" id="coverDpiNote" role="status" hidden></p>
         <div id="coverSearchWrap" style="display:none;">
           <div class="matter-content-inner">
             <div class="matter-content-label">Search Unsplash photos</div>
@@ -785,6 +825,8 @@
 
 </div><!-- /studio-body -->
 
+<script src="paintings/list.js"></script>
+<script src="paintings.js"></script>
 <script>
   var currentStep = 1;
   var toastTimer = null;
@@ -1435,7 +1477,7 @@
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('cover-panel-sub');
     if (sub) sub.textContent = isProse
-      ? 'Front cover, spine (auto from page count), and back cover. 7 layouts and 6 colour sets.'
+      ? 'Front cover, spine (auto from page count), and back cover. 6 illustrated and 7 plain covers.'
       : 'Front cover, spine (auto from page count), and back cover. Designed for poetry collections.';
   }
 
@@ -1443,6 +1485,7 @@
     document.querySelectorAll('#coverLayoutGrid .cover-layout-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     coverState.layout = layout;
+    RWPaintings.layoutChosen(layout);
     updateCoverPreview();
   }
 
@@ -1450,6 +1493,7 @@
     document.querySelectorAll('#coverColourRow .cover-colour-swatch').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     coverState.colour = colour;
+    coverState.colourPicked = true;
     updateCoverPreview();
   }
 
@@ -1460,7 +1504,10 @@
     var upload = document.getElementById('coverImgUpload');
     var generate = document.getElementById('coverImgGenerate');
     document.getElementById('coverSearchWrap').style.display = 'none';
+    document.getElementById('coverPaintWrap').style.display = 'none';
+    document.getElementById('coverImgPaint').setAttribute('aria-expanded', 'false');
     document.getElementById('coverImgPreviewWrap').style.display = 'none';
+    if (mode === 'painting') document.getElementById('coverImgPaint').classList.add('selected');
     if (mode === 'none' && none) none.classList.add('selected');
     if (mode === 'upload' && upload) upload.classList.add('selected');
     if (mode === 'generate' && generate) generate.classList.add('selected');
@@ -1478,6 +1525,7 @@
       coverState.imgFile = file.name;
       coverState.imgBlob = file;
       coverState.stockPhotoId = ''; coverState.stockPhotoThumb = '';
+      coverState.painting = ''; coverState.paintingAuto = false; coverState.dpiFull = 0;
       var wrap = document.getElementById('coverImgPreviewWrap');
       var fname = document.getElementById('coverImgFilename');
       var thumb = document.getElementById('coverImgThumb');
@@ -1573,11 +1621,13 @@
     if (!sess || !sess.id) return Promise.reject(new Error('Upload your manuscript in step 1 first.'));
     var fd = new FormData();
     fd.append('file', file);
-    return fetch(rwApi() + '/api/sessions/' + sess.id + '/art-upload', { method: 'POST', headers: rwAuth(), body: fd })
-      .then(function (r) {
+    return RWPaintings.queue(function () {
+      return fetch(rwApi() + '/api/sessions/' + sess.id + '/art-upload', { method: 'POST', headers: rwAuth(), body: fd });
+    }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The engine could not read it.');
           coverState.artAt = Date.now();   // the engine has it: a saved draft can include it
+          if (coverState.imgBlob === file) RWPaintings.about(d);
           return d;
         });
       });
@@ -1588,6 +1638,7 @@
     coverState.imgFile = ''; coverState.imgDataUrl = ''; coverState.imgBlob = null;
     coverState.stockPhotoId = id;
     coverState.stockPhotoThumb = thumb;
+    coverState.painting = ''; coverState.paintingAuto = false; coverState.dpiFull = 0;
     try { localStorage.setItem('rp_cover_stock_id', id); } catch(e) {}
 
     // Choosing a photo has to reach the engine, which fetches the full-size file
@@ -1596,15 +1647,18 @@
     var sess = qaSession();
     if (sess && sess.id) {
       showToast('Fetching the photo', 'Getting the full-size file for your cover...');
-      fetch(rwApi() + '/api/sessions/' + sess.id + '/stock-pick', {
-        method: 'POST',
-        headers: Object.assign({'Content-Type': 'application/json'}, rwAuth()),
-        body: JSON.stringify({ id: id })
+      RWPaintings.queue(function () {
+        return fetch(rwApi() + '/api/sessions/' + sess.id + '/stock-pick', {
+          method: 'POST',
+          headers: Object.assign({'Content-Type': 'application/json'}, rwAuth()),
+          body: JSON.stringify({ id: id })
+        });
       }).then(function(r) {
         if (!r.ok) throw new Error('stock-pick ' + r.status);
         return r.json();
       }).then(function(d) {
         coverState.artAt = Date.now();
+        if (coverState.stockPhotoId === id) RWPaintings.about(d);
         var dpi = d && d.dpi ? Math.round(d.dpi) : null;
         if (dpi && dpi < 300) {
           showToast('This photo is small for print', dpi + ' dpi at this size. It needs 300 to pass the print checks, so use a larger one if you can.');
@@ -1612,7 +1666,7 @@
           showToast('Photo ready', 'By ' + author + ' on Unsplash. Free to use on your cover.');
         }
       }).catch(function() {
-        coverState.stockPhotoId = '';
+        if (coverState.stockPhotoId === id) removeCoverImg();
         showToast('Could not use that photo', 'The engine could not fetch it. Try another, or upload your own.');
       });
     }
@@ -1632,13 +1686,16 @@
   }
 
   function removeCoverImg() {
+    RWPaintings.removed();
     coverState.imgFile = '';
     coverState.imgDataUrl = '';
     coverState.imgBlob = null;
     var sess = qaSession();
     if (sess && sess.id) {   // off the printed cover too, not only this preview
-      fetch(rwApi() + '/api/sessions/' + sess.id + '/art', { method: 'DELETE', headers: rwAuth() })
-        .then(function () { coverState.artAt = Date.now(); }).catch(function () {});
+      RWPaintings.queue(function () {
+        if (RWPaintings.has()) return;    // a new picture is already on its way
+        return fetch(rwApi() + '/api/sessions/' + sess.id + '/art', { method: 'DELETE', headers: rwAuth() });
+      }).then(function () { coverState.artAt = Date.now(); }).catch(function () {});
     }
     coverState.imgGenerated = false;
     coverState.stockPhotoId = '';
@@ -1662,6 +1719,7 @@
     };
     var title = (pubDetails && pubDetails.title) || stored('rp_title', 'Your Book Title');
     var author = (pubDetails && pubDetails.author) || stored('rp_author', 'Author Name');
+    if (RWPaintings.is(layoutKey)) return RWPaintings.art(layoutKey, title, author, img === null);
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (m) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); };
     var T = esc(title), A = esc(author);
@@ -1730,8 +1788,11 @@
   function paintLayoutThumbs(img) {
     var c = coverColours[coverState.colour] || coverColours.night;
     document.querySelectorAll('#coverLayoutGrid [data-thumb]').forEach(function (el) {
+      var key = el.getAttribute('data-thumb');
       el.style.background = c.bg;
-      el.innerHTML = buildCoverArt(el.getAttribute('data-thumb'), img, 1);
+      // An illustrated card shows its own painting until the author chooses a picture.
+      var own = RWPaintings.is(key) && (!img || coverState.paintingAuto) && key !== coverState.layout;
+      el.innerHTML = buildCoverArt(key, own ? null : (!RWPaintings.is(key) && coverState.paintingAuto) ? '' : img, 1);
     });
   }
 
@@ -1754,6 +1815,7 @@
       front.innerHTML = buildCoverArt(coverState.layout, img, w / 195);
     }
     paintLayoutThumbs(img);
+    RWPaintings.sync();
     if (window.RWLook) RWLook.covers();
   }
 
@@ -1777,7 +1839,9 @@
     put('rv-type', bookTypeLabel());
     put('rv-size', typeset.pageSize || '5.5x8.5');
     put('rv-density', (typeset.density || 'standard') + ' spacing');
-    put('rv-cover', coverState.layout + ', ' + coverState.colour);
+    var named = function (sel, how) { var el = document.querySelector(sel + '.selected'); return el ? how(el) : ''; };
+    put('rv-cover', named('#coverLayoutGrid .cover-layout-card', function (el) { return el.querySelector('.cover-layout-name').textContent; }) + ', '
+      + named('#coverColourRow .cover-colour-swatch', function (el) { return el.dataset.colour === 'art' ? 'colours from the picture' : el.title.toLowerCase(); }));
     // Counted the way step 3 counts: findings from the engine still waiting for a decision.
     var items = (sess && sess.proofreading && sess.proofreading.items) || [];
     var open = items.filter(function (x) { return !qaChoices[x.id]; }).length;
@@ -2412,11 +2476,12 @@
   var LAYOUTS = {
     'centered': 'field', 'top-title': 'monument', 'split': 'split',
     'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit',
-    'picture': 'picture'
+    'picture': 'picture',
+    'sky': 'sky', 'side': 'side', 'scene': 'scene', 'portrait': 'portrait', 'bold': 'bold', 'header': 'header'
   };
   var COLOURS = {
     'dawn': 'blush', 'forest': 'sage', 'ivory': 'paper',
-    'night': 'ink', 'rose': 'vermilion', 'slate': 'concrete'
+    'night': 'ink', 'rose': 'vermilion', 'slate': 'concrete', 'art': 'art'
   };
 
   function toast(t, m) {
@@ -2575,6 +2640,7 @@
       + (S.pictures_note ? 'Some pictures could not come in. ' : '') + 'See them in step 2, Typeset.');
     else toast('Manuscript read', 'Found ' + found() +
       (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
+    RWPaintings.putBack(S.id).catch(function () { removeCoverImg(); });
     RWDrafts.newFile(file.name);
   }
 
@@ -2653,10 +2719,11 @@
     var c = (typeof coverState === 'object' && coverState) || {};
     var layout = LAYOUTS[c.layout] || 'field';
     // picture layouts need art on the session; fall back rather than fail
-    if ((layout === 'photo' || layout === 'picture') && !c.stockPhotoId && !c.imgFile) {
+    var has = RWPaintings.has();
+    if ((layout === 'photo' || layout === 'picture' || RWPaintings.is(layout)) && !has) {
       layout = 'block';
     }
-    return layout + '/' + (COLOURS[c.colour] || 'ink');
+    return layout + '/' + ((c.colour !== 'art' || has) && COLOURS[c.colour] || 'ink');
   }
 
   // The engine keeps books in memory only, so any restart - including every
@@ -2730,7 +2797,8 @@
     if (window.RWSession && RWSession.set) RWSession.set(S);
     // The cover picture was on the engine too.
     try {
-      if (coverState.imgBlob) await sendCoverArt(coverState.imgBlob);
+      if (coverState.painting) await RWPaintings.putBack(S.id);
+      else if (coverState.imgBlob) await sendCoverArt(coverState.imgBlob);
       else if (coverState.stockPhotoId) await call('/api/sessions/' + S.id + '/stock-pick', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: coverState.stockPhotoId }) });
     } catch (e) { /* the book is still made, without the picture */ }
@@ -2767,6 +2835,7 @@
   }
 
   async function postMake() {
+    await RWPaintings.idle();    // the cover's picture first, if it is still on its way
     return call('/api/sessions/' + S.id + '/make', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
