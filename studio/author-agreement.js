@@ -117,38 +117,41 @@
 
   // ---------- styles ----------
   var CSS = [
-    '.rpa-wrap{position:fixed;inset:0;z-index:2147483000;background:#F4F5F7;overflow-y:auto;-webkit-overflow-scrolling:touch;font:15px/1.55 Inter,"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24}',
+    '.rpa-wrap{position:fixed;inset:0;z-index:2147483000;background:#FFF3D6;overflow-y:auto;-webkit-overflow-scrolling:touch;font:14px/1.55 Inter,"Tiro Devanagari Hindi",system-ui,"Segoe UI",sans-serif;color:#1A1A2E}',
     '.rpa-wrap *{box-sizing:border-box}',
-    '.rpa-card{max-width:820px;margin:28px auto 60px;background:#fff;border:1px solid #E6E8EC;border-radius:18px;box-shadow:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.06);padding:30px}',
-    '@media(max-width:640px){.rpa-card{margin:0;border-radius:0;padding:20px}}',
-    '.rpa-brand{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:18px}.rpa-dot{width:12px;height:12px;border-radius:50%;background:#8B1E24;box-shadow:0 0 0 4px #FBEDEA}',
-    '.rpa-card h2{font:400 34px/1.1 "Instrument Serif",Fraunces,Georgia,serif;margin:0 0 8px}',
-    '.rpa-sub{color:#646B76;margin:0 0 18px}',
-    '.rpa-sum{background:#FBEDEA;border-radius:14px;padding:14px 18px;margin:0 0 18px}.rpa-sum ul{margin:6px 0 0;padding-left:20px}.rpa-sum li{margin:3px 0}',
-    '.rpa-doc{border:1px solid #E6E8EC;border-radius:14px;background:#FAFBFC;max-height:46vh;overflow-y:auto;padding:6px 20px 14px;font-size:14px}',
-    '.rpa-doc h3{font-size:15.5px;margin:20px 0 4px}.rpa-doc p{margin:6px 0}.rpa-doc ol{margin:6px 0;padding-left:24px}.rpa-doc li{margin:4px 0}',
-    '.rpa-short{color:#6F171C;font-weight:600;font-size:13.5px}.rpa-lead{margin-top:14px!important}',
+    '.rpa-brand{max-width:820px;margin:0 auto;padding:20px 0 0;color:#3A1206;font-size:16px;font-weight:800;letter-spacing:-.02em}',
+    '.rpa-card{max-width:820px;margin:18px auto 60px;background:#fff;border-radius:22px;padding:clamp(20px,4vw,38px);box-shadow:0 16px 40px rgba(58,18,6,.1)}',
+    '@media(max-width:860px){.rpa-brand{padding:18px 20px 0}.rpa-card{margin:16px 0 0;border-radius:22px 22px 0 0}}',
+    '.rpa-card h2{font-size:clamp(25px,3vw,32px);font-weight:800;line-height:1.12;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}',
+    '.rpa-sub{color:#665241;margin:0 0 18px}',
+    '.rpa-sum{background:#FBE9A6;border-radius:14px;padding:16px 20px;margin:0 0 18px}.rpa-sum ul{margin:6px 0 0;padding-left:20px;list-style:disc}.rpa-sum li{margin:4px 0}',
+    '.rpa-doc{border-radius:14px;background:#FFF6E0;max-height:46vh;overflow-y:auto;padding:6px 20px 14px}',
+    '.rpa-doc:focus-visible{outline:3px solid #2A1208;outline-offset:2px}',
+    '.rpa-doc h3{font-size:15px;margin:20px 0 4px}.rpa-doc p{margin:6px 0}.rpa-doc ol{margin:6px 0;padding-left:24px;list-style:revert}.rpa-doc li{margin:4px 0}',
+    '.rpa-short{color:#12406B;font-weight:600}.rpa-lead{margin-top:14px!important}',
     'mark.rpa-fill{background:#FFF1C9;padding:0 3px;border-radius:4px}',
-    '.rpa-tools{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#646B76;margin:8px 2px 22px}.rpa-tools a{color:#8B1E24}',
-    '.rpa-sec{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#646B76;margin:24px 0 10px}',
-    '.rpa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.rpa-grid{grid-template-columns:1fr}}.rpa-full{grid-column:1/-1}',
-    '.rpa-f label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.rpa-f label i{font-weight:400;color:#646B76;font-style:normal}',
-    '.rpa-f input,.rpa-f select{width:100%;padding:10px 12px;border:1px solid #D5D9DF;border-radius:10px;background:#fff;font:inherit;color:inherit}',
-    '.rpa-f input:focus,.rpa-f select:focus{outline:2px solid #8B1E24;outline-offset:0;border-color:#8B1E24}',
-    '.rpa-f .rpa-bad{border-color:#B3261E;background:#FFF6F5}.rpa-err{color:#B3261E;font-size:12.5px;min-height:0;margin-top:3px}',
-    '.rpa-ticks label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #E6E8EC;border-radius:12px;margin:8px 0;cursor:pointer;line-height:1.45;font-size:14px}',
-    '.rpa-ticks label:hover{background:#FAFBFC}.rpa-ticks input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#8B1E24}.rpa-ref{color:#8A919C;font-size:12.5px}',
+    '.rpa-tools{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#665241;margin:10px 2px 22px}.rpa-tools a{color:#12406B;font-weight:600}',
+    '.rpa-sec{font-weight:800;font-size:18px;letter-spacing:-.025em;margin:30px 0 12px}',
+    '.rpa-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.rpa-grid{grid-template-columns:1fr}}.rpa-full{grid-column:1/-1}',
+    '.rpa-f label{display:block;font-weight:700;margin-bottom:6px}.rpa-f label i{font-weight:400;color:#665241;font-style:normal}',
+    '.rpa-f input,.rpa-f select{width:100%;min-height:46px;padding:10px 13px;border:2px solid #E6D7B8;border-radius:12px;background:#fff;font:inherit;color:inherit}',
+    '.rpa-f input:focus,.rpa-f select:focus{outline:0;border-color:#2A1208;box-shadow:0 0 0 3px #FBE48C}',
+    '.rpa-f .rpa-bad{border-color:#B3261E;background:#FFF6F5}.rpa-err{color:#B3261E;font-size:13px;font-weight:600;margin-top:3px}',
+    '.rpa-ticks label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid #E6D7B8;border-radius:12px;margin:8px 0;cursor:pointer;line-height:1.5}',
+    '.rpa-ticks label:hover{border-color:#2A1208}.rpa-ticks label:has(input:checked){border-color:#2A1208;background:#FFF6E0}',
+    '.rpa-ticks input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:#2A1208}.rpa-ref{color:#665241;font-size:13px}',
     '.rpa-ticks label.rpa-opt{border-style:dashed}',
     '.rpa-ticks label.rpa-missing{border-color:#B3261E;background:#FFF6F5}',
     '.rpa-sig input{font:italic 28px "Brush Script MT","Segoe Script","Snell Roundhand",cursive;padding:8px 14px}',
-    '.rpa-sigline{font-size:12.5px;color:#646B76;margin-top:6px}',
+    '.rpa-sigline{font-size:13px;color:#665241;margin-top:6px}',
     '.rpa-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}',
-    '.rpa-btn{border:0;border-radius:999px;padding:12px 22px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;background:#8B1E24;color:#fff}',
-    '.rpa-btn:hover{background:#6F171C}.rpa-btn[disabled]{opacity:.5;cursor:default}',
-    '.rpa-btn.rpa-ghost{background:transparent;color:#646B76;border:1px solid #D5D9DF}.rpa-btn.rpa-ghost:hover{background:#F4F5F7}',
-    '.rpa-msg{font-size:13.5px;color:#B3261E}',
-    '.rpa-ok{text-align:center;padding:18px 0}.rpa-ok .rpa-tick{width:56px;height:56px;border-radius:50%;background:#E9F5EE;color:#2F7D57;display:grid;place-items:center;font-size:28px;margin:0 auto 12px}',
-    '.rpa-refno{font:600 15px "JetBrains Mono",ui-monospace,Menlo,monospace;background:#F4F5F7;border-radius:8px;padding:4px 10px}',
+    '.rpa-btn{min-height:46px;border:0;border-radius:10px;padding:10px 22px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;background:#2A1208;color:#fff;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}',
+    '.rpa-btn:hover:not([disabled]){transform:translateY(-2px) scale(1.02)}.rpa-btn:focus-visible{outline:3px solid #FF6B47;outline-offset:3px}.rpa-btn[disabled]{opacity:.55;cursor:default}',
+    '.rpa-btn.rpa-ghost{background:transparent;color:#2A1208;box-shadow:inset 0 0 0 2px currentColor}',
+    '.rpa-msg{font-weight:600;color:#B3261E}',
+    '.rpa-ok{text-align:center;padding:18px 0}.rpa-ok .rpa-tick{width:58px;height:58px;border-radius:50%;background:#1F5B3A;color:#fff;display:grid;place-items:center;font-size:28px;margin:0 auto 14px}',
+    '.rpa-refno{font-weight:700;background:#FFF6E0;border-radius:8px;padding:4px 10px;overflow-wrap:anywhere}',
+    '@media(prefers-reduced-motion:reduce){.rpa-btn{transition:none}}',
     'html.rpa-lock,html.rpa-lock body{overflow:hidden!important}'
   ].join('\n');
 
@@ -172,8 +175,7 @@
       '<label class="rpa-opt"><input type="checkbox" id="rpa-marketing"><span><b>Optional.</b> Send me occasional news and offers from Red Panda Publications. I can stop these at any time. (Not needed to use the Studio.)</span></label>';
 
     wrap.innerHTML =
-      '<div class="rpa-card">' +
-      '<div class="rpa-brand"><span class="rpa-dot"></span>Red Panda Studio</div>' +
+      '<div class="rpa-brand">Red Panda Studio</div><div class="rpa-card">' +
       '<div id="rpa-form-view">' +
       '<h2 id="rpa-title">Before you start: Author Declaration</h2>' +
       '<p class="rpa-sub">Author Declaration, Copyright Ownership &amp; Indemnity Agreement · version ' + esc(A.version) + '. Please read it, fill in your details and sign by typing your name. It takes about two minutes, once per browser.</p>' +
@@ -329,7 +331,7 @@
       '<p class="rpa-sub">You have signed the Author Declaration (version ' + esc(A.version) + ').<br>Your reference number is <span class="rpa-refno">' + esc(rec.id) + '</span></p>' +
       '<p class="rpa-sub" style="font-size:13.5px">Please download and keep a copy for your records.</p>' +
       '<div class="rpa-actions" style="justify-content:center"><button class="rpa-btn rpa-ghost" type="button" id="rpa-dl">Download my signed copy</button>' +
-      '<button class="rpa-btn" type="button" id="rpa-go">Continue to the Studio →</button></div></div>';
+      '<button class="rpa-btn" type="button" id="rpa-go">Continue to the Studio</button></div></div>';
     wrap.scrollTop = 0;
     view.querySelector('#rpa-dl').addEventListener('click', function () { download(rec); });
     view.querySelector('#rpa-go').addEventListener('click', function () {
@@ -345,7 +347,7 @@
     if (!mount) return;
     var r = receipt();
     mount.innerHTML =
-      '<p class="rpa-sub">Version ' + esc(A.version) + (r ? ' · <b style="color:#2F7D57">✓ Signed in this browser by ' + esc(r.name) + ' on ' + esc(new Date(r.signedAt).toLocaleDateString()) + '</b> (reference <span class="rpa-refno">' + esc(r.id) + '</span>)' : '') + '</p>' +
+      '<p class="rpa-sub">Version ' + esc(A.version) + (r ? ' · <b style="color:#17603A">✓ Signed in this browser by ' + esc(r.name) + ' on ' + esc(new Date(r.signedAt).toLocaleDateString()) + '</b> (reference <span class="rpa-refno">' + esc(r.id) + '</span>)' : '') + '</p>' +
       '<div class="rpa-doc" style="max-height:none">' + A.html + '</div>' +
       '<div class="rpa-tools"><span>Questions? See section 8.8 and section 6.3.</span><a href="#" onclick="window.print();return false">Print or save as PDF</a></div>';
   }

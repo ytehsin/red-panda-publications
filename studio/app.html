@@ -10,1342 +10,207 @@
 <script>RPAccess.guard("index.html");</script>
 <script src="author-agreement-text.js"></script>
 <script src="author-agreement.js"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --purple:      #5B35E0;
-    --purple-dark: #3D1FAD;
-    --purple-soft: #EEE9FF;
-    --purple-mid:  #C4B5FD;
-    --coral:       #FF6B47;
-    --white:       #FFFFFF;
-    --ink:         #1A1A2E;
-    --ink-2:       #4A4A6A;
-    --ink-3:       #8A8AAA;
-    --bg:          #F9F8FF;
-    --sidebar-w:   260px;
-  --sidebar-collapsed: 52px;
-    --step-done:   #22C55E;
-    --step-active: var(--purple);
-    --step-todo:   #D1D5DB;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  /* Content review note (engine moderation scan). Calm, never alarming: most notes are cleared. */
-  .mod-note { display: none; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px;
-    background: #FFF8E6; border: 1px solid #F3D58A; color: var(--ink); font-size: 14px; line-height: 1.5; }
-  .mod-note.visible { display: block; }
-  .mod-note.blocked { background: #FDECEC; border-color: #F2B8B8; }
-  .mod-note h3 { font-size: 15px; margin-bottom: 4px; }
-  .mod-note .mod-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.08); }
-  .mod-note blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #E5C46B; color: var(--ink-2); font-size: 13px; }
-  .mod-note textarea { width: 100%; min-height: 70px; margin-top: 8px; padding: 9px 11px; border-radius: 10px;
-    border: 1px solid #DADDE3; font: inherit; font-size: 14px; }
-  .mod-note button { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 600;
-    background: var(--purple); color: #fff; cursor: pointer; }
-  .mod-note button.link { background: none; color: var(--purple); padding: 4px 0; }
-  .mod-note .owner { margin-top: 6px; font-weight: 600; }
-
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* ── SIDEBAR COLLAPSE ───────────────────── */
-  .sidebar {
-    transition: width 0.25s ease;
-  }
-  .sidebar.collapsed {
-    width: var(--sidebar-collapsed);
-    overflow: hidden;
-  }
-  .sidebar.collapsed .sidebar-label-text,
-  .sidebar.collapsed .step-info,
-  .sidebar.collapsed .sidebar-footer,
-  .sidebar.collapsed .step-item::after {
-    display: none;
-  }
-  .sidebar.collapsed .step-item {
-    justify-content: center;
-    padding: 10px 0;
-  }
-  .sidebar.collapsed .step-dot {
-    margin: 0;
-  }
-
-  /* ── TOAST POPUP ──────────────────────────── */
-  .toast {
-    position: fixed;
-    bottom: 28px;
-    right: 28px;
-    width: 268px;
-    background: var(--white);
-    border: 1px solid rgba(91,53,224,0.15);
-    border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(26,26,46,0.12), 0 2px 8px rgba(91,53,224,0.08);
-    padding: 0;
-    z-index: 999;
-    overflow: hidden;
-    transform: translateY(20px);
-    opacity: 0;
-    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
-    pointer-events: none;
-  }
-  .toast.visible {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: all;
-  }
-  .toast-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px 0;
-  }
-  .toast-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--purple);
-  }
-  .toast-close {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--ink-3);
-    font-size: 14px;
-    line-height: 1;
-    border: none;
-    background: none;
-    transition: background 0.15s;
-  }
-  .toast-close:hover { background: var(--purple-soft); color: var(--purple); }
-  .toast-body {
-    padding: 8px 16px 14px;
-  }
-  .toast-tip {
-    font-size: 13px;
-    color: var(--ink-2);
-    line-height: 1.6;
-    margin-bottom: 10px;
-  }
-  .toast-divider {
-    height: 1px;
-    background: rgba(91,53,224,0.08);
-    margin-bottom: 10px;
-  }
-  .toast-book {
-    font-size: 12px;
-    color: var(--ink-3);
-    line-height: 1.8;
-  }
-  .toast-book strong { color: var(--ink-2); }
-
-  /* ── TOP NAV ─────────────────────────────── */
-  .topnav {
-    height: 52px;
-    background: var(--white);
-    border-bottom: 1px solid rgba(91,53,224,0.1);
-    display: flex;
-    align-items: center;
-    padding: 0 24px;
-    gap: 16px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .logo {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--purple);
-    letter-spacing: -0.3px;
-    white-space: nowrap;
-  }
-
-  .nav-divider {
-    width: 1px;
-    height: 20px;
-    background: rgba(91,53,224,0.15);
-  }
-
-  .book-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-2);
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .book-meta {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--ink-3);
-    background: var(--purple-soft);
-    padding: 3px 10px;
-    border-radius: 20px;
-    white-space: nowrap;
-  }
-
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
-
-  .btn-ghost {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-2);
-    background: none;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn-ghost:hover { background: var(--purple-soft); color: var(--purple); }
-
-  .btn-primary {
-    font-size: 13px;
-    font-weight: 700;
-    color: white;
-    background: var(--purple);
-    border: none;
-    padding: 7px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn-primary:hover { background: var(--purple-dark); }
-
-  /* ── SAVE DRAFT (drafts.js) ── */
-  #btnSaveDraft { white-space: nowrap; }
-  .rd-box {
-    margin: auto; width: min(460px, calc(100vw - 32px)); padding: 26px 26px 20px;
-    border: none; border-radius: 16px; color: var(--ink); font-family: inherit;
-    box-shadow: 0 24px 70px rgba(26,26,46,0.28);
-  }
-  .rd-box::backdrop { background: rgba(26,26,46,0.45); }
-  .rd-box h2 { font-size: 19px; line-height: 1.3; font-weight: 800; margin: 0 0 10px; }
-  .rd-box p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0 0 12px; }
-  .rd-box .rd-warn { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; color: #92400E; padding: 10px 12px; }
-  .rd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-
-  /* ── BODY LAYOUT ─────────────────────────── */
-  .studio-body {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-    height: calc(100vh - 52px);
-  }
-
-  /* ── SIDEBAR ─────────────────────────────── */
-  .sidebar {
-    width: var(--sidebar-w);
-    background: var(--white);
-    border-right: 1px solid rgba(91,53,224,0.1);
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    flex-shrink: 0;
-  }
-
-  .sidebar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 14px 10px;
-    flex-shrink: 0;
-  }
-  .sidebar-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .sidebar-label-icon {
-    font-size: 14px;
-    line-height: 1;
-  }
-  .sidebar-label-text {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  .sidebar-toggle {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: none;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink-3);
-    font-size: 15px;
-    transition: background 0.15s, color 0.15s;
-    flex-shrink: 0;
-  }
-  .sidebar-toggle:hover { background: var(--purple-soft); color: var(--purple); }
-
-  .step-list {
-    list-style: none;
-    padding: 0 10px;
-    flex: 1;
-  }
-
-  .step-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 10px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.15s;
-    position: relative;
-  }
-  .step-item:hover { background: var(--purple-soft); }
-  .step-item.active { background: var(--purple-soft); }
-
-  /* connector line */
-  .step-item:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    left: 22px;
-    top: 34px;
-    width: 2px;
-    height: calc(100% - 10px);
-    background: rgba(91,53,224,0.1);
-    z-index: 0;
-  }
-
-  .step-dot {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 700;
-    position: relative;
-    z-index: 1;
-    margin-top: 1px;
-  }
-
-  .step-dot.done {
-    background: #DCFCE7;
-    color: var(--step-done);
-  }
-  .step-dot.done::after {
-    content: '✓';
-    font-size: 12px;
-  }
-
-  .step-dot.active {
-    background: var(--purple);
-    color: white;
-  }
-
-  .step-dot.todo {
-    background: #F3F4F6;
-    color: var(--ink-3);
-  }
-
-  .step-dot.soon {
-    background: #FEF3C7;
-    color: #D97706;
-  }
-
-  .step-info { flex: 1; }
-
-  .step-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink);
-    line-height: 1.3;
-  }
-  .step-item.active .step-name { color: var(--purple); }
-  .step-item.todo .step-name { color: var(--ink-2); }
-
-  .step-desc {
-    font-size: 11px;
-    color: var(--ink-3);
-    margin-top: 2px;
-    line-height: 1.4;
-  }
-
-  .step-badge {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-top: 4px;
-    display: inline-block;
-  }
-  .badge-soon { background: #FEF3C7; color: #D97706; }
-  .badge-done { background: #DCFCE7; color: #16A34A; }
-  .badge-active { background: var(--purple-soft); color: var(--purple); }
-
-  .sidebar-footer {
-    padding: 16px 20px;
-    border-top: 1px solid rgba(91,53,224,0.08);
-  }
-
-  .progress-bar-wrap {
-    background: #F3F4F6;
-    border-radius: 4px;
-    height: 4px;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    background: var(--purple);
-    border-radius: 4px;
-    transition: width 0.4s ease;
-    width: 14%;
-  }
-  .progress-label {
-    font-size: 11px;
-    color: var(--ink-3);
-    font-weight: 500;
-  }
-
-  /* ── MAIN PANEL ───────────────────────────── */
-  .main-panel {
-    flex: 1;
-    overflow-y: auto;
-    padding: 40px 48px;
-    max-width: 760px;
-  }
-
-  .panel-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--purple);
-    margin-bottom: 10px;
-  }
-
-  .panel-title {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--ink);
-    letter-spacing: -0.5px;
-    line-height: 1.2;
-    margin-bottom: 8px;
-  }
-
-  .panel-sub {
-    font-size: 15px;
-    color: var(--ink-2);
-    line-height: 1.6;
-    margin-bottom: 32px;
-    max-width: 540px;
-  }
-
-  /* ── QA PANEL ───────────────────────────── */
-  .qa-state { display: none; }
-  .qa-state.visible { display: block; }
-
-  .qa-run-card {
-    border: 2px dashed rgba(91,53,224,0.25);
-    border-radius: 16px;
-    padding: 40px 32px;
-    text-align: center;
-    margin-bottom: 24px;
-  }
-  .qa-run-icon {
-    width: 52px; height: 52px;
-    background: var(--purple-soft);
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 16px;
-    font-size: 24px;
-  }
-  .qa-run-title { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-  .qa-run-sub { font-size: 14px; color: var(--ink-2); margin-bottom: 24px; line-height: 1.6; }
-  .btn-qa-run {
-    background: var(--purple); color: white;
-    border: none; border-radius: 50px;
-    font-size: 15px; font-weight: 700;
-    padding: 12px 32px; cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .btn-qa-run:hover { opacity: 0.88; }
-
-  .qa-scanning {
-    text-align: center; padding: 48px 24px;
-    display: none;
-  }
-  .qa-scanning.visible { display: block; }
-  .qa-spinner {
-    width: 40px; height: 40px;
-    border: 3px solid var(--purple-soft);
-    border-top-color: var(--purple);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto 20px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .qa-scan-label { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-  .qa-scan-sub { font-size: 13px; color: var(--ink-3); }
-
-  .qa-results { display: none; }
-  .qa-results.visible { display: block; }
-
-  .qa-summary-row {
-    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px;
-  }
-  .qa-stat {
-    flex: 1; min-width: 110px;
-    background: var(--white);
-    border: 1.5px solid rgba(91,53,224,0.12);
-    border-radius: 12px;
-    padding: 14px 16px;
-    text-align: center;
-  }
-  .qa-stat-num { font-size: 26px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
-  .qa-stat-label { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
-  .qa-stat.block .qa-stat-num { color: #DC2626; }
-  .qa-stat.flag .qa-stat-num { color: #D97706; }
-  .qa-stat.pass .qa-stat-num { color: #16A34A; }
-  .qa-stat.info .qa-stat-num { color: var(--purple); }
-
-  .qa-section { margin-bottom: 24px; }
-  .qa-section-head {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 12px; cursor: pointer;
-    user-select: none;
-  }
-  .qa-section-badge {
-    font-size: 10px; font-weight: 700;
-    padding: 3px 8px; border-radius: 4px;
-    text-transform: uppercase; letter-spacing: 0.06em;
-  }
-  .badge-block { background: #FEE2E2; color: #DC2626; }
-  .badge-flag  { background: #FEF3C7; color: #D97706; }
-  .badge-pass  { background: #DCFCE7; color: #16A34A; }
-  .badge-mod   { background: #EDE9FE; color: var(--purple); }
-  .qa-section-title { font-size: 14px; font-weight: 700; color: var(--ink); flex: 1; }
-  .qa-section-toggle { font-size: 14px; color: var(--ink-3); margin-left: auto; }
-  .qa-section-body { display: block; }
-  .qa-section-body.collapsed { display: none; }
-
-  .qa-issue-row {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--white);
-    border: 1.5px solid rgba(91,53,224,0.1);
-    margin-bottom: 8px;
-  }
-  .qa-issue-icon { font-size: 16px; margin-top: 1px; }
-  .qa-issue-body { flex: 1; }
-  .qa-issue-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
-  .qa-issue-desc { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
-  .qa-issue-loc { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
-  .qa-issue-actions { display: flex; gap: 6px; margin-top: 8px; }
-  .qa-btn {
-    font-size: 11px; font-weight: 600;
-    padding: 4px 10px; border-radius: 6px;
-    border: none; cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .qa-btn:hover { opacity: 0.78; }
-  .qa-btn-accept { background: #DCFCE7; color: #16A34A; }
-  .qa-btn-skip   { background: #F3F4F6; color: var(--ink-2); }
-  .qa-btn-dispute { background: #EDE9FE; color: var(--purple); }
-
-  .qa-all-actions {
-    display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap;
-  }
-  .btn-qa-accept-all {
-    background: var(--purple); color: white;
-    border: none; border-radius: 8px;
-    font-size: 13px; font-weight: 700;
-    padding: 10px 20px; cursor: pointer;
-  }
-  .btn-qa-report {
-    background: var(--white); color: var(--ink);
-    border: 1.5px solid rgba(91,53,224,0.2);
-    border-radius: 8px; font-size: 13px; font-weight: 600;
-    padding: 10px 20px; cursor: pointer;
-  }
-  .qa-pass-banner {
-    background: #F0FDF4; border: 1.5px solid #86EFAC;
-    border-radius: 12px; padding: 20px 24px;
-    display: flex; align-items: center; gap: 14px;
-    margin-bottom: 24px;
-  }
-  .qa-pass-icon { font-size: 24px; }
-  .qa-pass-title { font-size: 15px; font-weight: 700; color: #15803D; margin-bottom: 2px; }
-  .qa-pass-sub { font-size: 13px; color: #16A34A; }
-
-  /* ── UPLOAD ZONE ─────────────────────────── */
-  .upload-zone {
-    border: 2px dashed rgba(91,53,224,0.25);
-    border-radius: 16px;
-    background: var(--white);
-    padding: 48px 32px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-    margin-bottom: 24px;
-  }
-  .upload-zone:hover {
-    border-color: var(--purple);
-    background: var(--purple-soft);
-  }
-
-  .upload-icon {
-    width: 48px;
-    height: 48px;
-    background: var(--purple-soft);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-    font-size: 22px;
-  }
-
-  .upload-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 6px;
-  }
-
-  .upload-hint {
-    font-size: 13px;
-    color: var(--ink-3);
-    margin-bottom: 20px;
-  }
-
-  .upload-formats {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .format-chip {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--purple);
-    background: var(--purple-soft);
-    padding: 4px 10px;
-    border-radius: 6px;
-    letter-spacing: 0.03em;
-  }
-
-  /* ── INFO CARDS ───────────────────────────── */
-  .info-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 32px;
-  }
-
-  .info-card {
-    background: var(--white);
-    border: 1px solid rgba(91,53,224,0.1);
-    border-radius: 12px;
-    padding: 16px 18px;
-  }
-
-  .info-card-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    margin-bottom: 4px;
-  }
-
-  .info-card-value {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .info-card-value .pill {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    background: var(--purple-soft);
-    color: var(--purple);
-    padding: 2px 10px;
-    border-radius: 20px;
-  }
-
-  /* ── GLOSSARY TOGGLE ─────────────────────── */
-  .glossary-toggle {
-    background: var(--white);
-    border: 1px solid rgba(91,53,224,0.12);
-    border-radius: 12px;
-    padding: 18px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-
-  .glossary-info .gt-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 3px;
-  }
-
-  .glossary-info .gt-desc {
-    font-size: 12px;
-    color: var(--ink-3);
-  }
-
-  .toggle-switch {
-    width: 44px;
-    height: 24px;
-    background: #E5E7EB;
-    border-radius: 12px;
-    position: relative;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.2s;
-  }
-
-  .toggle-switch.on { background: var(--purple); }
-
-  .toggle-knob {
-    width: 18px;
-    height: 18px;
-    background: white;
-    border-radius: 50%;
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    transition: left 0.2s;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-  }
-
-  .toggle-switch.on .toggle-knob { left: 23px; }
-
-  /* ── STEP NAV BUTTONS ────────────────────── */
-  .step-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 24px;
-    border-top: 1px solid rgba(91,53,224,0.08);
-    margin-top: 8px;
-  }
-
-  .btn-next {
-    font-size: 14px;
-    font-weight: 700;
-    color: white;
-    background: var(--purple);
-    border: none;
-    padding: 11px 24px;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: background 0.15s;
-  }
-  .btn-next:hover { background: var(--purple-dark); }
-
-  .btn-back {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-3);
-    background: none;
-    border: none;
-    padding: 8px 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn-back:hover { color: var(--ink); }
-
-
-  /* ── PANELS (screens) ────────────────────── */
-  .step-panel { display: none; }
-  .step-panel.active { display: block; }
-
-  /* ── STEP PANELS WRAPPER ─────────────────── */
-  .content-area {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-  }
-
-  /* ── SELECTOR CARDS ──────────────────────── */
-  .selector-cards {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-  }
-  .sel-card {
-    border: 2px solid rgba(91,53,224,0.15);
-    border-radius: 12px;
-    padding: 14px 18px;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    background: var(--white);
-    min-width: 100px;
-  }
-  .sel-card:hover { border-color: var(--purple); background: var(--purple-soft); }
-  .sel-card.selected { border-color: var(--purple); background: var(--purple-soft); }
-  .sel-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-  .sel-card-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
-
-  /* ── FONT PICKER ──────────────────────────── */
-  .font-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
-  .font-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-radius: 10px;
-    border: 1.5px solid rgba(91,53,224,0.12);
-    cursor: pointer;
-    background: var(--white);
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .font-row:hover { border-color: var(--purple); background: var(--purple-soft); }
-  .font-row.selected { border-color: var(--purple); background: var(--purple-soft); }
-  .font-name { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .font-tag { font-size: 10px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 2px 8px; border-radius: 4px; }
-
-  /* ── STEPPER ──────────────────────────────── */
-  .stepper {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .stepper-label { font-size: 14px; font-weight: 600; color: var(--ink); flex: 1; }
-  .stepper-sub { font-size: 11px; color: var(--ink-3); }
-  .stepper-controls { display: flex; align-items: center; gap: 10px; }
-  .stepper-btn {
-    width: 32px; height: 32px; border-radius: 8px;
-    border: 1.5px solid rgba(91,53,224,0.2);
-    background: var(--white); color: var(--purple);
-    font-size: 18px; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .stepper-btn:hover { background: var(--purple-soft); border-color: var(--purple); }
-  .stepper-val { font-size: 18px; font-weight: 800; color: var(--ink); min-width: 24px; text-align: center; }
-
-  /* ── FORM FIELDS ──────────────────────────── */
-  .field-group { margin-bottom: 20px; }
-  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
-  .field-input {
-    width: 100%; padding: 11px 14px;
-    border: 1.5px solid rgba(91,53,224,0.2);
-    border-radius: 10px; font-size: 15px; font-weight: 500;
-    color: var(--ink); background: var(--white);
-    font-family: inherit; outline: none;
-    transition: border-color 0.15s;
-  }
-  .field-input:focus { border-color: var(--purple); }
-  .field-input::placeholder { color: var(--ink-3); }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .field-hint { font-size: 11px; color: var(--ink-3); margin-top: 5px; }
-
-  /* ── MATTER TOGGLES ───────────────────────── */
-  .matter-section { margin-bottom: 24px; }
-  .matter-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
-  .matter-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 0; border-bottom: 1px solid rgba(91,53,224,0.07);
-  }
-  .matter-row:last-child { border-bottom: none; }
-  .matter-name { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .matter-desc { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
-  .matter-item { border-bottom: 1px solid rgba(91,53,224,0.07); }
-  .matter-item:last-child { border-bottom: none; }
-  .matter-item .matter-row { border-bottom: none; }
-  .matter-content {
-    display: none; padding: 0 0 14px 0;
-  }
-  .matter-content.visible { display: block; }
-  .matter-content-inner {
-    background: var(--purple-soft); border-radius: 10px; padding: 14px;
-  }
-  .matter-content-label {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--purple); margin-bottom: 8px;
-  }
-  .matter-textarea {
-    width: 100%; min-height: 90px; border: 1.5px solid rgba(91,53,224,0.2);
-    border-radius: 8px; padding: 10px 12px; font-size: 13px; font-family: inherit;
-    color: var(--ink); background: #fff; resize: vertical; box-sizing: border-box;
-    outline: none; transition: border-color 0.15s;
-  }
-  .matter-textarea:focus { border-color: var(--purple); }
-  .matter-upload-row {
-    display: flex; align-items: center; gap: 10px; margin-top: 10px;
-  }
-  .matter-upload-btn {
-    display: flex; align-items: center; gap: 6px; background: #fff;
-    border: 1.5px solid rgba(91,53,224,0.25); border-radius: 8px;
-    padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--purple);
-    cursor: pointer; transition: border-color 0.15s, background 0.15s;
-  }
-  .matter-upload-btn:hover { background: rgba(91,53,224,0.06); border-color: var(--purple); }
-  .matter-upload-hint { font-size: 11px; color: var(--ink-3); }
-
-  /* ── STEP 5: COVER ── */
-  .cover-layout-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 4px; }
-  .cover-layout-card { border: 2px solid rgba(91,53,224,0.15); border-radius: 10px; padding: 10px 8px 8px; cursor: pointer; transition: border-color 0.15s, background 0.15s; text-align: center; background: #fff; }
-  .cover-layout-card:hover { border-color: rgba(91,53,224,0.4); background: var(--purple-soft); }
-  .cover-layout-card.selected { border-color: var(--purple); background: var(--purple-soft); }
-  .cover-layout-name { font-size: 11px; font-weight: 700; color: var(--ink-2); margin-top: 6px; letter-spacing: 0.03em; }
-  .cover-layout-thumb { width: 100%; aspect-ratio: 2/3; border-radius: 5px; overflow: hidden; background: #e8e0f0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  /* A layout thumbnail is a miniature of the real cover: the author's own
-     title, name, colour and picture, arranged the way that engine template
-     arranges them. Abstract grey bars could not answer "will my picture
-     appear, and where?" - which is the whole job of this grid. */
-  /* relative, not absolute: this is the positioning context its own children
-     anchor to, and it must stay inside whatever box it is painted into -
-     absolute+inset:0 escaped to the page when that box was not positioned. */
-  .ctm { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .ctm-img { position: absolute; background-size: cover; background-position: center; }
-  .ctm-flat { position: absolute; }
-  .ctm-t, .ctm-a { position: absolute; left: 8%; right: 8%; text-align: center;
-                   line-height: 1.15; overflow: hidden; word-break: break-word; }
-  .ctm-t { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; }
-  .ctm-a { letter-spacing: 0.1em; text-transform: uppercase; }
-  .ctm-t.lft, .ctm-a.lft { text-align: left; }
-  .ctm-big { position: absolute; font-family: 'Cormorant Garamond', Georgia, serif; line-height: 0.74; }
-  .ctm-bar { position: absolute; }
-  .lnk-inline { background: none; border: 0; padding: 0; font: inherit; font-weight: 700;
-                color: #9A3412; text-decoration: underline; cursor: pointer; }
-
-  .cover-colour-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .cover-colour-swatch { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
-  .cover-colour-swatch:hover { transform: scale(1.12); }
-  .cover-colour-swatch.selected { box-shadow: 0 0 0 3px var(--purple), 0 1px 4px rgba(0,0,0,0.12); transform: scale(1.1); }
-
-  .cover-image-row { display: flex; gap: 10px; }
-  .cover-img-option { flex: 1; border: 2px solid rgba(91,53,224,0.15); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; background: #fff; }
-  .cover-img-option:hover { border-color: rgba(91,53,224,0.4); background: var(--purple-soft); }
-  .cover-img-option.selected { border-color: var(--purple); background: var(--purple-soft); }
-  .cover-img-icon { font-size: 20px; margin-bottom: 4px; }
-  .cover-img-label { font-size: 12px; font-weight: 700; color: var(--ink-2); }
-  .cover-img-preview-row { display: flex; align-items: center; gap: 12px; background: var(--purple-soft); border-radius: 10px; padding: 10px 12px; }
-  .cover-img-thumb { width: 44px; height: 44px; border-radius: 6px; background: #d0c4f0; flex-shrink: 0; object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-  .cover-img-filename { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
-  .cover-img-remove { font-size: 12px; color: var(--purple); background: none; border: none; cursor: pointer; padding: 0; font-weight: 600; }
-
-  .cover-preview-bar { display: flex; gap: 0; border-radius: 8px; overflow: hidden; margin-top: 20px; height: 110px; box-shadow: 0 4px 16px rgba(91,53,224,0.15); }
-  .cover-preview-spine { width: 18px; background: #2d1b69; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); flex-shrink: 0; }
-  .cover-preview-spine span { font-size: 7px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.08em; overflow: hidden; white-space: nowrap; max-width: 90px; text-overflow: ellipsis; }
-  .cover-preview-front { flex: 1; background: linear-gradient(135deg, #1a1035 0%, #2d1b69 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; }
-  .cover-preview-title { font-size: 13px; font-weight: 800; color: #fff; text-align: center; letter-spacing: 0.02em; }
-  .cover-preview-author { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.65); text-align: center; }
-  .cover-preview-label { font-size: 11px; color: var(--ink-3); text-align: center; margin-top: 6px; }
-
-  /* ── STEP 6: REVIEW ── */
-  .review-summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 20px; }
-  .review-card { background: var(--purple-soft); border-radius: 10px; padding: 14px 16px; }
-  .review-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--purple); margin-bottom: 4px; }
-  .review-card-value { font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.2; }
-  .review-card-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-
-  .book-flipper { display: flex; align-items: center; gap: 8px; }
-  .flipper-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(91,53,224,0.25); background: #fff; color: var(--purple); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.12s, border-color 0.12s; flex-shrink: 0; }
-  .flipper-btn:hover:not(:disabled) { background: var(--purple-soft); border-color: var(--purple); }
-  .flipper-btn:disabled { opacity: 0.35; cursor: default; }
-  .flipper-spread { flex: 1; display: flex; gap: 2px; }
-  .flipper-page { flex: 1; aspect-ratio: 2/3; border-radius: 4px; overflow: hidden; border: 1px solid rgba(91,53,224,0.1); background: #fdfbff; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
-  .flipper-page.left { border-radius: 4px 0 0 4px; }
-  .flipper-page.right { border-radius: 0 4px 4px 0; }
-  .flipper-page-inner { height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
-  .flipper-page-inner img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .flipper-nav-row { display: flex; justify-content: center; margin-top: 8px; }
-  .flipper-page-label { font-size: 12px; color: var(--ink-3); }
-  .fp-title { font-size: 10px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
-  .fp-author { font-size: 8px; color: var(--ink-3); margin-bottom: 8px; }
-  .fp-rule { height: 1px; background: rgba(91,53,224,0.2); margin-bottom: 8px; }
-  .fp-line { height: 4px; border-radius: 2px; background: rgba(0,0,0,0.08); margin-bottom: 3px; }
-  .fp-line.short { width: 60%; }
-  .fp-line.med { width: 80%; }
-  .fp-line.full { width: 100%; }
-  .fp-sher-label { font-size: 7px; font-weight: 700; color: var(--purple); margin-bottom: 4px; margin-top: 6px; letter-spacing: 0.05em; }
-  .fp-page-num { position: absolute; bottom: 6px; width: 100%; text-align: center; font-size: 7px; color: var(--ink-3); }
-  .review-approve-row { display: flex; align-items: center; justify-content: space-between; background: var(--purple-soft); border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
-  .review-approve-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
-  .review-status-dot { width: 10px; height: 10px; border-radius: 50%; background: #D1D5DB; display: inline-block; }
-  .review-status-dot.approved { background: #22C55E; }
-  .btn-approve { background: var(--purple); color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.12s; }
-  .btn-approve:hover { background: #4a28c0; }
-  .btn-approve.approved { background: #22C55E; cursor: default; }
-
-  /* ── STEP 7: DOWNLOAD ── */
-  .download-asset-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 20px; }
-  .download-asset-card { background: #fff; border: 1.5px solid rgba(91,53,224,0.12); border-radius: 12px; padding: 16px 14px; display: flex; flex-direction: column; gap: 4px; }
-  .dl-asset-icon { font-size: 22px; }
-  .dl-asset-name { font-size: 13px; font-weight: 800; color: var(--ink); margin-top: 2px; }
-  .dl-asset-desc { font-size: 11px; color: var(--ink-3); }
-  .dl-asset-status { margin-top: 4px; }
-  .dl-pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
-  .dl-pill.ready { background: #dcfce7; color: #15803d; }
-  .dl-pill.pending { background: #fef9c3; color: #854d0e; }
-  .dl-pill.locked { background: #f1f5f9; color: #64748b; }
-  .dl-btn { margin-top: 8px; background: var(--purple-soft); border: 1.5px solid rgba(91,53,224,0.2); border-radius: 8px; color: var(--purple); font-size: 12px; font-weight: 700; padding: 7px 12px; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
-  .dl-btn:hover { background: rgba(91,53,224,0.12); border-color: var(--purple); }
-  .download-all-row { margin-bottom: 20px; }
-  .btn-download-all { width: 100%; background: var(--purple); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: background 0.12s; letter-spacing: 0.01em; }
-  .btn-download-all:hover { background: #4a28c0; }
-
-  /* ── UPLOAD STATE ─────────────────────────── */
-  .upload-zone.has-file {
-    border-style: solid;
-    border-color: var(--purple);
-    background: var(--purple-soft);
-  }
-  .file-info { display: flex; align-items: center; gap: 14px; }
-  .file-icon { font-size: 28px; }
-  .file-name { font-size: 15px; font-weight: 700; color: var(--ink); }
-  .file-meta { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-  .file-change { font-size: 12px; font-weight: 600; color: var(--purple); cursor: pointer; text-decoration: underline; }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind&family=Inter:wght@400;500;600;700;800&family=Martel&family=Newsreader&family=Noto+Nastaliq+Urdu&family=Noto+Serif+Devanagari&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/studio.css">
 </head>
-<body>
+<body class="work">
 
-<!-- TOP NAV -->
-<nav class="topnav">
-  <div class="logo">Red Panda Studio</div>
-  <div class="nav-divider"></div>
-  <div class="book-title" id="rpBookTitle">Untitled ghazal collection</div>
-  <div class="book-meta" id="rpBookMeta">Ghazal · Hindi</div>
+<header class="topnav">
+  <div class="brand">Red Panda Studio</div>
+  <div class="ti">
+    <div class="book-title" id="rpBookTitle">Untitled ghazal collection</div>
+    <div class="book-meta" id="rpBookMeta">Ghazal · Hindi</div>
+  </div>
   <div class="nav-actions">
     <button class="btn-ghost" id="btnSaveDraft" type="button">Save draft</button>
-    <button class="btn-primary" type="button" onclick="showStep(Math.min(7, currentStep + 1))">Continue →</button>
+    <button class="btn-primary" id="btnContinue" type="button" onclick="showStep(Math.min(7, currentStep + 1))">Continue</button>
   </div>
-</nav>
+</header>
 
-<!-- STUDIO BODY -->
 <div class="studio-body">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-label">
-        <span class="sidebar-label-icon">⚙</span>
-        <span class="sidebar-label-text">Steps</span>
-      </div>
-      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Hide sidebar">‹</button>
-    </div>
-    <ul class="step-list">
+  <!-- The seven steps, as a stack of books that fills with colour -->
+  <nav class="sidebar" id="sidebar" aria-label="Steps"><div>
+    <ol class="step-list">
+      <li class="step-item s1 active"><button type="button" onclick="showStep(1)" aria-current="step">1<span>Upload</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s2 todo"><button type="button" onclick="showStep(2)">2<span>Typeset</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s3 todo"><button type="button" onclick="showStep(3)">3<span>Proof</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s4 todo"><button type="button" onclick="showStep(4)">4<span>Publishing details</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s5 todo"><button type="button" onclick="showStep(5)">5<span>Cover</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s6 todo"><button type="button" onclick="showStep(6)">6<span>Review</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+      <li class="step-item s7 todo"><button type="button" onclick="showStep(7)">7<span>Download</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg></button></li>
+    </ol>
+    <div class="plank steps"></div>
+    <p class="progress-label" id="progressLabel" role="status">Step 1 of 7</p>
+    <details class="tip" id="stepTip"><summary>About this step</summary><p id="stepTipText"></p></details>
+    <dl class="facts">
+      <div><dt>Type</dt><dd id="tipType">—</dd></div>
+      <div><dt>Language</dt><dd id="tipLang">—</dd></div>
+      <div><dt>Words</dt><dd id="tipWords">—</dd></div>
+      <div><dt>Chapters</dt><dd id="tipParts">—</dd></div>
+    </dl>
+  </div></nav>
 
-      <li class="step-item done" onclick="showStep(1)">
-        <div class="step-dot done"></div>
-        <div class="step-info">
-          <div class="step-name">Categorise</div>
-          <div class="step-desc" id="rpStepMeta">Ghazal · Hindi</div>
-        </div>
-      </li>
-
-      <li class="step-item active" onclick="showStep(1)">
-        <div class="step-dot active">1</div>
-        <div class="step-info">
-          <div class="step-name">Upload manuscript</div>
-          <div class="step-desc">.docx, .txt, .epub</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(2)">
-        <div class="step-dot todo">2</div>
-        <div class="step-info">
-          <div class="step-name">Typeset</div>
-          <div class="step-desc">Layout, fonts, density</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(3)">
-        <div class="step-dot todo">3</div>
-        <div class="step-info">
-          <div class="step-name">Proof + QA</div>
-          <div class="step-desc">Errors, structure, flags</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(4)">
-        <div class="step-dot todo">4</div>
-        <div class="step-info">
-          <div class="step-name">Publishing details</div>
-          <div class="step-desc">Title, ISBN, front matter</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(5)">
-        <div class="step-dot todo">5</div>
-        <div class="step-info">
-          <div class="step-name">Cover</div>
-          <div class="step-desc">Front, spine, back</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(6)">
-        <div class="step-dot todo">6</div>
-        <div class="step-info">
-          <div class="step-name">Review</div>
-          <div class="step-desc">Final check</div>
-        </div>
-      </li>
-
-      <li class="step-item todo" onclick="showStep(7)">
-        <div class="step-dot todo">7</div>
-        <div class="step-info">
-          <div class="step-name">Download</div>
-          <div class="step-desc">PDF, EPUB, mockups, zip</div>
-        </div>
-      </li>
-
-    </ul>
-
-    <div class="sidebar-footer">
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" id="progressBar"></div>
-      </div>
-      <div class="progress-label" id="progressLabel">Step 1 of 7</div>
-    </div>
-  </aside>
-
-  <!-- CONTENT AREA -->
-  <div class="content-area">
-
-    <!-- MAIN PANEL -->
-    <div class="main-panel">
+  <main class="main-panel">
 
       <div class="mod-note" id="modNote" role="status" aria-live="polite"></div>
 
       <!-- ── STEP 1: UPLOAD ── -->
       <div class="step-panel active" id="panel-1">
-        <div class="panel-eyebrow">Step 1</div>
-        <h1 class="panel-title">Upload your manuscript</h1>
-        <p class="panel-sub">We'll read the structure — ghazals, sher, headings — and show you an estimated page count before you typeset.</p>
-
-        <div class="info-cards">
-          <div class="info-card">
-            <div class="info-card-label">Book type</div>
-            <div class="info-card-value"><span class="pill" id="rpTypePill">Ghazal</span></div>
+        <div class="band s1 upload-band">
+          <div>
+            <h1 class="panel-title" tabindex="-1">Upload your manuscript</h1>
+        <p class="panel-sub">We'll read the structure of your file: poems or chapters, headings and language.</p>
           </div>
-          <div class="info-card">
-            <div class="info-card-label">Language</div>
-            <div class="info-card-value"><span class="pill" id="rpLangPill">Hindi</span></div>
-          </div>
-        </div>
-
-        <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
-          <div id="uploadEmpty">
-            <div class="upload-icon">📄</div>
-            <div class="upload-title">Drop your manuscript here</div>
-            <div class="upload-hint">or click to browse from your computer</div>
-            <div class="upload-formats">
-              <span class="format-chip">.docx</span>
-              <span class="format-chip">.txt</span>
-              <span class="format-chip">.epub</span>
+          <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+            <div id="uploadEmpty">
+              <div class="papers" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="upload-title">Drop your manuscript here</div>
+              <div class="upload-hint">or choose it from your device</div>
+              <button class="vh" type="button">Choose your manuscript</button>
+              <div class="upload-formats"><span class="format-chip">.docx</span><span class="format-chip">.txt</span><span class="format-chip">.epub</span></div>
             </div>
-          </div>
-          <div id="uploadDone" style="display:none;">
-            <div class="file-info">
-              <div class="file-icon">📗</div>
-              <div>
-                <div class="file-name" id="uploadFileName">ghazal-collection.docx</div>
-                <div class="file-meta" id="uploadFileMeta">Detected: 24 ghazals · est. 96 pages · Hindi Devanagari ✓</div>
-                <div class="file-change" onclick="resetUpload(event)">Change file</div>
+            <div id="uploadDone" style="display:none;">
+              <div class="file-info">
+                <div class="papers" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div>
+                  <div class="file-name" id="uploadFileName"></div>
+                  <div class="file-meta" id="uploadFileMeta" role="status"></div>
+                  <button class="file-change" type="button" onclick="resetUpload(event)">Change file</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-
+        <div class="pad">
+          <div class="info-cards">
+            <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
+            <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
+          </div>
         <div class="glossary-toggle">
           <div class="glossary-info">
             <div class="gt-title">Add word meanings (glossary)</div>
-            <div class="gt-desc">Useful for ghazal — add meanings in the footer or as a back glossary</div>
+            <div class="gt-desc">Useful for ghazal: add meanings in the footer or as a back glossary</div>
           </div>
-          <div class="toggle-switch" id="glossaryToggle" onclick="toggleGlossary()">
-            <div class="toggle-knob"></div>
-          </div>
+          <button class="toggle-switch" id="glossaryToggle" type="button" role="switch" aria-label="Add word meanings" onclick="toggleGlossary()"><span class="toggle-knob"></span></button>
         </div>
 
-        <div class="step-nav">
-          <button class="btn-back" onclick="goBack()">← Back</button>
-          <button class="btn-next" onclick="showStep(2)">Next: Typeset →</button>
+        <div class="step-nav first">
+          <button class="btn-next" onclick="showStep(2)">Next: Typeset</button>
+        </div>
         </div>
       </div>
 
       <!-- ── STEP 2: TYPESET ── -->
-      <div class="step-panel" id="panel-2">
-        <div class="panel-eyebrow">Step 2</div>
-        <h1 class="panel-title">Typeset</h1>
-        <p class="panel-sub">We've set this up for a ghazal book. Review the choices, or customise.</p>
+      <div class="step-panel split" id="panel-2">
+        <div class="head">
+          <h1 class="panel-title" tabindex="-1">Typeset</h1>
+          <p class="panel-sub">We’ve set this up for you. Keep the choices, or change them and watch the page.</p>
+        </div>
+        <div class="form">
+          <div class="field-label">Page size</div>
+          <div class="selector-cards" id="pageSizeCards">
+            <button type="button" class="sel-card selected" onclick="selectCard('pageSizeCards',this,'pageSize','5.5x8.5')"><i class="sheet" style="--sw:28px;--sh:43px"></i><span class="sel-card-title">5.5 × 8.5″</span><span class="sel-card-sub">Demy octavo, recommended</span></button>
+            <button type="button" class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','5x8')"><i class="sheet" style="--sw:25px;--sh:40px"></i><span class="sel-card-title">5 × 8″</span><span class="sel-card-sub">Pocket, slimmer</span></button>
+            <button type="button" class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','6x9')"><i class="sheet" style="--sw:31px;--sh:46px"></i><span class="sel-card-title">6 × 9″</span><span class="sel-card-sub">Non-fiction, prose</span></button>
+            <div class="sel-card soon"><i class="sheet" style="--sw:43px;--sh:43px"></i><span class="sel-card-title">8.5 × 8.5″</span><span class="sel-card-sub">Illustrated, soon</span></div>
+          </div>
 
-        <div class="field-label">Page size</div>
-        <div class="selector-cards" id="pageSizeCards">
-          <div class="sel-card selected" onclick="selectCard('pageSizeCards',this,'pageSize','5.5x8.5')">
-            <div class="sel-card-title">5.5 × 8.5″</div>
-            <div class="sel-card-sub">Demy octavo · recommended</div>
+          <div class="field-label">Density</div>
+          <div class="selector-cards" id="densityCards">
+            <button type="button" class="sel-card" onclick="selectCard('densityCards',this,'density','tight')"><i class="lines" style="--m:3px;--g:3.6px"></i><span class="sel-card-title">Tight</span><span class="sel-card-sub">More sher, less space</span></button>
+            <button type="button" class="sel-card selected" onclick="selectCard('densityCards',this,'density','standard')"><i class="lines" style="--m:5px;--g:5px"></i><span class="sel-card-title">Standard</span><span class="sel-card-sub">Balanced</span></button>
+            <button type="button" class="sel-card" onclick="selectCard('densityCards',this,'density','wide')"><i class="lines" style="--m:8px;--g:6px"></i><span class="sel-card-title">Wide</span><span class="sel-card-sub">Generous margins</span></button>
           </div>
-          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','5x8')">
-            <div class="sel-card-title">5 × 8″</div>
-            <div class="sel-card-sub">Pocket · slimmer</div>
+
+          <div class="stepper" id="sherStepper">
+            <div>
+              <div class="stepper-label">Sher per page</div>
+              <div class="stepper-sub">Ghazal layout control</div>
+            </div>
+            <div class="stepper-controls">
+              <button class="stepper-btn" type="button" onclick="adjustSher(-1)" aria-label="Fewer on a page">−</button>
+              <span class="stepper-val" id="sherVal" role="status">7</span>
+              <button class="stepper-btn" type="button" onclick="adjustSher(1)" aria-label="More on a page">+</button>
+            </div>
           </div>
-          <div class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','6x9')">
-            <div class="sel-card-title">6 × 9″</div>
-            <div class="sel-card-sub">Non-fiction · prose</div>
+
+          <div id="fontSection">
+            <div class="field-label" id="fontLabel">Hindi font</div>
+            <div class="font-list" id="fontList">
+              <button type="button" class="font-row selected" onclick="selectFont(this,'Tiro Devanagari Hindi')"><span class="face" lang="hi" style="font-family:'Tiro Devanagari Hindi',serif">ग़ज़ल और नज़्म</span><span class="font-name">Tiro Devanagari Hindi, recommended</span></button>
+              <button type="button" class="font-row" onclick="selectFont(this,'Martel')"><span class="face" lang="hi" style="font-family:'Martel',serif">ग़ज़ल और नज़्म</span><span class="font-name">Martel</span></button>
+              <button type="button" class="font-row" onclick="selectFont(this,'Hind')"><span class="face" lang="hi" style="font-family:'Hind',serif">ग़ज़ल और नज़्म</span><span class="font-name">Hind</span></button>
+              <button type="button" class="font-row" onclick="selectFont(this,'Noto Serif Devanagari')"><span class="face" lang="hi" style="font-family:'Noto Serif Devanagari',serif">ग़ज़ल और नज़्म</span><span class="font-name">Noto Serif Devanagari</span></button>
+            </div>
           </div>
-          <div class="sel-card soon" style="opacity:0.4; pointer-events:none;">
-            <div class="sel-card-title">8.5 × 8.5″</div>
-            <div class="sel-card-sub">Illustrated · <span class="soon-badge">Soon</span></div>
+
+          <!-- Hindi books only: page numbers as 1 2 3 or as Devanagari digits. -->
+          <div id="digitsSection" style="display:none">
+            <div class="field-label">Page numbers</div>
+            <div class="selector-cards" id="digitsCards">
+            <button type="button" class="sel-card selected" onclick="selectCard('digitsCards',this,'digits','latin')"><span class="sel-card-title face">1 2 3</span><span class="sel-card-sub">International digits</span></button>
+            <button type="button" class="sel-card" onclick="selectCard('digitsCards',this,'digits','devanagari')"><span class="sel-card-title face"><span class="deva" lang="hi">१ २ ३</span></span><span class="sel-card-sub">Devanagari digits</span></button>
+            </div>
+            <p class="field-hint">This sets the page numbers only. Numbers your file already has in its poem titles (like “ग़ज़ल १”) stay as you typed them; to change or hide them, use Format in “Open full book” (step 3 or 6).</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="fieldPaper">Printer’s paper</label>
+              <select class="field-input" id="fieldPaper"></select>
+              <div class="field-hint">Ask your printer which paper they use: it sets how thick the spine is, so the cover fits exactly.</div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fieldKdpPaper">Paper for the Amazon KDP set</label>
+              <select class="field-input" id="fieldKdpPaper">
+                <option value="cream">Cream (books with text)</option>
+                <option value="white">White (books with photos)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-back" type="button" onclick="showStep(1)">Back</button>
+            <button class="btn-next" type="button" onclick="showStep(3)">Next: Proof</button>
           </div>
         </div>
-
-        <div class="field-row" style="margin-top:4px">
-          <div class="field-group">
-            <div class="field-label">Printer's paper</div>
-            <select class="field-input" id="fieldPaper"></select>
-            <div class="field-hint">Ask your printer which paper they use: it sets how thick the spine is, so the cover fits exactly.</div>
-          </div>
-          <div class="field-group">
-            <div class="field-label">Paper for the Amazon KDP set</div>
-            <select class="field-input" id="fieldKdpPaper">
-              <option value="cream">Cream (books with text)</option>
-              <option value="white">White (books with photos)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="fontSection">
-        <div class="field-label" id="fontLabel">Hindi font</div>
-        <div class="font-list" id="fontList">
-          <div class="font-row selected" onclick="selectFont(this,'Tiro Devanagari Hindi')">
-            <span class="font-name">Tiro Devanagari Hindi</span>
-            <span class="font-tag">Recommended</span>
-          </div>
-          <div class="font-row" onclick="selectFont(this,'Martel')">
-            <span class="font-name">Martel</span>
-          </div>
-          <div class="font-row" onclick="selectFont(this,'Hind')">
-            <span class="font-name">Hind</span>
-          </div>
-          <div class="font-row" onclick="selectFont(this,'Noto Serif Devanagari')">
-            <span class="font-name">Noto Serif Devanagari</span>
-          </div>
-        </div>
-        </div><!-- /fontSection -->
-
-        <!-- Hindi books only: page numbers as 1 2 3 or as Devanagari digits. -->
-        <div id="digitsSection" style="display:none">
-        <div class="field-label">Page numbers</div>
-        <div class="selector-cards" id="digitsCards" style="margin-bottom:24px;">
-          <div class="sel-card selected" onclick="selectCard('digitsCards',this,'digits','latin')">
-            <div class="sel-card-title">1 2 3</div>
-            <div class="sel-card-sub">International digits</div>
-          </div>
-          <div class="sel-card" onclick="selectCard('digitsCards',this,'digits','devanagari')">
-            <div class="sel-card-title">१ २ ३</div>
-            <div class="sel-card-sub">Devanagari digits</div>
-          </div>
-        </div>
-        <p class="field-hint" style="margin:-14px 0 22px; font-size:12.5px; color:var(--ink-3);">This sets the page numbers only. Numbers your file already has in its poem titles (like “ग़ज़ल १”) stay as you typed them; to change or hide them, use Format in “Open full book” (step 3 or 6).</p>
-        </div><!-- /digitsSection -->
-
-        <div class="field-label">Density</div>
-        <div class="selector-cards" id="densityCards" style="margin-bottom:24px;">
-          <div class="sel-card" onclick="selectCard('densityCards',this,'density','tight')">
-            <div class="sel-card-title">Tight</div>
-            <div class="sel-card-sub">More sher, less space</div>
-          </div>
-          <div class="sel-card selected" onclick="selectCard('densityCards',this,'density','standard')">
-            <div class="sel-card-title">Standard</div>
-            <div class="sel-card-sub">Balanced</div>
-          </div>
-          <div class="sel-card" onclick="selectCard('densityCards',this,'density','wide')">
-            <div class="sel-card-title">Wide</div>
-            <div class="sel-card-sub">Generous margins</div>
-          </div>
-        </div>
-
-        <div class="stepper" id="sherStepper">
-          <div>
-            <div class="stepper-label">Sher per page</div>
-            <div class="stepper-sub">Ghazal layout control</div>
-          </div>
-          <div class="stepper-controls">
-            <button class="stepper-btn" onclick="adjustSher(-1)">−</button>
-            <span class="stepper-val" id="sherVal">7</span>
-            <button class="stepper-btn" onclick="adjustSher(1)">+</button>
-          </div>
-        </div>
-
-        <div class="step-nav">
-          <button class="btn-back" onclick="showStep(1)">← Back</button>
-          <button class="btn-next" onclick="showStep(3)">Next: Proof + QA →</button>
-        </div>
+        <!-- Drawn by look.js -->
+        <aside class="view s2" aria-label="Sample page"><div>
+          <h2>How a page will feel</h2>
+          <div class="pgbox"><div class="pg" id="samplePage"></div></div>
+          <p>A sample, to help you choose. You turn the real pages of your book in Review.</p>
+        </div></aside>
       </div>
 
       <!-- ── STEP 3: PROOF + QA ── -->
       <div class="step-panel" id="panel-3">
-        <div class="panel-eyebrow">Step 3</div>
-        <h1 class="panel-title">Proof + QA</h1>
-        <p class="panel-sub" id="qa-panel-sub">One unified scan: language, structure, Unicode integrity, and content check.</p>
+        <div class="band s3">
+        <h1 class="panel-title" tabindex="-1">Proof</h1>
+        <p class="panel-sub" id="qa-panel-sub">Language, structure, hidden characters and a content check, in one report.</p>
 
         <!-- STATE A: no manuscript uploaded -->
         <div class="qa-state visible" id="qa-no-manuscript">
           <div class="qa-run-card">
-            <div class="qa-run-icon">📋</div>
             <div class="qa-run-title">No manuscript yet</div>
-            <div class="qa-run-sub">Go to Step 1 and upload your manuscript before running the QA check.</div>
-            <button class="btn-qa-run" onclick="showStep(1)" style="background:#6B7280;">Go to Step 1 →</button>
+            <div class="qa-run-sub">Upload your manuscript in step 1 and its report opens here.</div>
+            <button class="btn-qa-run" onclick="showStep(1)">Go to step 1</button>
           </div>
         </div>
 
         <!-- STATE B: manuscript uploaded, ready to run -->
-        <div id="qa-waiting" role="status" style="display:none; padding:28px 24px; border:1px solid rgba(91,53,224,0.14); border-radius:14px; text-align:center;">
-          <div id="qa-waiting-title" style="font-weight:800; font-size:16px; margin-bottom:6px;"></div>
-          <div id="qa-waiting-sub" style="font-size:13.5px; color:var(--ink-3); line-height:1.55;"></div>
+        <div id="qa-waiting" role="status" style="display:none;">
+          <div class="qa-run-title" id="qa-waiting-title"></div>
+          <div id="qa-waiting-sub"></div>
         </div>
         <div class="qa-state" id="qa-ready">
           <div class="qa-run-card">
-            <div class="qa-run-icon">🔍</div>
             <div class="qa-run-title" id="qa-ready-title">Your report is ready</div>
             <div class="qa-run-sub" id="qa-ready-sub">Spelling, grammar, punctuation, hidden characters and anything the print fonts cannot set.</div>
-            <button class="btn-qa-run" onclick="startQAScan()">See the report →</button>
+            <button class="btn-qa-run" onclick="startQAScan()">See the report</button>
           </div>
         </div>
 
@@ -1356,8 +221,11 @@
           <div class="qa-scan-sub" id="qa-scan-sub">Checking Unicode, structure, and radif</div>
         </div>
 
+        </div><!-- /band -->
+
         <!-- STATE D: results -->
         <div class="qa-results" id="qa-results">
+          <div class="band s3">
 
           <!-- summary stats row -->
           <div class="qa-summary-row">
@@ -1381,93 +249,101 @@
 
           <!-- all-clear or action buttons -->
           <div id="qa-all-clear" class="qa-pass-banner" style="display:none;">
-            <div class="qa-pass-icon">✅</div>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5l4 4 8-9"/></svg>
             <div>
               <div class="qa-pass-title">All checks passed</div>
-              <div class="qa-pass-sub">No issues found. Your manuscript is ready for typesetting.</div>
+              <div class="qa-pass-sub">No issues found. Your manuscript is ready.</div>
             </div>
           </div>
           <div class="qa-all-actions" id="qa-actions-row">
             <button class="btn-qa-accept-all" onclick="acceptAllQA()">Accept all suggestions</button>
             <button class="btn-qa-report" onclick="downloadQAReport()">Download report</button>
-            <button class="btn-qa-proofread" onclick="openProofreadView()">&#128214; Open full book</button>
+            <button class="btn-qa-proofread" onclick="openProofreadView()">Open full book</button>
           </div>
+          </div><!-- /band -->
+          <div class="pad">
 
           <!-- SECTION: Must fix -->
           <div class="qa-section" id="qa-sec-block" style="display:none;">
-            <div class="qa-section-head" onclick="toggleQASection('qa-sec-block-body')">
+            <button type="button" class="qa-section-head" aria-expanded="true" onclick="toggleQASection('qa-sec-block-body')">
               <span class="qa-section-badge badge-block">Must fix</span>
               <span class="qa-section-title" id="qa-sec-block-title">Blocking issues</span>
-              <span class="qa-section-toggle" id="qa-sec-block-toggle">▲</span>
-            </div>
+              <span class="qa-section-toggle" id="qa-sec-block-toggle">Hide</span>
+            </button>
             <div class="qa-section-body" id="qa-sec-block-body"></div>
           </div>
 
           <!-- SECTION: Suggestions -->
           <div class="qa-section" id="qa-sec-flag" style="display:none;">
-            <div class="qa-section-head" onclick="toggleQASection('qa-sec-flag-body')">
+            <button type="button" class="qa-section-head" aria-expanded="true" onclick="toggleQASection('qa-sec-flag-body')">
               <span class="qa-section-badge badge-flag">Suggestions</span>
               <span class="qa-section-title" id="qa-sec-flag-title">Review these</span>
-              <span class="qa-section-toggle" id="qa-sec-flag-toggle">▲</span>
-            </div>
+              <span class="qa-section-toggle" id="qa-sec-flag-toggle">Hide</span>
+            </button>
             <div class="qa-section-body" id="qa-sec-flag-body"></div>
           </div>
 
           <!-- SECTION: Content moderation -->
           <div class="qa-section" id="qa-sec-mod" style="display:none;">
-            <div class="qa-section-head" onclick="toggleQASection('qa-sec-mod-body')">
+            <button type="button" class="qa-section-head" aria-expanded="true" onclick="toggleQASection('qa-sec-mod-body')">
               <span class="qa-section-badge badge-mod">Content check</span>
               <span class="qa-section-title" id="qa-sec-mod-title">Moderation flags</span>
-              <span class="qa-section-toggle" id="qa-sec-mod-toggle">▲</span>
-            </div>
+              <span class="qa-section-toggle" id="qa-sec-mod-toggle">Hide</span>
+            </button>
             <div class="qa-section-body" id="qa-sec-mod-body"></div>
           </div>
 
+          </div>
         </div><!-- /qa-results -->
 
-        <div class="step-nav" style="margin-top:32px;">
-          <button class="btn-back" onclick="showStep(2)">← Back</button>
-          <button class="btn-next" id="qa-next-btn" onclick="showStep(4)">Next: Publishing details →</button>
+        <div class="pad">
+        <div class="step-nav">
+          <button class="btn-back" onclick="showStep(2)">Back</button>
+          <button class="btn-next" id="qa-next-btn" onclick="showStep(4)">Next: Publishing details</button>
+        </div>
         </div>
       </div>
 
       <!-- ── STEP 4: PUBLISHING DETAILS ── -->
-      <div class="step-panel" id="panel-4">
-        <div class="panel-eyebrow">Step 4</div>
-        <h1 class="panel-title">Publishing details</h1>
+      <div class="step-panel split" id="panel-4">
+        <div class="head">
+        <h1 class="panel-title" tabindex="-1">Publishing details</h1>
         <p class="panel-sub">Title, author, ISBN, and what goes in the front and back of your book.</p>
+        </div>
+        <div class="form">
+        <h2 class="first">The book</h2>
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">Book title</div>
+            <label class="field-label" for="fieldTitle">Book title</label>
             <input class="field-input" type="text" placeholder="Enter your title" id="fieldTitle" oninput="onFieldInput('title')">
           </div>
           <div class="field-group">
-            <div class="field-label">Author name</div>
+            <label class="field-label" for="fieldAuthor">Author name</label>
             <input class="field-input" type="text" placeholder="As it appears on the cover" id="fieldAuthor" oninput="onFieldInput('author')">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">ISBN-13</div>
+            <label class="field-label" for="fieldISBN">ISBN-13</label>
             <input class="field-input" type="text" placeholder="978-xxxxxxxxxx" id="fieldISBN" oninput="validateISBN()" maxlength="17">
             <div class="field-hint" id="isbnHint">We validate the checksum and generate the barcode.</div>
           </div>
           <div class="field-group">
-            <div class="field-label">Price (₹)</div>
+            <label class="field-label" for="fieldPrice">Price (₹)</label>
             <input class="field-input" type="number" placeholder="e.g. 299" id="fieldPrice" oninput="onFieldInput('price')">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">Ebook ISBN (optional)</div>
+            <label class="field-label" for="fieldEbookISBN">Ebook ISBN (optional)</label>
             <input class="field-input" type="text" placeholder="A second ISBN for the ebook" id="fieldEbookISBN" maxlength="17">
             <div class="field-hint">The ebook needs its own ISBN if you sell it with one. Leave empty if not.</div>
           </div>
           <div class="field-group">
-            <div class="field-label">Chapters start on</div>
+            <label class="field-label" for="fieldChapterStart">Chapters start on</label>
             <select class="field-input" id="fieldChapterStart">
               <option value="any">The next page</option>
               <option value="right">A right-hand page (like most printed novels)</option>
@@ -1475,31 +351,32 @@
           </div>
         </div>
 
-        <div class="field-group" style="margin-bottom:18px">
-          <div class="field-label">Back cover text</div>
+        <div class="field-group">
+          <label class="field-label" for="fieldBlurb">Back cover text</label>
           <textarea class="field-input" id="fieldBlurb" rows="4" maxlength="2400" placeholder="Two or three short paragraphs that make a reader pick up the book. Leave a blank line between paragraphs."></textarea>
         </div>
 
+        <h2>Publisher and copyright page</h2>
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">Publisher name</div>
+            <label class="field-label" for="fieldPublisher">Publisher name</label>
             <input class="field-input" type="text" placeholder="Red Panda Publications" id="fieldPublisher">
             <div class="field-hint">Leave empty to publish under your own name.</div>
           </div>
           <div class="field-group">
-            <div class="field-label">Edition</div>
+            <label class="field-label" for="fieldEdition">Edition</label>
             <input class="field-input" type="text" placeholder="First edition" id="fieldEdition">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">First published (public-domain books only)</div>
+            <label class="field-label" for="fieldPublicDomain">First published (public-domain books only)</label>
             <input class="field-input" type="number" min="1400" max="2100" placeholder="e.g. 1886" id="fieldPublicDomain">
             <div class="field-hint">For a classic whose copyright has ended. The copyright page then says it is in the public domain instead of "All rights reserved".</div>
           </div>
           <div class="field-group">
-            <div class="field-label">City</div>
+            <label class="field-label" for="fieldCity">City</label>
             <input class="field-input" type="text" placeholder="New Delhi" id="fieldCity" maxlength="80">
             <div class="field-hint">Printed beside the publisher. Not used when you publish under your own name.</div>
           </div>
@@ -1507,26 +384,24 @@
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">Full address (optional)</div>
+            <label class="field-label" for="fieldAddress">Full address (optional)</label>
             <input class="field-input" type="text" placeholder="e.g. A-12, Connaught Place, New Delhi 110001" id="fieldAddress" maxlength="200">
             <div class="field-hint">Only the city is printed if this is empty.</div>
           </div>
           <div class="field-group">
-            <div class="field-label">Printed by (optional)</div>
+            <label class="field-label" for="fieldPrinter">Printed by (optional)</label>
             <input class="field-input" type="text" placeholder="e.g. Thomson Press, Faridabad" id="fieldPrinter" maxlength="160">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field-group">
-            <div class="field-label">Email for permission requests (optional)</div>
+            <label class="field-label" for="fieldEmail">Email for permission requests (optional)</label>
             <input class="field-input" type="email" placeholder="e.g. rights@yourpublisher.com" id="fieldEmail" maxlength="120">
           </div>
           <div class="field-group">
             <div class="field-label">Kind of book</div>
-            <label class="field-hint" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);margin-top:10px;cursor:pointer">
-              <input type="checkbox" id="fieldFiction"> This is a work of fiction (adds the usual "names and characters are imaginary" line)
-            </label>
+            <label class="tickline"><input type="checkbox" id="fieldFiction"><span>This is a work of fiction (adds the usual "names and characters are imaginary" line)</span></label>
           </div>
         </div>
 
@@ -1534,28 +409,28 @@
           <div class="matter-title">Front matter</div>
           <div class="matter-item">
             <div class="matter-row">
-              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement — auto-filled from your details. Always included.</div></div>
-              <div class="toggle-switch on" id="toggleCopyright" title="Every book has one" style="opacity:.5;cursor:default"><div class="toggle-knob" style="left:23px"></div></div>
+              <div><div class="matter-name">Copyright page</div><div class="matter-desc">Publisher, year, ISBN, rights statement: filled in from your details. Always included.</div></div>
+              <button type="button" role="switch" aria-label="Copyright page" class="toggle-switch on" id="toggleCopyright" title="Every book has one" disabled><span class="toggle-knob" style="left:23px"></span></button>
             </div>
           </div>
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Table of contents</div><div class="matter-desc" id="tocDesc">Auto-generated from poem titles or headings</div></div>
-              <div class="toggle-switch on" id="toggleToc" onclick="toggleMatter(this,'toc')"><div class="toggle-knob" style="left:23px"></div></div>
+              <button type="button" role="switch" aria-label="Table of contents" class="toggle-switch on" id="toggleToc" onclick="toggleMatter(this,'toc')"><span class="toggle-knob" style="left:23px"></span></button>
             </div>
           </div>
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Dedication</div><div class="matter-desc">For…</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'dedication','matter-content-dedication')"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Dedication" class="toggle-switch" onclick="toggleMatter(this,'dedication','matter-content-dedication')"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-dedication">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Dedication text</div>
+                <label class="matter-content-label" for="matter-text-dedication">Dedication text</label>
                 <textarea class="matter-textarea" id="matter-text-dedication" placeholder="e.g. For my mother, who read to me every night"></textarea>
                 <div class="matter-upload-row">
-                  <button class="matter-upload-btn" onclick="triggerMatterUpload('dedication')">↑ Upload file</button>
-                  <span class="matter-upload-hint">.docx or .txt — optional</span>
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('dedication')">Upload a file</button>
+                  <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
             </div>
@@ -1563,11 +438,11 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Epigraph</div><div class="matter-desc">An opening quote</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'epigraph','matter-content-epigraph')"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Epigraph" class="toggle-switch" onclick="toggleMatter(this,'epigraph','matter-content-epigraph')"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-epigraph">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Epigraph</div>
+                <label class="matter-content-label" for="matter-text-epigraph">Epigraph</label>
                 <textarea class="matter-textarea" id="matter-text-epigraph" placeholder="Paste the quote and its attribution"></textarea>
               </div>
             </div>
@@ -1575,14 +450,14 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Foreword</div><div class="matter-desc">Written by someone else</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'foreword','matter-content-foreword')"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Foreword" class="toggle-switch" onclick="toggleMatter(this,'foreword','matter-content-foreword')"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-foreword">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Foreword</div>
+                <label class="matter-content-label" for="matter-text-foreword">Foreword</label>
                 <textarea class="matter-textarea" id="matter-text-foreword" placeholder="Paste the foreword text here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
-                  <button class="matter-upload-btn" onclick="triggerMatterUpload('foreword')">↑ Upload file</button>
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('foreword')">Upload a file</button>
                   <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
@@ -1591,14 +466,14 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Preface</div><div class="matter-desc">Written by you</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'preface','matter-content-preface')"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Preface" class="toggle-switch" onclick="toggleMatter(this,'preface','matter-content-preface')"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-preface">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Preface</div>
+                <label class="matter-content-label" for="matter-text-preface">Preface</label>
                 <textarea class="matter-textarea" id="matter-text-preface" placeholder="Paste your preface here, or upload a file below"></textarea>
                 <div class="matter-upload-row">
-                  <button class="matter-upload-btn" onclick="triggerMatterUpload('preface')">↑ Upload file</button>
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('preface')">Upload a file</button>
                   <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
@@ -1611,14 +486,14 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Acknowledgements</div><div class="matter-desc">Thank your people</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'acknowledgements','matter-content-acknowledgements')"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Acknowledgements" class="toggle-switch" onclick="toggleMatter(this,'acknowledgements','matter-content-acknowledgements')"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-acknowledgements">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Acknowledgements</div>
+                <label class="matter-content-label" for="matter-text-acknowledgements">Acknowledgements</label>
                 <textarea class="matter-textarea" id="matter-text-acknowledgements" placeholder="Paste your acknowledgements here, or upload a .txt file below"></textarea>
                 <div class="matter-upload-row">
-                  <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">↑ Upload file</button>
+                  <button class="matter-upload-btn" onclick="triggerMatterUpload('acknowledgements')">Upload a file</button>
                   <span class="matter-upload-hint">.txt file</span>
                 </div>
               </div>
@@ -1627,15 +502,15 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">Index</div><div class="matter-desc">For non-fiction: tick the names and terms to list, with their page numbers</div></div>
-              <div class="toggle-switch" onclick="toggleMatter(this,'index','matter-content-index');renderIndexTerms()"><div class="toggle-knob"></div></div>
+              <button type="button" role="switch" aria-label="Index" class="toggle-switch" onclick="toggleMatter(this,'index','matter-content-index');renderIndexTerms()"><span class="toggle-knob"></span></button>
             </div>
             <div class="matter-content" id="matter-content-index">
               <div class="matter-content-inner">
                 <div class="matter-content-label">Names and terms found in your book</div>
-                <div id="indexTerms" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;max-height:240px;overflow:auto"></div>
-                <div class="matter-upload-row" style="gap:10px">
-                  <input class="field-input" type="text" id="indexAdd" placeholder="Add a term the list missed, e.g. Partition" style="flex:1;max-width:320px">
-                  <button class="matter-upload-btn" onclick="addIndexTerm()">+ Add</button>
+                <div id="indexTerms"></div>
+                <div class="matter-upload-row">
+                  <input class="field-input" type="text" id="indexAdd" placeholder="Add a term the list missed, e.g. Partition" aria-label="A term to add">
+                  <button class="matter-upload-btn" onclick="addIndexTerm()">Add</button>
                 </div>
               </div>
             </div>
@@ -1643,165 +518,137 @@
           <div class="matter-item">
             <div class="matter-row">
               <div><div class="matter-name">About the author</div><div class="matter-desc">Printed when you write a bio; its first paragraph also goes on the back cover</div></div>
-              <div class="toggle-switch on" onclick="toggleMatter(this,'about','matter-content-about')"><div class="toggle-knob" style="left:23px"></div></div>
+              <button type="button" role="switch" aria-label="About the author" class="toggle-switch on" onclick="toggleMatter(this,'about','matter-content-about')"><span class="toggle-knob" style="left:23px"></span></button>
             </div>
             <div class="matter-content visible" id="matter-content-about">
               <div class="matter-content-inner">
-                <div class="matter-content-label">Author bio</div>
-                <textarea class="matter-textarea" id="matter-text-about" placeholder="A short bio — 2 to 4 sentences. Used on the back cover and the About the author page."></textarea>
+                <label class="matter-content-label" for="matter-text-about">Author bio</label>
+                <textarea class="matter-textarea" id="matter-text-about" placeholder="A short bio, 2 to 4 sentences. Used on the back cover and the About the author page."></textarea>
               </div>
             </div>
           </div>
         </div>
 
         <div class="step-nav">
-          <button class="btn-back" onclick="showStep(3)">← Back</button>
-          <button class="btn-next" onclick="showStep(5)">Next: Cover →</button>
+          <button class="btn-back" onclick="showStep(3)">Back</button>
+          <button class="btn-next" onclick="showStep(5)">Next: Cover</button>
         </div>
+        </div>
+        <aside class="view wide-only s4" aria-hidden="true"><div>
+          <h2>Your cover so far</h2>
+          <div class="art" data-cover></div>
+          <p>Your title and name appear here as you type. Choose the look in the next step.</p>
+        </div></aside>
       </div>
 
       <!-- ── STEP 5: COVER ── -->
-      <!-- ── STEP 5: COVER ── -->
-      <div class="step-panel" id="panel-5">
-        <div class="panel-eyebrow">Step 5</div>
-        <h1 class="panel-title">Cover</h1>
+      <div class="step-panel split" id="panel-5">
+        <div class="head">
+        <h1 class="panel-title" tabindex="-1">Cover</h1>
         <p class="panel-sub" id="cover-panel-sub">Front cover, spine (auto from page count), and back cover.</p>
+        </div>
+        <div class="form">
 
         <!-- Layout picker -->
-        <div class="field-label" style="margin-bottom:10px;">Layout</div>
+        <div class="field-label">Layout</div>
         <div class="cover-layout-grid" id="coverLayoutGrid">
-          <div class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
-            <div class="cover-layout-thumb" data-thumb="centered"></div>
-            <div class="cover-layout-name">Centred</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'top-title')" data-layout="top-title">
-            <div class="cover-layout-thumb" data-thumb="top-title"></div>
-            <div class="cover-layout-name">Title top</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'split')" data-layout="split">
-            <div class="cover-layout-thumb" data-thumb="split"></div>
-            <div class="cover-layout-name">Split</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'full-bleed')" data-layout="full-bleed">
-            <div class="cover-layout-thumb" data-thumb="full-bleed"></div>
-            <div class="cover-layout-name">Full bleed</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'minimal')" data-layout="minimal">
-            <div class="cover-layout-thumb" data-thumb="minimal"></div>
-            <div class="cover-layout-name">Minimal</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'picture')" data-layout="picture">
-            <div class="cover-layout-thumb" data-thumb="picture"></div>
-            <div class="cover-layout-name">Picture</div>
-          </div>
-          <div class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
-            <div class="cover-layout-thumb" data-thumb="ornate"></div>
-            <div class="cover-layout-name">Ornate</div>
-          </div>
+          <button type="button" class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
+            <span class="cover-layout-thumb" data-thumb="centered"></span>
+            <span class="cover-layout-name">Centred</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'top-title')" data-layout="top-title">
+            <span class="cover-layout-thumb" data-thumb="top-title"></span>
+            <span class="cover-layout-name">Title top</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'split')" data-layout="split">
+            <span class="cover-layout-thumb" data-thumb="split"></span>
+            <span class="cover-layout-name">Split</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'full-bleed')" data-layout="full-bleed">
+            <span class="cover-layout-thumb" data-thumb="full-bleed"></span>
+            <span class="cover-layout-name">Full bleed</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'minimal')" data-layout="minimal">
+            <span class="cover-layout-thumb" data-thumb="minimal"></span>
+            <span class="cover-layout-name">Minimal</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'picture')" data-layout="picture">
+            <span class="cover-layout-thumb" data-thumb="picture"></span>
+            <span class="cover-layout-name">Picture</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'ornate')" data-layout="ornate">
+            <span class="cover-layout-thumb" data-thumb="ornate"></span>
+            <span class="cover-layout-name">Ornate</span>
+          </button>
         </div>
 
         <!-- Colour set picker -->
-        <div class="field-label" style="margin:20px 0 10px;">Colour set</div>
+        <div class="field-label">Colour set</div>
         <div class="cover-colour-row" id="coverColourRow">
-          <div class="cover-colour-swatch selected" onclick="selectCoverColour(this,'night')" data-colour="night" title="Night" style="background:linear-gradient(135deg,#1a1035 0%,#2d1b69 100%);"></div>
-          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'dawn')" data-colour="dawn" title="Dawn" style="background:linear-gradient(135deg,#f5e6d0 0%,#e8b89a 100%);"></div>
-          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'forest')" data-colour="forest" title="Forest" style="background:linear-gradient(135deg,#1a3328 0%,#2d6a4f 100%);"></div>
-          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'rose')" data-colour="rose" title="Rose" style="background:linear-gradient(135deg,#4a1535 0%,#9b2d6a 100%);"></div>
-          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'slate')" data-colour="slate" title="Slate" style="background:linear-gradient(135deg,#1e293b 0%,#475569 100%);"></div>
-          <div class="cover-colour-swatch" onclick="selectCoverColour(this,'ivory')" data-colour="ivory" title="Ivory" style="background:linear-gradient(135deg,#faf7f0 0%,#e8e0d0 100%); border:1.5px solid rgba(0,0,0,0.1);"></div>
+          <button type="button" class="cover-colour-swatch selected" onclick="selectCoverColour(this,'night')" data-colour="night" title="Night" aria-label="Night" style="background:#000000"></button>
+          <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'dawn')" data-colour="dawn" title="Dawn" aria-label="Dawn" style="background:#ffd6e0"></button>
+          <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'forest')" data-colour="forest" title="Forest" aria-label="Forest" style="background:#c9ebc4"></button>
+          <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'rose')" data-colour="rose" title="Rose" aria-label="Rose" style="background:#ff2e14"></button>
+          <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'slate')" data-colour="slate" title="Slate" aria-label="Slate" style="background:#d5dad5"></button>
+          <button type="button" class="cover-colour-swatch" onclick="selectCoverColour(this,'ivory')" data-colour="ivory" title="Ivory" aria-label="Ivory" style="background:#faf5e8"></button>
         </div>
 
         <!-- Cover image -->
-        <div class="field-label" style="margin:20px 0 10px;">Cover image</div>
+        <div class="field-label">Cover image</div>
         <div class="cover-image-row">
-          <div class="cover-img-option selected" id="coverImgNone" onclick="selectCoverImg('none')">
-            <div class="cover-img-icon">&#9633;</div>
-            <div class="cover-img-label">None</div>
-          </div>
-          <div class="cover-img-option" id="coverImgUpload" onclick="triggerCoverUpload()">
-            <div class="cover-img-icon">&#8679;</div>
-            <div class="cover-img-label">Upload</div>
-          </div>
-          <div class="cover-img-option" id="coverImgGenerate" onclick="triggerCoverSearch()">
-            <div class="cover-img-icon">&#128247;</div>
-            <div class="cover-img-label">Search photos</div>
-          </div>
+          <button type="button" class="cover-img-option selected" id="coverImgNone" onclick="selectCoverImg('none')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><span>None</span></button>
+          <button type="button" class="cover-img-option" id="coverImgUpload" onclick="triggerCoverUpload()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload</span></button>
+          <button type="button" class="cover-img-option" id="coverImgGenerate" onclick="triggerCoverSearch()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span>Search photos</span></button>
         </div>
-        <div id="coverImgPreviewWrap" style="display:none; margin-top:12px;">
+        <div id="coverImgPreviewWrap" style="display:none;">
           <div class="cover-img-preview-row">
             <div class="cover-img-thumb" id="coverImgThumb"></div>
-            <div style="flex:1;">
+            <div>
               <div class="cover-img-filename" id="coverImgFilename"></div>
               <button class="cover-img-remove" onclick="removeCoverImg()">Remove image</button>
             </div>
           </div>
         </div>
-        <div id="coverSearchWrap" style="display:none; margin-top:12px;">
+        <div id="coverSearchWrap" style="display:none;">
           <div class="matter-content-inner">
             <div class="matter-content-label">Search Unsplash photos</div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <input type="text" class="matter-input" id="coverSearchQ" placeholder="e.g. misty mountains, old Delhi street, monsoon" style="flex:1;" onkeydown="if(event.key==='Enter')runCoverSearch()">
-              <button class="btn-next" style="padding:9px 18px; font-size:13px; white-space:nowrap;" onclick="runCoverSearch()">Search</button>
+            <div class="searchrow">
+              <input type="text" class="matter-input" id="coverSearchQ" placeholder="e.g. misty mountains, old Delhi street, monsoon" aria-label="What to search for" onkeydown="if(event.key==='Enter')runCoverSearch()">
+              <button class="btn-next" type="button" onclick="runCoverSearch()">Search</button>
             </div>
-            <div id="coverSearchGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:6px; margin-top:10px; max-height:220px; overflow-y:auto;"></div>
-            <div id="coverSearchAttrib" style="font-size:11px; color:var(--ink-2); margin-top:6px; display:none;">Photos from <a href="https://unsplash.com/?utm_source=redpandastudio&utm_medium=referral" target="_blank" rel="noopener" style="color:var(--purple);">Unsplash</a></div>
+            <div id="coverSearchGrid"></div>
+            <div id="coverSearchAttrib" style="display:none;">Photos from <a href="https://unsplash.com/?utm_source=redpandastudio&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></div>
           </div>
         </div>
 
-        <!-- Live preview bar -->
-        <div class="cover-preview-bar" id="coverPreviewBar">
-          <div class="cover-preview-spine" id="coverSpine">
-            <span id="coverSpineTitle"></span>
-          </div>
-          <div class="cover-preview-front" id="coverFront">
-          </div>
-        </div>
-        <div class="cover-preview-label">Live preview (approximate)</div>
 
         <div class="step-nav">
-          <button class="btn-back" onclick="showStep(4)">← Back</button>
-          <button class="btn-next" onclick="showStep(6)">Next: Review →</button>
+          <button class="btn-back" onclick="showStep(4)">Back</button>
+          <button class="btn-next" onclick="showStep(6)">Next: Review</button>
         </div>
+        </div>
+        <aside class="view s5" aria-label="Cover preview"><div>
+          <h2>Live preview</h2>
+          <div class="cover-preview-bar" id="coverPreviewBar">
+            <div class="cover-preview-spine" id="coverSpine"><span id="coverSpineTitle"></span></div>
+            <div class="cover-preview-front" id="coverFront"></div>
+          </div>
+          <p>This is close to print. Review shows the cover exactly as it will be made.</p>
+        </div></aside>
       </div>
 
       <!-- ── STEP 6: REVIEW ── -->
       <div class="step-panel" id="panel-6">
-        <div class="panel-eyebrow">Step 6</div>
-        <h1 class="panel-title">Review</h1>
-        <p class="panel-sub">Check everything before you download. Page through a preview of your book.</p>
-
-        <!-- Summary cards -->
-        <div class="review-summary-grid" id="reviewSummaryGrid">
-          <div class="review-card">
-            <div class="review-card-label">Book</div>
-            <div class="review-card-value" id="rv-title">-</div>
-            <div class="review-card-sub" id="rv-type">-</div>
-          </div>
-          <div class="review-card">
-            <div class="review-card-label">Typeset</div>
-            <div class="review-card-value" id="rv-size">-</div>
-            <div class="review-card-sub" id="rv-density">-</div>
-          </div>
-          <div class="review-card">
-            <div class="review-card-label">Pages</div>
-            <div class="review-card-value" id="rv-pages">…</div>
-            <div class="review-card-sub" id="rv-cover">-</div>
-          </div>
-          <div class="review-card">
-            <div class="review-card-label">QA</div>
-            <div class="review-card-value" id="rv-qa">-</div>
-            <div class="review-card-sub">findings to decide</div>
-          </div>
+        <div class="band s6">
+        <div class="bandhead"><div>
+        <h1 class="panel-title" tabindex="-1">Review</h1>
+        <p class="panel-sub">Check everything before you download. These are your pages, exactly as they will print.</p>
         </div>
+        <button type="button" class="btn-back" onclick="openProofreadView('format')">Edit and format text</button></div>
 
         <!-- Page flipper -->
-        <div id="rvNotes"></div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:20px 0 10px;">
-          <div class="field-label" style="margin:0;">Your pages, exactly as they will print</div>
-          <button type="button" class="btn-back" onclick="openProofreadView('format')">Edit and format text</button>
-        </div>
         <div class="book-flipper" id="bookFlipper">
-          <button class="flipper-btn" id="flipperPrev" onclick="RWReview.flip(-1)" aria-label="Previous pages" disabled>&#8592;</button>
+          <button class="flipper-btn" id="flipperPrev" onclick="RWReview.flip(-1)" aria-label="Previous pages" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button>
           <div class="flipper-spread">
             <div class="flipper-page left" id="flipperLeft">
               <div class="flipper-page-inner" id="flipperLeftContent"></div>
@@ -1810,11 +657,39 @@
               <div class="flipper-page-inner" id="flipperRightContent"></div>
             </div>
           </div>
-          <button class="flipper-btn" id="flipperNext" onclick="RWReview.flip(1)" aria-label="Next pages" disabled>&#8594;</button>
+          <button class="flipper-btn" id="flipperNext" onclick="RWReview.flip(1)" aria-label="Next pages" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
         </div>
         <div class="flipper-nav-row">
           <span class="flipper-page-label" id="flipperLabel" role="status"></span>
-          <label class="flipper-page-label" id="flipperJumpWrap" style="display:none; margin-left:14px;">Go to page <input id="flipperJump" type="number" min="1" style="width:64px; padding:3px 6px; border:1px solid rgba(91,53,224,0.25); border-radius:6px; font:inherit;" onchange="RWReview.go(this.value)"></label>
+          <label id="flipperJumpWrap" style="display:none;">Go to page <input id="flipperJump" type="number" min="1" onchange="RWReview.go(this.value)"></label>
+        </div>
+
+        </div><!-- /band -->
+
+        <div class="pad">
+        <div id="rvNotes"></div>
+        <!-- Summary cards -->
+        <div class="review-summary-grid" id="reviewSummaryGrid">
+          <div class="review-card">
+            <div>Book</div>
+            <div class="review-card-value" id="rv-title">-</div>
+            <div id="rv-type">-</div>
+          </div>
+          <div class="review-card">
+            <div>Typeset</div>
+            <div class="review-card-value" id="rv-size">-</div>
+            <div id="rv-density">-</div>
+          </div>
+          <div class="review-card">
+            <div>Pages</div>
+            <div class="review-card-value" id="rv-pages">…</div>
+            <div id="rv-cover">-</div>
+          </div>
+          <div class="review-card">
+            <div>Proof</div>
+            <div class="review-card-value" id="rv-qa">-</div>
+            <div>findings to decide</div>
+          </div>
         </div>
 
         <!-- Approval row -->
@@ -1827,103 +702,73 @@
         </div>
 
         <div class="step-nav">
-          <button class="btn-back" onclick="showStep(5)">← Back</button>
-          <button class="btn-next" id="review-next-btn" onclick="showStep(7)">Next: Download →</button>
+          <button class="btn-back" onclick="showStep(5)">Back</button>
+          <button class="btn-next" id="review-next-btn" onclick="showStep(7)">Next: Download</button>
+        </div>
         </div>
       </div>
 
       <!-- ── STEP 7: DOWNLOAD ── -->
       <div class="step-panel" id="panel-7">
-        <div class="panel-eyebrow">Step 7</div>
-        <h1 class="panel-title">Download</h1>
-        <p class="panel-sub" id="download-panel-sub">The engine builds one zip holding everything below.</p>
-
-        <div class="download-asset-grid" id="downloadAssetGrid">
-          <div class="download-asset-card" id="dl-pdf">
-            <div class="dl-asset-icon">&#128196;</div>
-            <div class="dl-asset-name">Print-ready PDF</div>
-            <div class="dl-asset-desc">Complete book, printer files, KDP paperback interior</div>
-            <div class="dl-asset-status" id="dl-pdf-status"><span class="dl-pill">Not made yet</span></div>
+        <div class="band s7 make">
+          <div>
+            <h1 class="panel-title" tabindex="-1">Make and download your book</h1>
+            <p class="panel-sub" id="download-panel-sub">One press makes everything below, in one zip file for your computer.</p>
+            <div class="act">
+              <button class="btn-download-all" id="btnMake" type="button" onclick="triggerDownloadAll()">Make my book</button>
+              <!-- A real link to press: Safari drops a download that a script starts minutes after the click. -->
+              <span id="dlSaveRow" style="display:none;"><a id="dlSave" class="btn-download-all" href="#">Save your book (.zip)</a></span>
+            </div>
+            <div class="load" role="status"><i></i><span id="dlStage"></span></div>
+            <div id="dlPrintNote" role="status" style="display:none;"></div>
           </div>
-          <div class="download-asset-card" id="dl-epub">
-            <div class="dl-asset-icon">&#128217;</div>
-            <div class="dl-asset-name">EPUB</div>
-            <div class="dl-asset-desc">Kindle and Apple Books, plus the KDP Kindle file</div>
-            <div class="dl-asset-status" id="dl-epub-status"><span class="dl-pill">Not made yet</span></div>
-          </div>
-          <div class="download-asset-card" id="dl-mockup">
-            <div class="dl-asset-icon">&#128247;</div>
-            <div class="dl-asset-name">3D mockups</div>
-            <div class="dl-asset-desc">6 angles on a table, JPG and transparent PNG</div>
-            <div class="dl-asset-status" id="dl-mockup-status"><span class="dl-pill">Not made yet</span></div>
-          </div>
-          <div class="download-asset-card" id="dl-scenes">
-            <div class="dl-asset-icon">&#127748;</div>
-            <div class="dl-asset-name">Book in real settings</div>
-            <div class="dl-asset-desc">Open on a table at your own pages; held in hands; on a balcony</div>
-            <div class="dl-asset-status" id="dl-scenes-status"><span class="dl-pill">Not made yet</span></div>
-          </div>
-          <div class="download-asset-card" id="dl-social">
-            <div class="dl-asset-icon">&#127757;</div>
-            <div class="dl-asset-name">Social images</div>
-            <div class="dl-asset-desc">Square, story, wide banner and thumbnail</div>
-            <div class="dl-asset-status" id="dl-social-status"><span class="dl-pill">Not made yet</span></div>
-          </div>
-          <div class="download-asset-card" id="dl-aplus">
-            <div class="dl-asset-icon">&#11088;</div>
-            <div class="dl-asset-name">Amazon A+</div>
-            <div class="dl-asset-desc">Header, wide banner and three square modules</div>
-            <div class="dl-asset-status" id="dl-aplus-status"><span class="dl-pill">Not made yet</span></div>
-          </div>
-          <!-- The engine draws the book as stills only. mockups.py has no GIF or
-               MP4 path, so this card said "Ready" for a file that has never
-               existed. Un-grey it when the engine actually renders one. -->
-          <div class="download-asset-card" id="dl-reveal" style="opacity:0.45;">
-            <div class="dl-asset-icon">&#127909;</div>
-            <div class="dl-asset-name">Animated reveal</div>
-            <div class="dl-asset-desc">A turning-book video for social</div>
-            <div class="dl-asset-status" id="dl-reveal-status"><span class="dl-pill locked">Soon</span></div>
-          </div>
+          <div class="standing" aria-hidden="true"><div><div class="art" data-cover></div></div></div>
         </div>
-
-        <div class="download-all-row">
-          <button class="btn-download-all" onclick="triggerDownloadAll()">Make my book</button>
-        </div>
-
-        <!-- Shown once the zip is in the browser. Safari (and any browser that only
-             downloads on a real tap) drops a download started by script minutes after
-             the click, so the author always gets a link they can press themselves. -->
-        <div class="download-all-row" id="dlSaveRow" style="display:none; flex-direction:column; align-items:center; gap:6px;">
-          <a id="dlSave" class="btn-download-all" style="text-decoration:none; background:#15803D; display:inline-block;" href="#">&#11015; Save your book (.zip)</a>
-          <div id="dlSaveHint" style="font-size:12.5px; color:#57534E;">Your book is made. Press the button to save it to your computer.</div>
-        </div>
-        <div id="dlPrintNote" style="display:none; margin:12px auto 0; max-width:620px; padding:10px 14px; border-radius:8px; font-size:13.5px; line-height:1.55;"></div>
-
-        <div class="step-nav">
-          <button class="btn-back" onclick="showStep(6)">← Back</button>
+        <div class="pad">
+          <h2>What’s in your zip</h2>
+          <div class="files" id="downloadAssetGrid">
+            <article class="file" id="dl-pdf" style="--b:#FFF3D6">
+              <div aria-hidden="true"><div class="leaves"><i></i><i></i></div></div>
+              <h3>Print-ready PDF<span id="dl-pdf-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Complete book, printer files and the Amazon KDP paperback</p>
+            </article>
+            <article class="file" id="dl-epub" style="--b:#F6D34B">
+              <div aria-hidden="true"><div class="kin"><div class="art" data-cover style="width:76px;aspect-ratio:var(--ratio,.647)"></div></div></div>
+              <h3>EPUB<span id="dl-epub-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Kindle and Apple Books, plus the Amazon KDP Kindle file</p>
+            </article>
+            <article class="file" id="dl-mockup" style="--b:#F7B7C8">
+              <div aria-hidden="true"><div class="angles"><div class="art extra" data-cover style="width:66px;aspect-ratio:var(--ratio,.647)"></div><div class="art" data-cover style="width:88px;aspect-ratio:var(--ratio,.647)"></div><div class="art extra" data-cover style="width:66px;aspect-ratio:var(--ratio,.647)"></div></div></div>
+              <h3>3D mockups<span id="dl-mockup-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Six angles on a table, as JPG and transparent PNG</p>
+            </article>
+            <article class="file" id="dl-scenes" style="--b:#BFE3DC">
+              <div aria-hidden="true"><img src="/img/site/open-book.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><span class="example">Example</span></div>
+              <h3>Book in real settings<span id="dl-scenes-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Open on a table at your own pages, held in hands, and on a balcony</p>
+            </article>
+            <article class="file" id="dl-social" style="--b:#D8361F">
+              <div aria-hidden="true"><div class="cut" style="width:84px;height:84px"><div class="art" data-cover style="width:84px;aspect-ratio:var(--ratio,.647);"></div></div><div class="cut" style="width:66px;height:118px"><div class="art" data-cover style="width:78px;aspect-ratio:var(--ratio,.647);margin-left:-6px"></div></div><div class="cut extra" style="width:104px;height:58px;display:grid;place-items:center"><div class="art" data-cover style="width:34px;aspect-ratio:var(--ratio,.647);"></div></div></div>
+              <h3>Social images<span id="dl-social-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Square, story, wide banner and thumbnail</p>
+            </article>
+            <article class="file" id="dl-aplus" style="--b:#FF8A5C">
+              <div aria-hidden="true"><div style="width:78%"><div class="cut" style="height:62px;display:flex;justify-content:flex-end;padding:5px 12px"><div class="art" data-cover style="width:34px;aspect-ratio:var(--ratio,.647);"></div></div><div style="display:flex;gap:8px;margin-top:8px"><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:100%;aspect-ratio:var(--ratio,.647);"></div></div><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:170%;aspect-ratio:var(--ratio,.647);margin:-60% 0 0 -20%"></div></div><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:170%;aspect-ratio:var(--ratio,.647);margin:-110% 0 0 -50%"></div></div></div></div></div>
+              <h3>Amazon A+<span id="dl-aplus-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <p>Header, wide banner and three square pictures</p>
+            </article>
+          </div>
+          <!-- The engine draws the book as stills only, so the video is not offered yet. -->
+          <p class="soonline" id="dl-reveal"><b>Animated reveal</b>, a turning-book video for social, is coming soon.</p>
+          <div class="step-nav last"><button class="btn-back" type="button" onclick="showStep(6)">Back</button></div>
         </div>
       </div>
 
-    </div><!-- /main-panel -->
+  </main>
 
-  </div><!-- /content-area -->
-
-  <!-- TOAST POPUP -->
-  <div class="toast" id="toast">
-    <div class="toast-header">
-      <span class="toast-label" id="toast-label">Tip</span>
-      <button class="toast-close" onclick="closeToast()">✕</button>
-    </div>
-    <div class="toast-body">
-      <div class="toast-tip" id="toast-tip">Use a .docx file with one ghazal per page for best results. The engine reads Devanagari and auto-detects sher count.</div>
-      <div class="toast-divider"></div>
-      <div class="toast-book">
-        <strong>Type:</strong> <span id="tipType">—</span><br>
-        <strong>Language:</strong> <span id="tipLang">—</span><br>
-        <strong>Words:</strong> <span id="tipWords">—</span><br>
-        <strong>Chapters:</strong> <span id="tipParts">—</span>
-      </div>
-    </div>
+  <div class="toast" id="toast" role="status">
+    <div><span class="toast-label" id="toast-label"></span><span id="toast-tip"></span></div>
+    <button class="toast-close" type="button" onclick="closeToast()" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
   </div>
 
 </div><!-- /studio-body -->
@@ -1931,7 +776,6 @@
 <script>
   var currentStep = 1;
   var glossaryOn = false;
-  var sidebarOpen = true;
   var toastTimer = null;
 
   // These are shown to the author as statements of fact, so they have to be true.
@@ -1945,15 +789,6 @@
     5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
     6: "Check the first and last pages carefully - these are what readers see first on Amazon.",
     7: "The zip has the print-ready interior and cover, an EPUB, the KDP files, cover images, mockups, photos of your book in real settings and Amazon A+ images."
-  };
-
-  var stepLabels = {
-    1: "Step 1 - Upload", 2: "Step 2 - Typeset", 3: "Step 3 - Proof + QA",
-    4: "Step 4 - Publishing", 5: "Step 5 - Cover", 6: "Step 6 - Review", 7: "Step 7 - Download"
-  };
-
-  var progress = {
-    1: 14, 2: 28, 3: 42, 4: 57, 5: 71, 6: 85, 7: 100
   };
 
   // HTML-escape helper used by stock photo grid and other dynamic HTML
@@ -2095,27 +930,16 @@
     });
     document.getElementById('panel-' + n).classList.add('active');
 
-    var items = document.querySelectorAll('.step-item');
-    items.forEach(function(item, i) {
-      item.classList.remove('active', 'todo');
-      if (i === 0) return;
-      var stepNum = i;
-      if (stepNum < n) {
-        item.querySelector('.step-dot').className = 'step-dot done';
-        item.querySelector('.step-dot').textContent = '';
-      } else if (stepNum === n) {
-        item.classList.add('active');
-        item.querySelector('.step-dot').className = 'step-dot active';
-        item.querySelector('.step-dot').textContent = n;
-      } else {
-        item.classList.add('todo');
-        item.querySelector('.step-dot').className = 'step-dot todo';
-        item.querySelector('.step-dot').textContent = stepNum;
-      }
+    document.querySelectorAll('.step-item').forEach(function(item, i) {
+      item.classList.toggle('done', i + 1 < n);
+      item.classList.toggle('active', i + 1 === n);
+      item.classList.toggle('todo', i + 1 > n);
+      var b = item.querySelector('button');
+      if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
 
-    document.getElementById('progressBar').style.width = progress[n] + '%';
     document.getElementById('progressLabel').textContent = 'Step ' + n + ' of 7';
+    document.getElementById('btnContinue').hidden = n === 7;
 
     currentStep = n;
     window.scrollTo(0, 0);
@@ -2127,44 +951,24 @@
     if (n === 5) { initCoverPanel(); }
     if (n === 6) { initReviewPanel(); }
     if (n === 7) { initDownloadPanel(); }
+    if (window.RWLook) RWLook.step(n);
 
-    // show toast after short delay
-    setTimeout(function() {
-      showToast(stepLabels[n], tips[n]);
-    }, 400);
-  }
-
-  function goBack() {
-    if (currentStep > 1) showStep(currentStep - 1);
-  }
-
-  function toggleSidebar() {
-    sidebarOpen = !sidebarOpen;
-    var sb = document.getElementById('sidebar');
-    var btn = sb.querySelector('.sidebar-toggle');
-    if (sidebarOpen) {
-      sb.classList.remove('collapsed');
-      btn.textContent = '<';
-      btn.title = 'Hide sidebar';
-    } else {
-      sb.classList.add('collapsed');
-      btn.textContent = '>';
-      btn.title = 'Show sidebar';
-    }
+    document.getElementById('stepTipText').textContent = tips[n];
+    refreshTipFacts();
   }
 
   function toggleGlossary() {
     glossaryOn = !glossaryOn;
     var sw = document.getElementById('glossaryToggle');
-    if (glossaryOn) sw.classList.add('on');
-    else sw.classList.remove('on');
+    sw.classList.toggle('on', glossaryOn);
     showToast('Glossary', glossaryOn
       ? 'Word meanings on. You can add them manually in Step 1b, or let the AI scan suggest them later.'
       : 'Word meanings off. You can turn this on again at any time.');
   }
 
-  // show first toast on load
-  if (location.hash !== '#draft') setTimeout(function() { showToast(stepLabels[1], tips[1]); }, 800);
+  // The tip sits under the steps, never over the page. On a phone it opens on a tap.
+  document.getElementById('stepTipText').textContent = tips[1];
+  document.getElementById('stepTip').open = window.innerWidth > 820;
 
   // ── UPLOAD ──────────────────────────────────
   function simulateUpload() {
@@ -2348,20 +1152,18 @@
   // The author's own words around the finding, with the bit in question marked.
   function qaExcerpt(row) {
     if (!row.original && !row.before && !row.after) return '';
-    var mid = '<span style="background:#FEF3C7;border-bottom:2px solid #D97706;padding:0 2px;">'
-            + qaEsc(row.original) + '</span>';
+    var mid = '<mark>'
+            + qaEsc(row.original) + '</mark>';
     var out = qaEsc(row.before) + mid + qaEsc(row.after);
     if (row.fixable) {
-      out += '<div style="margin-top:6px;color:#166534;">&rarr; <strong>'
+      out += '<div class="fix">Change to <strong>'
            + qaEsc(row.replacement) + '</strong></div>';
     }
     if (row.count > 1) {
-      out += '<div style="margin-top:6px;font-family:inherit;font-size:12px;color:#78716C;">'
+      out += '<div class="more">'
            + 'First of ' + row.count + ' places. One decision covers all of them.</div>';
     }
-    return '<div class="qa-excerpt" style="font-family:Georgia,\'Tiro Devanagari Hindi\',serif;'
-         + 'font-size:13px;line-height:1.75;background:#FAFAF9;border-left:3px solid #E7E5E4;'
-         + 'padding:8px 10px;margin:6px 0;border-radius:4px;">' + out + '</div>';
+    return '<div class="qa-excerpt">' + out + '</div>';
   }
 
   function renderQAResults() {
@@ -2390,16 +1192,13 @@
       issues.forEach(function (g) { qaGroupByRow[containerId + '-' + g.rowKey] = g; });
       issues.forEach(function (issue) {
         var rowId = containerId + '-' + issue.rowKey;
-        var iconClass = kind === 'block' ? 'X' : kind === 'mod' ? '?' : '!';
-        var iconBg    = kind === 'block' ? '#FEE2E2' : kind === 'mod' ? '#EDE9FE' : '#FEF3C7';
-        var iconColor = kind === 'block' ? '#DC2626' : kind === 'mod' ? '#7C3AED' : '#D97706';
         var row = document.createElement('div');
         row.className = 'qa-issue-row';
         row.id = rowId;
         var actions;
         if (kind === 'block') {
           // Nothing to accept: the characters have to change in the manuscript itself.
-          actions = '<div class="qa-issue-loc" style="color:#DC2626;">'
+          actions = '<div class="qa-issue-loc fixit">'
                   + 'Fix this in your manuscript and upload it again.</div>';
         } else if (issue.fixable) {
           var allWord = issue.count > 1 ? 'Accept all ' + issue.count : 'Accept the fix';
@@ -2413,9 +1212,9 @@
                   + '</div>';
         }
         var titleText = qaEsc(issue.title)
-          + (issue.count > 1 ? ' <span style="font-weight:600;color:#78716C;">&times;' + issue.count + '</span>' : '');
+          + (issue.count > 1 ? ' <span>&times;' + issue.count + '</span>' : '');
         row.innerHTML =
-          '<div class="qa-issue-icon" style="background:' + iconBg + ';color:' + iconColor + ';width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">' + iconClass + '</div>' +
+          '<div class="qa-issue-icon ' + kind + '"></div>' +
           '<div class="qa-issue-body">' +
             '<div class="qa-issue-title">' + titleText + '</div>' +
             '<div class="qa-issue-desc">' + qaEsc(issue.desc) + '</div>' +
@@ -2454,12 +1253,8 @@
   function qaMarkRow(rowId, choice) {
     var row = document.getElementById(rowId);
     if (!row) return;
-    row.style.pointerEvents = 'none';
-    row.style.opacity = choice === 'change' ? '0.45' : '0.35';
-    if (choice === 'change') {
-      var t = row.querySelector('.qa-issue-title');
-      if (t) t.style.textDecoration = 'line-through';
-    }
+    row.classList.add('made');
+    if (choice === 'change') row.classList.add('changed');
   }
 
   // One decision covers every place that finding occurs.
@@ -2469,12 +1264,6 @@
     if (!g) return;
     g.ids.forEach(function (id) { qaChoices[id] = choice; });
     qaMarkRow(rowId, choice);
-    if (choice === 'change') {
-      showToast(g.count > 1 ? g.count + ' places will be changed' : 'Will be changed',
-                'Applied when you build the book.');
-    } else {
-      showToast('Left as you wrote it', 'Your text stays as it is.');
-    }
   }
 
   function acceptAllQA() {
@@ -2497,13 +1286,9 @@
     var body = document.getElementById(bodyId);
     var toggleId = bodyId.replace('-body', '-toggle');
     var toggle = document.getElementById(toggleId);
-    if (body.classList.contains('collapsed')) {
-      body.classList.remove('collapsed');
-      if (toggle) toggle.textContent = 'v';
-    } else {
-      body.classList.add('collapsed');
-      if (toggle) toggle.textContent = '>';
-    }
+    var shut = body.classList.toggle('collapsed');
+    toggle.textContent = shut ? 'Show' : 'Hide';
+    toggle.parentNode.setAttribute('aria-expanded', String(!shut));
   }
 
   // ── PUBLISHING DETAILS ───────────────────────
@@ -2538,20 +1323,20 @@
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
     el.classList.add('selected');
     typeset[key] = val;
-    showToast('Typeset updated', el.querySelector('.sel-card-title').textContent + ' chosen.');
+    if (window.RWLook) RWLook.page();
   }
 
   function selectFont(el, name) {
     document.querySelectorAll('#fontList .font-row').forEach(function(r){ r.classList.remove('selected'); });
     el.classList.add('selected');
     typeset.font = name;
-    showToast('Font selected', name + ' chosen for this book.');
+    if (window.RWLook) RWLook.page();
   }
 
   function adjustSher(delta) {
     typeset.sher = Math.min(10, Math.max(4, typeset.sher + delta));
     document.getElementById('sherVal').textContent = typeset.sher;
-    showToast('Sher per page', typeset.sher + ' sher per page. This affects estimated page count.');
+    if (window.RWLook) RWLook.page();
   }
 
   // ── PUBLISHING DETAILS ───────────────────────
@@ -2569,15 +1354,15 @@
   function validateISBN() {
     var val = document.getElementById('fieldISBN').value.replace(/-/g,'');
     var hint = document.getElementById('isbnHint');
-    if (val.length === 0) { hint.textContent = 'We validate the checksum and generate the barcode.'; hint.style.color = 'var(--ink-3)'; return; }
+    if (val.length === 0) { hint.textContent = 'We validate the checksum and generate the barcode.'; hint.className = 'field-hint'; return; }
     if (val.length === 13 && /^\d{13}$/.test(val)) {
       var sum = 0;
       for (var i = 0; i < 12; i++) sum += parseInt(val[i]) * (i % 2 === 0 ? 1 : 3);
       var check = (10 - (sum % 10)) % 10;
-      if (check === parseInt(val[12])) { hint.textContent = 'Valid ISBN-13 OK'; hint.style.color = '#16A34A'; }
-      else { hint.textContent = 'Invalid ISBN - checksum mismatch'; hint.style.color = '#DC2626'; }
+      if (check === parseInt(val[12])) { hint.textContent = 'Valid ISBN-13'; hint.className = 'field-hint good'; }
+      else { hint.textContent = 'This ISBN is not valid: its last digit does not match'; hint.className = 'field-hint bad'; }
     } else if (val.length > 0) {
-      hint.textContent = val.length + ' of 13 digits'; hint.style.color = 'var(--ink-3)';
+      hint.textContent = val.length + ' of 13 digits'; hint.className = 'field-hint';
     }
   }
 
@@ -2694,8 +1479,7 @@
       var thumb = document.getElementById('coverImgThumb');
       if (wrap) wrap.style.display = 'block';
       if (fname) fname.textContent = file.name;
-      if (thumb) thumb.textContent = '&#128444;';
-      var reader = new FileReader();
+        var reader = new FileReader();
       reader.onload = function(ev) {
         // keep the data URL so the live preview can draw it too, not just this thumb
         coverState.imgDataUrl = ev.target.result;
@@ -2743,12 +1527,12 @@
     var q = inp ? inp.value.trim() : '';
     if (!q) { showToast('Enter a search term', 'Type what you want on the cover.'); return; }
     var grid = document.getElementById('coverSearchGrid');
-    if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">Searching...</span>';
+    if (grid) grid.innerHTML = '<span>Searching...</span>';
     // Stock search is session-scoped: /api/sessions/{id}/stock, not /api/stock.
     // It was calling a route the engine has never had, so every search 404'd.
     var sess = qaSession();
     if (!sess || !sess.id) {
-      if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">'
+      if (grid) grid.innerHTML = '<span>'
         + 'Upload your manuscript first — photo search belongs to your book.</span>';
       return;
     }
@@ -2763,7 +1547,7 @@
         var attrib = document.getElementById('coverSearchAttrib');
         if (attrib) attrib.style.display = photos.length ? 'block' : 'none';
         if (!photos.length) {
-          if (grid) grid.innerHTML = '<span style="font-size:13px;color:var(--ink-2);">No photos found. Try different words.</span>';
+          if (grid) grid.innerHTML = '<span>No photos found. Try different words.</span>';
           return;
         }
         if (grid) grid.innerHTML = photos.map(function(p) {
@@ -2776,7 +1560,7 @@
         };
       })
       .catch(function() {
-        if (grid) grid.innerHTML = '<span style="font-size:13px;color:#c0392b;">Could not reach photo search. Check your connection.</span>';
+        if (grid) grid.innerHTML = '<span>Could not reach photo search. Check your connection.</span>';
       });
   }
 
@@ -2966,6 +1750,7 @@
       front.innerHTML = buildCoverArt(coverState.layout, img, w / 195);
     }
     paintLayoutThumbs(img);
+    if (window.RWLook) RWLook.covers();
   }
 
   /* ── REVIEW STATE + FUNCTIONS ── */
@@ -2994,7 +1779,7 @@
     var open = items.filter(function (x) { return !qaChoices[x.id]; }).length;
     put('rv-qa', sess ? open : '-');
     var qa = document.getElementById('rv-qa');
-    if (qa) qa.style.color = open > 0 ? '#dc2626' : '#15803d';
+    if (qa) qa.className = 'review-card-value' + (sess ? (open > 0 ? ' bad' : ' good') : '');
     if (window.RWReview) RWReview.start();
   }
 
@@ -3019,9 +1804,8 @@
     try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('download-panel-sub');
-    if (sub) sub.textContent = isProse
-      ? 'Your package is ready. Includes print-ready PDF, EPUB, 3D mockups, your book in real settings, social assets, and Amazon A+ images.'
-      : 'One zip with the print-ready PDF, EPUB, 3D mockups, your book in real settings, social images, Amazon KDP set and printer files.';
+    var made = document.getElementById('panel-7').classList.contains('is-ready');
+    if (sub && !made) sub.textContent = 'One press makes everything below, in one zip file for your computer.';
     var revealCard = document.getElementById('dl-reveal');
     if (revealCard) revealCard.style.display = isProse ? 'none' : '';
   }
@@ -3056,9 +1840,9 @@
       var uploadSub = document.querySelector('#panel-1 .panel-sub');
       if (uploadSub) {
         if (isProse) {
-          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript - chapter structure, word count, and estimated page count detected.';
+          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript here. We read its chapters and count its words.';
         } else {
-          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript - encoding, structure and page count detected.';
+          uploadSub.textContent = 'Drop your ' + type.toLowerCase() + ' manuscript here. We read its poems, headings and language.';
         }
       }
       var fileMeta = document.getElementById('uploadFileMeta');
@@ -3078,7 +1862,7 @@
       /* ── STEP 2: Typeset panel ── */
       var typesetSub = document.querySelector('#panel-2 .panel-sub');
       if (typesetSub) {
-        typesetSub.textContent = 'We\'ve pre-set this for a ' + type.toLowerCase() + (lang ? ' (' + lang + ')' : '') + ' book. Review or customise.';
+        typesetSub.textContent = 'We’ve set this up for a ' + type.toLowerCase() + ' book' + (lang ? ' in ' + lang : '') + '. Keep the choices, or change them and watch the page.';
       }
 
       // Page size: 5.5 x 8.5in is the default for every category now, so there is
@@ -3306,7 +2090,7 @@
   function pvRenderSide() {
     var vis = pvVisibleCards();
     var countEl = document.getElementById('pv-count');
-    if (countEl) countEl.textContent = vis.length ? (vis.length + ' to review') : pvCards.length ? 'All reviewed ✓' : '';
+    if (countEl) countEl.textContent = vis.length ? (vis.length + ' to review') : pvCards.length ? 'All reviewed' : '';
 
     // Filter chips
     var allCats = {};
@@ -3326,7 +2110,7 @@
     var cardsEl = document.getElementById('pv-cards-list');
     if (!cardsEl) return;
     if (!vis.length) {
-      cardsEl.innerHTML = '<div class="pv-empty">&#10003; Nothing left to review here.<br><br>Click anywhere in the text to edit it.</div>';
+      cardsEl.innerHTML = '<div class="pv-empty">Nothing left to review here.<br><br>Click anywhere in the text to edit it.</div>';
       return;
     }
     cardsEl.innerHTML = vis.map(function(c) {
@@ -3609,280 +2393,6 @@
     if (currentStep === 6 && window.RWReview) RWReview.start();   // show the pages with the changes
   }
 </script>
-
-<!-- Proofreading studio CSS -->
-<style>
-  .btn-qa-proofread {
-    padding: 9px 18px;
-    background: #5B21B6;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .15s;
-  }
-  .btn-qa-proofread:hover { background: #4C1D95; }
-
-  #proofread-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    background: #EEF0F3;
-    animation: pvIn .2s ease both;
-  }
-  @keyframes pvIn { from { opacity:0; transform: scale(.985); } to { opacity:1; transform: none; } }
-
-  .pv-topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 20px;
-    background: #fff;
-    border-bottom: 1px solid #E5E7EB;
-    flex-shrink: 0;
-  }
-  .pv-topbar-title { font-size: 17px; font-weight: 700; color: #111827; }
-  .pv-topbar-count { font-size: 13px; color: #6B7280; }
-  .pv-topbar-tools { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-  .pv-undo-btn {
-    padding: 7px 13px;
-    background: none;
-    border: 1px solid #D1D5DB;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    color: #374151;
-    transition: background .12s;
-  }
-  .pv-undo-btn:hover { background: #F3F4F6; }
-  .pv-done-btn {
-    padding: 8px 18px;
-    background: #5B21B6;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .12s;
-  }
-  .pv-done-btn:hover { background: #4C1D95; }
-
-  .pv-main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    min-height: 0;
-  }
-
-  .pv-sheet {
-    overflow-y: auto;
-    padding: 32px 20px 100px;
-    scroll-behavior: smooth;
-  }
-  .pv-sheet-inner {
-    max-width: 38em;
-    margin: 0 auto;
-    background: #fff;
-    padding: 56px 64px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.07);
-    border-radius: 4px;
-  }
-  .pv-para {
-    margin: 0 0 1.1em;
-    font-family: 'Noto Nastaliq Urdu','Noto Sans Devanagari','Lora',Georgia,serif;
-    font-size: 17px;
-    line-height: 2;
-    color: #1F1B17;
-    text-align: start;
-    outline: none;
-    position: relative;
-    border-radius: 4px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    transition: background .12s;
-    cursor: text;
-  }
-  .pv-title { font-family: 'Noto Nastaliq Urdu','Noto Sans Devanagari','Lora',Georgia,serif; font-size: 22px; font-weight: 700; color: #1F1B17; margin: 0 0 .9em; text-align: start; }
-  .pv-gap { height: 2.6em; }
-  .pv-verse.rf-sel { outline: 2px solid #5B21B6; outline-offset: 5px; }
-  .pv-side.rf-on > :not(#pv-format) { display: none; }
-  #pv-format { display: flex; flex-direction: column; min-height: 0; }
-  .rf-tabs { display: flex; border-bottom: 1px solid #E5E7EB; flex-shrink: 0; }
-  .rf-tabs button { flex: 1; padding: 12px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #57534E; cursor: pointer; border-bottom: 2px solid transparent; }
-  .rf-tabs button[aria-selected=true] { color: #5B21B6; border-bottom-color: #5B21B6; }
-  .rf-body { overflow-y: auto; padding: 14px 16px 28px; }
-  .rf-g { margin-bottom: 18px; }
-  .rf-l { font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 7px; }
-  .rf-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .rf-h { font-size: 12.5px; color: #57534E; line-height: 1.5; margin-top: 7px; }
-  .rf-v { min-width: 52px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: #374151; }
-  .rf-b { min-width: 36px; min-height: 34px; padding: 6px 11px; border: 1px solid #D1D5DB; border-radius: 8px; background: #fff; color: #1F2937; font: inherit; font-size: 13px; cursor: pointer; }
-  .rf-b:hover:not(:disabled) { background: #F3F4F6; }
-  .rf-b.on { background: #5B21B6; border-color: #5B21B6; color: #fff; }
-  .rf-b:disabled { opacity: .45; cursor: default; }
-  .rf-b:focus-visible, .rf-tabs button:focus-visible { outline: 2px solid #5B21B6; outline-offset: 2px; }
-  .rf-sep { border-top: 1px solid #E5E7EB; margin: 4px 0 14px; padding-top: 14px; font-size: 12.5px; color: #57534E; }
-  .pv-verse { display: table; margin: 0 auto 1.5em; max-width: 100%; line-height: 1.75; }
-  .pv-para:last-child { margin-bottom: 0; }
-  .pv-para:hover { background: #F7F8FA; }
-  .pv-para:focus { background: #FFFBEA; box-shadow: inset 12px 0 0 #FFFBEA; cursor: text; }
-  .pv-para.pv-edited { box-shadow: 4px 0 0 #2E7D4F; }
-  .pv-para-undo-btn {
-    position: absolute;
-    right: -44px;
-    top: 2px;
-    border: 0;
-    background: none;
-    color: #2E7D4F;
-    font-size: 13px;
-    cursor: pointer;
-    padding: 0;
-    user-select: none;
-    font-weight: 700;
-  }
-
-  /* Inline highlight spans */
-  .pv-sg {
-    cursor: pointer;
-    border-radius: 2px;
-    transition: background .15s;
-  }
-  .pv-sg-hat  { text-decoration: underline wavy #DC2626; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .pv-sg-nudity { text-decoration: underline wavy #A21CAF; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .pv-sg-flag { text-decoration: underline wavy #D97706; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .pv-sg-cur.pv-sg-hat   { background: #FEE2E2; }
-  .pv-sg-cur.pv-sg-nudity { background: #FDF4FF; }
-  .pv-sg-cur.pv-sg-flag  { background: #FFFBEB; }
-
-  /* Side panel */
-  .pv-side {
-    background: #fff;
-    border-left: 1px solid #E5E7EB;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .pv-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 14px 14px 8px;
-    flex-shrink: 0;
-  }
-  .pv-chip {
-    border: 1px solid #D1D5DB;
-    background: #fff;
-    border-radius: 999px;
-    padding: 5px 11px;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background .1s;
-  }
-  .pv-chip:hover { background: #F3F4F6; }
-  .pv-chip-on { background: #111827; color: #fff; border-color: #111827; }
-  .pv-chip-on:hover { background: #374151; }
-
-  .pv-cards-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 4px 14px 14px;
-  }
-  .pv-card {
-    border: 1px solid #E5E7EB;
-    border-radius: 10px;
-    padding: 11px 13px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    background: #fff;
-    transition: box-shadow .15s, border-color .15s, transform .15s;
-  }
-  .pv-card:hover { border-color: #C9CDD4; }
-  .pv-card-on {
-    border-color: #111827;
-    box-shadow: 0 4px 16px rgba(0,0,0,.09);
-    transform: translateX(-2px);
-  }
-  .pv-card-cat {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-    color: #6B7280;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .pv-dot {
-    width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;
-  }
-  .pv-dot-hateful { background: #DC2626; }
-  .pv-dot-nudity  { background: #A21CAF; }
-  .pv-dot-flag    { background: #D97706; }
-  .pv-dot-mod     { background: #DC2626; }
-  .pv-card-word {
-    margin-top: 5px;
-    font-size: 15px;
-    color: #111827;
-    font-weight: 600;
-  }
-  .pv-card-acts { margin-top: 10px; }
-  .pv-btn-ignore {
-    border: 1px solid #D1D5DB;
-    background: #fff;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .1s;
-    color: #374151;
-  }
-  .pv-btn-ignore:hover { background: #F3F4F6; }
-
-  .pv-empty {
-    text-align: center;
-    color: #9CA3AF;
-    padding: 36px 10px;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-
-  .pv-keys {
-    border-top: 1px solid #E5E7EB;
-    padding: 10px 14px;
-    font-size: 11.5px;
-    color: #9CA3AF;
-    line-height: 1.6;
-    flex-shrink: 0;
-  }
-  .pv-keys kbd {
-    font: 10.5px ui-monospace, Consolas, monospace;
-    border: 1px solid #D1D5DB;
-    border-bottom-width: 2px;
-    border-radius: 3px;
-    padding: 0 3px;
-    background: #FAFBFC;
-    color: #374151;
-  }
-
-  @media (max-width: 860px) {
-    .pv-main { grid-template-columns: 1fr; grid-template-rows: 1fr 42%; }
-    .pv-side { border-left: 0; border-top: 1px solid #E5E7EB; }
-    .pv-sheet { padding: 12px 6px 60px; }
-    .pv-sheet-inner { padding: 24px 18px; font-size: 16px; }
-    .pv-keys { display: none; }
-  }
-</style>
 
 <script>
 /* ── ENTRY FLOW HANDOFF ──────────────────────────────────────────────
@@ -4212,7 +2722,19 @@
     if (el) el.innerHTML = html;
   }
   var KEYS = ['pdf', 'epub', 'mockup', 'scenes', 'social', 'aplus'];  // not 'reveal': that card is Soon
-  function allPills(html) { KEYS.forEach(function (k) { setPill(k, html); }); }
+  function allPills(html) {
+    // While it is being made the green band tells the author the step; the cards only say so.
+    var making = html.indexOf('pending') >= 0, ready = html.indexOf('ready') >= 0;
+    if (making) document.getElementById('dlStage').innerHTML = html;
+    KEYS.forEach(function (k) { setPill(k, making ? '<span class="dl-pill">Making…</span>' : html); });
+    var panel = document.getElementById('panel-7'), b = document.getElementById('btnMake');
+    panel.classList.toggle('is-making', making);
+    panel.classList.toggle('is-ready', ready);
+    b.disabled = making;
+    document.getElementById('download-panel-sub').textContent = ready ? 'Your book is made. Save it to your computer.'
+      : 'One press makes everything below, in one zip file for your computer.';
+    b.textContent = making ? 'Making your book…' : ready ? 'Make it again' : 'Make my book';
+  }
 
   // Re-create a session the engine has forgotten, with the same manuscript and
   // the same answers. Returns true when the book is back on the engine.
@@ -4305,8 +2827,8 @@
     var link = document.getElementById('dlSave');
     link.href = zipUrl; link.download = name;
     var mb = (blob.size / 1048576).toFixed(1);
-    link.textContent = '\u2B07 Save your book (.zip, ' + mb + ' MB)';
-    document.getElementById('dlSaveRow').style.display = 'flex';
+    link.textContent = 'Save your book (.zip, ' + mb + ' MB)';
+    document.getElementById('dlSaveRow').style.display = '';
     showPrintNote(summary);
   }
   // The engine checks the files against the printer's and Amazon's rules; say
@@ -4321,12 +2843,12 @@
     if (sm.amazon_cover_ok === false) bad.push('the Amazon KDP cover');
     if (sm.ebook_valid === false) bad.push('the ebook');
     if (!bad.length) {
-      box.style.cssText += ';background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;';
-      box.textContent = '\u2713 Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP'
+      box.className = '';
+      box.textContent = 'Checked: ' + (sm.pages || '') + ' pages, ready for the printer and for Amazon KDP'
         + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.');
     } else {
-      box.style.cssText += ';background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;';
-      box.textContent = '\u26A0 Not ready for print yet: ' + bad.join(', ') + ' did not pass the print checks. '
+      box.className = 'warn';
+      box.textContent = 'Not ready for print yet: ' + bad.join(', ') + ' did not pass the print checks. '
         + ((sm.print_problems || []).join(' ') || 'Please tell us, and we will look into it.');
     }
     box.style.display = 'block';
@@ -4345,7 +2867,7 @@
     try {
       r = await postMake();
     } catch (e) {
-      building = false; allPills('<span class="dl-pill">Failed</span>');
+      building = false; allPills('<span class="dl-pill failed">Failed</span>');
       toast('Could not reach the engine', 'It may be waking up. Try again in a minute.');
       return;
     }
@@ -4362,8 +2884,8 @@
     if (!r || !r.ok) {
       var err = r ? await r.json().catch(function () { return {}; }) : {};
       building = false;
-      if (r && r.status === 404) { allPills('<span class="dl-pill">Session ended</span>'); showSessionEnded(); return; }
-      allPills('<span class="dl-pill">Failed</span>');
+      if (r && r.status === 404) { allPills('<span class="dl-pill failed">Session ended</span>'); showSessionEnded(); return; }
+      allPills('<span class="dl-pill failed">Failed</span>');
       toast('Could not make the book', err.detail || 'Please check your choices.');
       return;
     }
@@ -4384,7 +2906,7 @@
         pr = await call('/api/sessions/' + S.id);
       } catch (e) {
         if (++consecutiveFailures < 8) continue;    // a blip; keep waiting
-        building = false; allPills('<span class="dl-pill">Lost contact</span>');
+        building = false; allPills('<span class="dl-pill failed">Lost contact</span>');
         toast('Lost contact with the engine',
           'Your connection dropped, or the engine went down. Your book is still on it - try the download again.');
         return;
@@ -4402,13 +2924,13 @@
             if (again && again.ok) { consecutiveFailures = 0; continue; }
           }
         }
-        building = false; allPills('<span class="dl-pill">Session ended</span>');
+        building = false; allPills('<span class="dl-pill failed">Session ended</span>');
         showSessionEnded();
         return;
       }
       if (!pr.ok) {
         if (++consecutiveFailures < 8) continue;
-        building = false; allPills('<span class="dl-pill">Failed</span>');
+        building = false; allPills('<span class="dl-pill failed">Failed</span>');
         toast('The engine is not answering',
           'It replied ' + pr.status + ' several times running. Give it a minute and try again.');
         return;
@@ -4421,7 +2943,7 @@
       // "error" only, so a failed build left the pills on "Making..." for twenty
       // minutes and no file ever came.
       if (st.state === 'failed' || st.state === 'error') {
-        building = false; allPills('<span class="dl-pill">Failed</span>');
+        building = false; allPills('<span class="dl-pill failed">Failed</span>');
         toast('Could not make the book', st.error || 'The engine reported a problem.');
         return;
       }
@@ -4443,14 +2965,14 @@
           }
         }
         if (!zip || !zip.ok) {
-          building = false; allPills('<span class="dl-pill">Session ended</span>');
+          building = false; allPills('<span class="dl-pill failed">Session ended</span>');
           showSessionEnded();
           return;
         }
         var blob;
         try { blob = await zip.blob(); } catch (e) { blob = null; }
         if (!blob || !blob.size) {
-          building = false; allPills('<span class="dl-pill">Failed</span>');
+          building = false; allPills('<span class="dl-pill failed">Failed</span>');
           toast('The download was cut off', 'Press Make my book again.');
           return;
         }
@@ -4459,14 +2981,14 @@
         allPills('<span class="dl-pill ready">Ready</span>');
         var sm = st.summary || {};
         if (sm.ebook_valid === true) setPill('epub', '<span class="dl-pill ready">Ready \u00B7 checked</span>');
-        if (sm.ebook_valid === false) setPill('epub', '<span class="dl-pill">Needs a look</span>');
+        if (sm.ebook_valid === false) setPill('epub', '<span class="dl-pill failed">Needs a look</span>');
         toast('Your book is ready',
-          'Press the green button to save it.');
+          'Press Save your book to keep it on your computer.');
         return;
       }
     }
     building = false;
-    allPills('<span class="dl-pill">Timed out</span>');
+    allPills('<span class="dl-pill failed">Timed out</span>');
     toast('Gave up waiting',
       'Twenty minutes with no answer. Press Download again - if your session has ended you will be asked to re-upload.');
   }
@@ -4547,10 +3069,10 @@
     }
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     box.innerHTML = sug.map(function (t, i) {
-      return '<label style="cursor:pointer"><input type="checkbox" data-ix="' + i + '"' + (indexPicked[i] ? ' checked' : '') + '> '
-        + esc(t.heading) + ' <span class="matter-desc" style="display:inline">' + t.count + '\u00D7</span></label>';
+      return '<label><input type="checkbox" data-ix="' + i + '"' + (indexPicked[i] ? ' checked' : '') + '> '
+        + esc(t.heading) + ' <span class="matter-desc">' + t.count + '\u00D7</span></label>';
     }).join('') + indexExtra.map(function (h, i) {
-      return '<label style="cursor:pointer"><input type="checkbox" checked data-ex="' + i + '"> ' + esc(h) + '</label>';
+      return '<label><input type="checkbox" checked data-ex="' + i + '"> ' + esc(h) + '</label>';
     }).join('');
   };
   document.addEventListener('change', function (e) {
@@ -4680,8 +3202,8 @@
   };
 })();
 </script>
+<script src="look.js"></script>
 <script src="review.js"></script>
 <script src="drafts.js"></script>
 </body>
-
 </html>

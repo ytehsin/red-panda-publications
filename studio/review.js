@@ -241,9 +241,9 @@
     if (!val('fieldBlurb')) out.push('The back cover has no text, and the Amazon description will be empty.');
     if (s.public_domain_hint && !val('fieldPublicDomain')) out.push('Your file says this text is in the public domain, but the copyright page will claim it. Fill in the year it was first published.');
     box.innerHTML = out.length
-      ? '<div style="margin-top:16px; padding:12px 14px; border-radius:10px; background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; font-size:13.5px; line-height:1.55;">'
+      ? '<div class="notes">'
         + out.map(function (x) { return '<div>' + x + '</div>'; }).join('')
-        + '<button type="button" class="lnk-inline" style="margin-top:6px;" onclick="showStep(4)">Go to publishing details</button></div>' : '';
+        + '<button type="button" class="lnk-inline" onclick="showStep(4)">Go to publishing details</button></div>' : '';
   }
 
   async function start() {
@@ -311,6 +311,8 @@
 
   window.RWReview = {
     start: start,
+    // The cover as it will print, for the pictures in step 7. Null while there is no book.
+    cover: function () { return sid() ? cover(run).then(function () { return coverUrl; }) : Promise.resolve(null); },
     flip: function (d) { spread = Math.max(0, Math.min(Math.floor(pages / 2), spread + d)); draw(); },
     go: function (n) { n = parseInt(n, 10); if (n >= 1 && n <= pages) { spread = Math.floor(n / 2); draw(); } },
     reset: function () { run++; forget(); coverUrl = null; coverKey = ''; stamp = ''; spread = 0; }
