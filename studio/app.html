@@ -167,6 +167,24 @@
             </div>
           </div>
 
+          <!-- pictures.js -->
+          <div class="field-label" id="picLabel">Pictures inside the book</div>
+          <p class="field-hint" id="picCount" role="status"></p>
+          <p class="pic-note" id="picNote" hidden></p>
+          <ul class="pic-list" id="picList" aria-labelledby="picLabel"></ul>
+          <div class="pic-add">
+            <button type="button" class="btn-next" id="picAdd">Add a picture</button>
+            <button type="button" class="btn-back" id="picFind" aria-expanded="false" aria-controls="picSearch">Search free photos</button>
+          </div>
+          <div id="picSearch" class="matter-content-inner" hidden>
+            <div class="searchrow">
+              <input type="text" class="matter-input" id="picQ" placeholder="e.g. river ghat, old Delhi street, monsoon" aria-label="What to search for">
+              <button class="btn-next" type="button" id="picGo">Search</button>
+            </div>
+            <div class="pic-grid" id="picGrid"></div>
+            <div id="picAttrib" hidden>Photos from <a href="https://unsplash.com/?utm_source=redpandastudio&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>. The photographer is named in your download.</div>
+          </div>
+
           <div class="step-nav">
             <button class="btn-back" type="button" onclick="showStep(1)">Back</button>
             <button class="btn-next" type="button" onclick="showStep(3)">Next: Proof</button>
@@ -776,7 +794,7 @@
   // in the download, which the engine has never produced.
   var tips = {
     1: "A .docx works best. The engine reads the file itself - title, author, chapters and language - and tells you what it found.",
-    2: "5.5 x 8.5\" (demy octavo) is the Indian trade standard, and what Rekhta print their poetry at. Page size changes the page count and the spine width.",
+    2: "5.5 x 8.5\" (demy octavo) is the Indian trade standard, and what Rekhta print their poetry at. Page size changes the page count and the spine width. Pictures in a Word file come in with it, and you can add more here.",
     3: "The report comes from your own manuscript: spelling (English and Hindi), common grammar slips, punctuation, repeated words and anything the print fonts cannot set. Identical findings are grouped, so one decision covers every place it occurs.",
     4: "An ISBN is optional here. Amazon KDP gives paperbacks a free one, and Kindle ebooks need none. If you have your own, we check it and draw the barcode.",
     5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
@@ -939,6 +957,7 @@
     if (window.RWBeat) window.RWBeat();   // tell the engine which step the author is on
 
     // panel-specific init
+    if (n === 2 && window.RWPictures) RWPictures.show();
     if (n === 3) { initQAPanel(); }
     if (n === 4) { initPublishingPanel(); }
     if (n === 5) { initCoverPanel(); }
@@ -2551,7 +2570,10 @@
       return;
     }
     adopt(await r.json(), file.name);
-    toast('Manuscript read', 'Found ' + found() +
+    var pn = (S.pictures || []).length;
+    if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
+      + (S.pictures_note ? 'Some pictures could not come in. ' : '') + 'See them in step 2, Typeset.');
+    else toast('Manuscript read', 'Found ' + found() +
       (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
     RWDrafts.newFile(file.name);
   }
@@ -2569,6 +2591,7 @@
     refreshTipFacts();
     renderModeration(S.moderation || []);
     indexPicked = {}; indexExtra = []; renderIndexTerms();
+    RWPictures.reset(S);
     setMeta('Found: ' + found());
     startBeat();
   }
@@ -2581,6 +2604,7 @@
                                                : (n === 1 ? 'chapter' : 'chapters')));
     }
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
+    if (S.pictures && S.pictures.length) bits.push(S.pictures.length + (S.pictures.length === 1 ? ' picture' : ' pictures'));
     if (S.language) {
       bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
     }
@@ -2606,6 +2630,7 @@
   window.resetUpload = function (e) {
     S = null;
     qaResetForNewManuscript();
+    RWPictures.reset(null);
     picker.value = '';
     if (typeof originalReset === 'function') originalReset(e);
   };
@@ -2688,6 +2713,7 @@
       if (d.ok) {
         S = await d.json();
         renderModeration(S.moderation || []);
+        await RWPictures.putBack();
         startBeat();
         return true;
       }
@@ -2708,6 +2734,7 @@
       else if (coverState.stockPhotoId) await call('/api/sessions/' + S.id + '/stock-pick', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: coverState.stockPhotoId }) });
     } catch (e) { /* the book is still made, without the picture */ }
+    await RWPictures.putBack();
     startBeat();
     return true;
   }
@@ -2734,6 +2761,7 @@
     applyProof(body);
     applyDetails(body);
     applyEdits(body);
+    body.pictures = RWPictures.body();
     if (window.RWFormat && S.form === 'poetry') RWFormat.apply(body);
     return body;
   }
@@ -3148,6 +3176,7 @@
 </script>
 <script src="look.js"></script>
 <script src="review.js"></script>
+<script src="pictures.js"></script>
 <script src="drafts.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
  *
  * Nothing is kept until the author presses Save draft and says yes. From then on this page
  * saves by itself a moment after every change, and the same access code opens the book again
- * on any device: the file, the cover picture, and every choice made on these screens.
+ * on any device: the file, the pictures, and every choice made on these screens.
  *
  * The engine keeps the draft (POST /api/sessions/{id}/draft) and only stores what this file
  * hands it: capture() reads the screens, restore() puts them back. A paragraph's id and a
@@ -55,7 +55,8 @@
       proof: { ran: qaState.ran, choices: qaChoices },
       edits: edits,
       format: window.RWFormat ? RWFormat.get() : null,
-      index: Studio.index()
+      index: Studio.index(),
+      pictures: RWPictures.get()
     };
   }
   function local() {
@@ -178,6 +179,7 @@
       if (window.RWFormat && c.format) RWFormat.set(c.format);
       if (c.v) {
         restoreScreens(c);
+        RWPictures.restore(c.pictures);
         await restoreText(c);
         await restoreCover(c, d.draft.art);
       }
@@ -322,7 +324,7 @@
     if (!d.available) { showToast('Saving is not available just now', 'Please finish and download your book before you leave this page.'); return; }
     ask({
       title: 'Keep my book on Red Panda’s server so I can come back?',
-      text: 'Your file, cover picture and choices are kept, and saved as you work. '
+      text: 'Your file, pictures and choices are kept, and saved as you work. '
         + (RPAccess.owner() ? 'They are kept under your owner login: only that opens them, on any device. An access code does not. '
           : 'On any device, enter ' + who + ' to open them' + (until() ? ', ' + until() : '') + '. ')
         + 'You can delete them at any time.',
