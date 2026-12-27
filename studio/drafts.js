@@ -49,7 +49,8 @@
       cover: {
         layout: coverState.layout, colour: coverState.colour, imgMode: coverState.imgMode,
         imgFile: coverState.imgFile, stockPhotoId: coverState.stockPhotoId,
-        stockPhotoThumb: coverState.stockPhotoThumb, name: $('coverImgFilename').textContent
+        stockPhotoThumb: coverState.stockPhotoThumb, name: $('coverImgFilename').textContent,
+        art: RWPaintings.get()
       },
       artAt: coverState.artAt || 0,    // changes once the engine really has the picture
       proof: { ran: qaState.ran, choices: qaChoices },
@@ -117,9 +118,10 @@
       var r = await Studio.call('/api/sessions/' + Studio.session().id + '/art').catch(function () { return null; });
       pic = r && r.ok ? await r.blob() : null;
     }
-    if (!hasArt) { selectCoverImg('none'); return; }
+    RWPaintings.restore(c.cover.art);
+    if (!hasArt) { RWPaintings.removed(); selectCoverImg('none'); return; }
     // The engine has the picture even if this page could not fetch a copy to show.
-    selectCoverImg(c.cover.stockPhotoId ? 'generate' : 'upload');
+    selectCoverImg(coverState.painting ? 'painting' : c.cover.stockPhotoId ? 'generate' : 'upload');
     coverState.imgFile = c.cover.imgFile;
     coverState.stockPhotoId = c.cover.stockPhotoId;
     coverState.stockPhotoThumb = c.cover.stockPhotoThumb;
