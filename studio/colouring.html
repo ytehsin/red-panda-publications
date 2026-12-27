@@ -226,7 +226,7 @@
       </div>
       <details><summary>Subtitle and publisher (optional)</summary>
         <div class="fields">
-          <label class="f">Subtitle<input type="text" id="subtitle" maxlength="160" placeholder="Pictures to colour and pages to draw"></label>
+          <label class="f">Subtitle<input type="text" id="subtitle" maxlength="160" placeholder="Left empty: designs, age and single-sided pages"></label>
           <label class="f">Publisher (leave empty if self-published)<input type="text" id="publisher" maxlength="120"></label>
         </div>
       </details>
@@ -291,11 +291,11 @@ const SUBJECTS = [
   ['borders', 'Draw your own', 'Pretty borders, empty inside'],
 ];
 const SOURCES = { islamic: 'Islamic art', holy: 'Holy sites', festivals: 'Ramadan and Eid', islamic_simple: 'Islamic pictures (simple)', animals: 'Animals', fruits: 'Fruits and vegetables', scenes: 'Scenes', letters: 'Arabic letters', mandalas: 'Mandalas', patterns: 'Patterns', borders: 'Borders to draw in', photos: 'Your photos' };
-const AGES = [['Little ones', 'Age 2 to 4', '2–4', 'kids'], ['Kids', 'Age 5 to 8', '5–8', 'kids'], ['Older kids', 'Age 9 to 12', '9–12', 'adults'], ['Grown-ups', 'Fine detail', '13+', 'adults']];
+const AGES = [['Little ones', 'Age 2 to 4, the boldest lines', '2–4', 'kids', '2-4'], ['Kids', 'Age 5 to 8', '5–8', 'kids', '5-8'], ['Older kids', 'Age 9 to 12, finer lines', '9–12', 'adults', '9-12'], ['Grown-ups', 'Fine lines and detail', '13+', 'adults', 'adult']];
 const TOOLS = [
   ['crayons', 'Crayons', 'Thick lines, printed on both sides', '<path d="M8 32 26 14l5 5-18 18H8z"/><path d="M26 14l3-7 5 5-8 2"/>'],
   ['pens', 'Sketch pens', 'One side only, so ink never shows through', '<rect x="15" y="4" width="12" height="22" rx="3"/><path d="M16 26l5 10 5-10"/>'],
-  ['watercolour', 'Water colours', 'Bolder lines, one side only', '<path d="M21 6c6 9 10 13 10 19a10 10 0 0 1-20 0c0-6 4-10 10-19z"/>'],
+  ['watercolour', 'Water colours', 'Bolder lines, one side only. Best printed at home on thick paper', '<path d="M21 6c6 9 10 13 10 19a10 10 0 0 1-20 0c0-6 4-10 10-19z"/>'],
   ['pencils', 'Colour pencils', 'Finer lines, printed on both sides', '<path d="M7 35l3-9L28 8l6 6-18 18z"/><path d="M10 26l6 6"/>'],
 ];
 
@@ -307,6 +307,7 @@ let borders = [];   // the pages of a "borders to draw in" book
 let q = 0, at = 0, side = 0, stage = 0, downloaded = false;
 
 const aud = () => AGES[st.age][3];
+const age = () => AGES[st.age][4];
 const oneSide = () => st.tool === 'pens' || st.tool === 'watercolour';
 const list = () => st.layout === 'borders' ? borders : pages;
 const mk = (o) => Object.assign({ uid: ++st.uid }, o);
@@ -427,25 +428,25 @@ function library(src) {
 function src(p) {
   const base = `${API}/api/colouring/${C}`;
   if (p.kind === 'photo') return `${base}/photos/${p.photo}?audience=${aud()}&v=${(drawn[p.photo] || {})[aud()] || 0}`;
-  if (p.kind === 'mandala' || p.kind === 'geometric') return `${base}/pattern?kind=${p.kind}&seed=${p.seed}&audience=${aud()}&lines=${st.tool}`;
+  if (p.kind === 'mandala' || p.kind === 'geometric') return `${base}/pattern?kind=${p.kind}&seed=${p.seed}&audience=${aud()}&lines=${st.tool}&age=${age()}`;
   return `${base}/drawn?kind=${p.kind}&seed=${p.seed || 0}` + (p.theme ? `&theme=${p.theme}` : '') + (p.book ? `&book=${p.book}` : '')
-    + (p.item ? `&item=${encodeURIComponent(p.item)}` : '') + `&lines=${st.tool}`;
+    + (p.item ? `&item=${encodeURIComponent(p.item)}` : '') + `&lines=${st.tool}&age=${age()}`;
 }
 function art(p, lazy = true) {
   if (p.kind === 'photo' && !(drawn[p.photo] || {})[aud()]) return `<div class="note">${(failed[p.photo] || {})[aud()] ? 'This photo could not be drawn.' : 'Drawing this photo…'}</div>`;
   return `<img src="${src(p)}" alt=""${lazy ? ' loading="lazy"' : ''} draggable="false" onerror="imgErr()">`;
 }
-const testNote = () => `<div class="note">Test your colours here<div class="grid">${'<i></i>'.repeat(8)}</div><small>The back of every drawing is left for this, so colours never spoil the next picture.</small></div>`;
-const NOTES = { test: testNote, blank: () => '', start: () => '<div class="note">Your pages begin here.<small>Add pictures from the left.</small></div>' };
+const testNote = () => `<div class="note">Test your colours here<div class="grid">${'<i></i>'.repeat(8)}</div><small>Try each colour here before you use it.</small></div>`;
+const NOTES = { test: testNote, blank: () => '', back: () => '<div class="note"><small>Left blank, so colours never show through onto the next picture.</small></div>', start: () => '<div class="note">Your pages begin here.<small>Add pictures from the left.</small></div>' };
 
 // The open book: each spread is [left, right]; an entry is a page of the book or a note.
 function spreads() {
   const L = list(), one = oneSide(), out = [];
   if (!L.length) return [[{ note: 'start', n: 4 }, { note: 'blank', n: 5 }]];
-  if (st.layout === 'both') {
-    pages.forEach((p, i) => { const n = 6 + i * (one ? 4 : 2); out.push([{ p, i, n }, { p: { kind: 'frame', item: p.frame }, i, n: n + 1, frame: true }]); });
+  if (st.layout === 'both') {   // a border to draw in on the left, the picture on the right
+    pages.forEach((p, i) => { const n = one ? 8 + 4 * i : 6 + 2 * i; out.push([{ p: { kind: 'frame', item: p.frame }, i, n, frame: true }, { p, i, n: n + 1 }]); });
   } else if (one) {
-    L.forEach((p, i) => out.push([{ note: 'test', n: 4 + 2 * i }, { p, i, n: 5 + 2 * i }]));
+    L.forEach((p, i) => out.push([{ note: i ? 'back' : 'test', n: 6 + 2 * i }, { p, i, n: 7 + 2 * i }]));
   } else {
     out.push([{ note: 'test', n: 4 }, { p: L[0], i: 0, n: 5 }]);
     for (let i = 1; i < L.length; i += 2) out.push([{ p: L[i], i, n: 5 + i }, L[i + 1] ? { p: L[i + 1], i: i + 1, n: 6 + i } : { note: 'blank', n: 6 + i }]);
@@ -455,12 +456,16 @@ function spreads() {
 const spreadOf = (i) => st.layout === 'both' || oneSide() ? i : Math.ceil(i / 2);
 function picked() { const s = spreads()[at]; const e = s && s[side]; return e && !e.note ? e : null; }
 
-function pageCount() {
-  const n = list().length;
+// The same page plan as the engine: front pages, drawings (with blank backs when one-sided),
+// a thank-you page, and a blank last page.
+function planLen(n, one, facing) {
   if (!n) return 0;
-  if (st.layout === 'both') return 5 + 2 * n + (oneSide() ? 2 * (n - 1) : 0);
-  return 4 + n * (oneSide() ? 2 : 1);
+  let t = 3 + (one ? 3 : 1);
+  t += facing ? (one ? 4 * n : 1 + 2 * n) : (one ? 2 * n : n);
+  t += 1;
+  return t + (t % 2 ? 1 : 2);
 }
+const pageCount = (extra = 0) => planLen(list().length + extra, oneSide(), st.layout === 'both');
 function render() {
   const S = spreads();
   at = Math.max(0, Math.min(S.length - 1, at));
@@ -482,8 +487,8 @@ function render() {
   if (!$('hint').dataset.keep) $('hint').className = 'hint', $('hint').textContent = !list().length ? 'Click a picture on the left to add it.'
     : st.layout === 'both' ? 'Click a picture on the left to add it after these pages, or a border to use it here.'
     : 'Click a page to choose it, then click a picture on the left to add it after.';
-  const total = pageCount(), printed = total + (total % 2), n = list().length;
-  let more = 0; if (n && printed < 24) { const save = n; while (more < 60 && (() => { const t = st.layout === 'both' ? 5 + 2 * (save + more) + (oneSide() ? 2 * (save + more - 1) : 0) : 4 + (save + more) * (oneSide() ? 2 : 1); return t + (t % 2) < 24; })()) more++; }
+  const printed = pageCount(), n = list().length;
+  let more = 0; if (n) while (more < 60 && pageCount(more) < 24) more++;
   const what = st.layout === 'borders' ? 'border' : 'picture';
   $('countLine').innerHTML = !n ? '' : `${n} ${what}${n > 1 ? 's' : ''} · ${printed} pages · ` + (printed >= 24 ? '<b>enough for Amazon</b>' : `<em>add ${more} more ${what}${more > 1 ? 's' : ''} for Amazon's 24 pages</em>`);
   [...$('stage').children].forEach((b, k) => { b.disabled = k > 0 && !st.filled; });
@@ -509,7 +514,7 @@ function addPage(p) {
   const item = mk(Object.assign({}, p));
   if (st.layout === 'both') item.frame = nextFrame(L.length ? L[Math.min(pos, L.length) - 1].frame || frameIds()[0] : frameIds()[frameIds().length - 1]);
   L.splice(pos, 0, item);
-  at = spreadOf(pos); side = st.layout === 'both' ? 0 : (oneSide() || pos % 2 === 0 ? 1 : 0);
+  at = spreadOf(pos); side = st.layout === 'both' || oneSide() || pos % 2 === 0 ? 1 : 0;
   if (!st.filled) st.filled = st.subject;
   render();
 }
@@ -792,7 +797,7 @@ function fill() {
     ['islamic', 'festivals', 'holy', 'islamic_simple'].forEach(s => { if (add.length < 10) take(s, 10); });
     pages = pages.filter(p => p.kind === 'photo').concat(add.map((p, k) => mk(Object.assign({}, p, p.kind === 'scene' ? { seed: newSeed() } : {}, { frame: f[k % f.length] }))));
   }
-  st.filled = st.subject; at = 0; side = 0; st.cover = null;
+  st.filled = st.subject; at = 0; side = 1; st.cover = null;
 }
 
 // ── Stages ──────────────────────────────────────────────────────────────────
@@ -838,7 +843,7 @@ $('drawer').addEventListener('change', (ev) => {
     new Set(pages.filter(p => p.kind === 'photo').map(p => p.photo)).forEach(pid => { if (!(drawn[pid] || {})[aud()]) queueDraw(pid, aud()); });
   }
   if (t.name === 'layout') {
-    st.layout = t.value; at = 0; side = 0; st.cover = null;
+    st.layout = t.value; at = 0; side = 1; st.cover = null;
     const f = frameIds();
     if (st.layout === 'borders' && !borders.length) for (let k = 0; k < 12; k++) borders.push(mk({ kind: 'frame', item: f[k % f.length] }));
     if (st.layout !== 'borders' && !pages.length) { const s = st.subject; st.subject = s === 'borders' ? 'islamic' : s; st.filled = null; fill(); st.layout = t.value; st.subject = s; st.filled = s; }
@@ -862,7 +867,7 @@ function cover() {
   $('cArt').innerHTML = p ? art(p, false) : '';
   $('cTitle').textContent = $('title').value.trim() || 'My Colouring Book';
   $('cAuthor').textContent = $('author').value.trim();
-  const total = pageCount(), printed = total + (total % 2), n = list().length;
+  const printed = pageCount(), n = list().length;
   const what = st.layout === 'borders' ? 'borders' : 'pictures';
   const tool = TOOLS.find(t => t[0] === st.tool)[1].toLowerCase();
   $('ready').innerHTML = `<span>${n} ${what}</span><span class="${printed >= 24 ? '' : 'no'}">${printed} pages${printed >= 24 ? '' : ' (Amazon needs 24)'}</span><span>Lines for ${tool}</span><span>${oneSide() ? 'Printed on one side' : 'Printed on both sides'}</span>`;
@@ -886,14 +891,14 @@ $('make').onclick = async () => {
   const L = list(), facing = st.layout === 'both';
   const body = {
     title: $('title').value.trim(), subtitle: $('subtitle').value.trim(), author: $('author').value.trim(),
-    publisher: $('publisher').value.trim(), audience: aud(), trim: st.trim, one_sided: oneSide(), lines: st.tool,
+    publisher: $('publisher').value.trim(), audience: aud(), age: age(), trim: st.trim, one_sided: oneSide(), lines: st.tool,
     colours: st.colours, facing, faces: false,
     cover_page: Math.max(0, L.indexOf(coverItem())) * (facing ? 2 : 1),
     pages: facing ? pages.flatMap(p => [enginePage(p), { kind: 'frame', item: p.frame }]) : L.map(enginePage),
     rights_confirmed: $('rights').checked,
   };
   if (!body.title || !body.author) return bad('Please add a title and an author.');
-  const t = pageCount(); if (t + (t % 2) < 24) return bad("Amazon needs at least 24 pages: add more pages first.");
+  if (pageCount() < 24) return bad("Amazon needs at least 24 pages: add more pages first.");
   if (L.some(p => p.kind === 'photo') && !body.rights_confirmed) return bad('Please tick the box to confirm you may use the photos.');
   if (L.some(p => p.kind === 'photo' && !(drawn[p.photo] || {})[aud()])) return bad('Some photos are still being drawn. Please wait a moment.');
   $('done').classList.add('hidden'); $('make').disabled = true;
