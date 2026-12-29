@@ -36,7 +36,8 @@ what it writes. `site/config.json` holds what changes in many places at once:
 
 - `name`, `short`, `studio`, `mark` (the letters on the book spines), `domain`, `email`, `address`:
   change them here to rename the public pages. The Studio screens (`studio/`), the author agreement,
-  `llms.txt`, `robots.txt` and `favicon.svg` carry the name too and are changed by hand.
+  `llms.txt`, `robots.txt`, `favicon.svg` and some pictures in `img/site/` (sample covers, `studio-typeset.webp`)
+  carry the name too and are changed by hand.
 - `studioOpen`: `false` shows the waiting list and the opening date, `true` shows the buying buttons.
 - `whatsapp`: the number with country code, digits only. Empty hides it.
 - `visitorCounter`: set to `true` with the ID in `js/counter.js`, so the privacy page mentions it.
