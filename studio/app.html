@@ -87,6 +87,7 @@
           </div>
         </div>
         <div class="pad">
+          <div class="lost" id="lostText" role="alert" hidden></div>
           <div class="info-cards">
             <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
             <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
@@ -2615,7 +2616,7 @@
     document.getElementById('uploadZone').classList.add('has-file');
     document.getElementById('uploadFileName').textContent = file.name;
     setMeta('Reading your manuscript…');
-    S = null; uploadState = 'reading'; qaResetForNewManuscript();
+    S = null; uploadState = 'reading'; qaResetForNewManuscript(); showLost();
     if (currentStep === 3) initQAPanel();
 
     var fd = uploadForm(file);
@@ -2636,7 +2637,8 @@
     }
     adopt(await r.json(), file.name);
     var pn = (S.pictures || []).length;
-    if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
+    if (S.left_out) toast('Some text was left out', S.left_out.what + '. See the note under your file.');
+    else if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
       + (S.pictures_note ? 'Some pictures could not come in. ' : '') + 'See them in step 2, Typeset.');
     else toast('Manuscript read', 'Found ' + found() +
       (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
@@ -2659,7 +2661,31 @@
     indexPicked = {}; indexExtra = []; renderIndexTerms();
     RWPictures.reset(S);
     setMeta('Found: ' + found());
+    showLost();
     startBeat();
+  }
+
+  // Words in the Word file that did not come into the book. It stays on screen until the file
+  // is changed: a message that goes away is how a missing footnote gets printed.
+  function showLost() {
+    var box = document.getElementById('lostText'), lost = S && S.left_out;
+    box.hidden = !lost;
+    box.textContent = '';
+    if (!lost) return;
+    var add = function (tag, text, to) {
+      var el = document.createElement(tag); el.textContent = text; (to || box).appendChild(el); return el;
+    };
+    add('b', 'Left out of your book: ' + lost.what);
+    add('p', 'The Studio can’t bring in this text yet. To keep it, type it into the paragraphs of your Word file, then change the file here.');
+    var d = document.createElement('details'), ul = document.createElement('ul');
+    add('summary', 'Show where', d);
+    lost.first.forEach(function (x) {
+      var li = add('li', '', ul);
+      add('i', x.kind.charAt(0).toUpperCase() + x.kind.slice(1), li);
+      li.appendChild(document.createTextNode(' “' + x.text + '”'));
+    });
+    if (lost.count > lost.first.length) add('li', 'and ' + (lost.count - lost.first.length) + ' more', ul);
+    d.appendChild(ul); box.appendChild(d);
   }
 
   function found() {
@@ -2696,6 +2722,7 @@
   window.resetUpload = function (e) {
     S = null;
     qaResetForNewManuscript();
+    showLost();
     RWPictures.reset(null);
     picker.value = '';
     if (typeof originalReset === 'function') originalReset(e);
