@@ -12,6 +12,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/showroom/` | Books. Lists books published from the Studio (`showroom-data.js`, `covers/`) first, then the sample books in `js/sample-books.js` |
 | `/red-panda-studio/` | What the Studio does, its price and how to get access |
 | `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those three pages. Written by hand, no build step. The header and footer are repeated in each page: change all three |
+| `js/counter.js` | Counts visits and enquiry clicks on those three pages with Umami. Off until `WEBSITE_ID` in it is filled in; how to count a new button is written at its top. Not for `/admin/` or `/studio/`, where authors work on their books |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
 | `css/studio.css`, `/studio/look.js` | The look of the two screens above (written by hand, no build step), and the sample page and cover pictures beside the choices |
