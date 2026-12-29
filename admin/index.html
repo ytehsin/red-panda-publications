@@ -616,6 +616,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
         '<td><div class="row" style="margin:0;gap:6px">' + (c.given && !off ? '<button class="btn sm" data-code-do="send">Send</button>' : '') +
         (c.first_used && !off ? '<button class="btn ghost sm" data-code-do="extend">Add time</button>' : '') +
         (c.book && c.book.finished ? '<button class="btn ghost sm" data-code-do="release">Allow another file</button>' : '') +
+        (off || c.ai === undefined ? '' : '<button class="btn ghost sm" data-code-ai="' + (c.ai ? 'off' : 'on') + '" title="AI proofreading is part of the Upgraded plan">' + (c.ai ? 'Take away AI' : 'Allow AI') + '</button>') +
         '<button class="btn ghost sm" data-code-act="' + (off ? 'on' : 'off') + '">' + (off ? 'Turn on' : 'Turn off') + '</button></div></td></tr>';
     }).join('');
     $('c-none').textContent = rows.length ? (rows.length < DATA.codes.length ? rows.length + ' of ' + DATA.codes.length + ' codes shown' : '') : 'No codes match.';
@@ -758,6 +759,12 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     var cd = t.closest('[data-code-do]'); if (cd) {
       var dn = +cd.closest('[data-code]').getAttribute('data-code');
       codeDo(DATA.codes.filter(function (x) { return x.n === dn; })[0], cd.getAttribute('data-code-do'), cd); return;
+    }
+    var ci = t.closest('[data-code-ai]'); if (ci) {
+      ci.disabled = true;
+      changeCode(+ci.closest('[data-code]').getAttribute('data-code'), { ai: ci.getAttribute('data-code-ai') === 'on' })
+        .then(renderCodes, function (err) { ci.disabled = false; alert(err.message); });
+      return;
     }
     var ca = t.closest('[data-code-act]'); if (ca) {
       var row = ca.closest('[data-code]'), cn = +row.getAttribute('data-code'), turnOff = ca.getAttribute('data-code-act') === 'off';

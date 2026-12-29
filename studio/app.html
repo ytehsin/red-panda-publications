@@ -305,6 +305,18 @@
             <div class="qa-section-body" id="qa-sec-mod-body"></div>
           </div>
 
+          <!-- SECTION: AI proofreading (ai-proof.js shows it when the engine offers it) -->
+          <section class="qa-section" id="ai-proof" aria-labelledby="ai-title" hidden>
+            <h3 class="qa-section-title" id="ai-title">AI proofreading</h3>
+            <div id="ai-start">
+              <p>A second look for mistakes a spelling check can't see, such as the wrong word or a verb that doesn't agree. It only suggests. You accept or keep each one yourself, and it can be wrong.</p>
+              <label class="tickline"><input type="checkbox" id="ai-consent"><span>I agree that the text of my story is sent to <span id="ai-company">an AI company</span> to be read. The title page, the dedication and the pages about me are not sent. The company may not train its AI on my text, and keeps it only for a limited time.</span></label>
+              <button type="button" class="btn-qa-run" id="ai-go" disabled>Start AI proofreading</button>
+            </div>
+            <p class="ai-note" id="ai-note" role="status" hidden></p>
+            <div id="ai-items"></div>
+          </section>
+
           </div>
         </div><!-- /qa-results -->
 
@@ -1071,6 +1083,7 @@
       if (qaState.ran) {
         document.getElementById('qa-ready').classList.remove('visible');
         document.getElementById('qa-results').classList.add('visible');
+        if (window.RWAIProof) RWAIProof.show();   // the author may have edited or changed the kind of book
       }
     } else {
       document.getElementById('qa-no-manuscript').classList.add('visible');
@@ -1125,6 +1138,7 @@
     pvRealParas = null; pvMeta = []; pvEdits = {}; pvUndoStack = [];
     if (window.RWFormat) RWFormat.reset();
     if (window.RWReview) RWReview.reset();
+    if (window.RWAIProof) RWAIProof.reset();
     ['qa-sec-block', 'qa-sec-flag', 'qa-sec-mod'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -1295,6 +1309,7 @@
     }
 
     document.getElementById('qa-results').classList.add('visible');
+    if (window.RWAIProof) RWAIProof.show();
   }
 
   function qaMarkRow(rowId, choice) {
@@ -1844,7 +1859,7 @@
       + named('#coverColourRow .cover-colour-swatch', function (el) { return el.dataset.colour === 'art' ? 'colours from the picture' : el.title.toLowerCase(); }));
     // Counted the way step 3 counts: findings from the engine still waiting for a decision.
     var items = (sess && sess.proofreading && sess.proofreading.items) || [];
-    var open = items.filter(function (x) { return !qaChoices[x.id]; }).length;
+    var open = items.filter(function (x) { return !qaChoices[x.id]; }).length + (window.RWAIProof ? RWAIProof.open() : 0);
     put('rv-qa', sess ? open : '-');
     var qa = document.getElementById('rv-qa');
     if (qa) qa.className = 'review-card-value' + (sess ? (open > 0 ? ' bad' : ' good') : '');
@@ -2411,6 +2426,7 @@
     }
     document.body.style.overflow = '';
     if (currentStep === 6 && window.RWReview) RWReview.start();   // show the pages with the changes
+    if (currentStep === 3 && qaState.ran && window.RWAIProof) RWAIProof.show();
   }
 </script>
 
@@ -2827,6 +2843,7 @@
     };
     applyTypeset(body);
     applyProof(body);
+    RWAIProof.apply(body);
     applyDetails(body);
     applyEdits(body);
     body.pictures = RWPictures.body();
@@ -3246,6 +3263,7 @@
 <script src="look.js"></script>
 <script src="review.js"></script>
 <script src="pictures.js"></script>
+<script src="ai-proof.js"></script>
 <script src="drafts.js"></script>
 </body>
 </html>
