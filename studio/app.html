@@ -88,6 +88,7 @@
         </div>
         <div class="pad">
           <div class="lost" id="lostText" role="alert" hidden></div>
+          <p class="pic-note" id="keptNotes" hidden></p>
           <div class="info-cards">
             <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
             <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
@@ -2669,6 +2670,9 @@
   // is changed: a message that goes away is how a missing footnote gets printed.
   function showLost() {
     var box = document.getElementById('lostText'), lost = S && S.left_out;
+    var kept = document.getElementById('keptNotes'), k = S && S.kept;
+    kept.hidden = !(k && (k.footnotes || k.endnotes));
+    kept.textContent = 'Your notes will print as they are in your Word file. The Studio doesn’t check their spelling or let you edit them here, so read them through in Word.';
     box.hidden = !lost;
     box.textContent = '';
     if (!lost) return;
@@ -2697,6 +2701,9 @@
     }
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
     if (S.pictures && S.pictures.length) bits.push(S.pictures.length + (S.pictures.length === 1 ? ' picture' : ' pictures'));
+    var k = S.kept || {};
+    [['footnotes', 'footnote'], ['endnotes', 'endnote'], ['list_items', 'list item'], ['quotations', 'quotation']]
+      .forEach(function (x) { if (k[x[0]]) bits.push(k[x[0]] + ' ' + x[1] + (k[x[0]] === 1 ? '' : 's')); });
     if (S.language) {
       bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
     }
@@ -2912,6 +2919,7 @@
         + (takes.indexOf('paperback') >= 0 && !sm.amazon_page_issue ? ' and for Amazon KDP' : '')
         + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.')
         + (sm.amazon_page_issue ? ' ' + sm.amazon_page_issue : '')
+        + (sm.footnotes_moved_to_the_end ? ' Some footnotes were too long for the foot of a page, so in print all of them are at the end of the book.' : '')
         + (!takes.length ? ' Amazon KDP does not list this book\u2019s language, so there is no Amazon folder.'
           : takes.indexOf('paperback') < 0 ? ' For Amazon KDP there are Kindle files only: it takes no paperbacks in this language.' : '');
     } else {
