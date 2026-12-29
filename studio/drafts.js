@@ -54,6 +54,7 @@
       },
       artAt: coverState.artAt || 0,    // changes once the engine really has the picture
       proof: { ran: qaState.ran, choices: qaChoices },
+      ai: RWAIProof.get(),
       edits: edits,
       format: window.RWFormat ? RWFormat.get() : null,
       index: Studio.index(),
@@ -183,6 +184,7 @@
         restoreScreens(c);
         RWPictures.restore(c.pictures);
         await restoreText(c);
+        RWAIProof.set(c.ai);
         await restoreCover(c, d.draft.art);
       }
       kept = true; savedAt = d.draft.saved_at;
