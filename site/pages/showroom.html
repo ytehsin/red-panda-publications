@@ -1,0 +1,56 @@
+<!--
+{
+  "path": "/showroom/",
+  "title": "The Showroom | {{name}}",
+  "description": "Books from {{name}} in English, Hindi and Urdu: fiction, poetry, ghazals, essays, translations and classics.",
+  "credit": "Paintings: National Museum of Asian Art, Smithsonian Institution (CC0).",
+  "scripts": [
+    "/showroom-data.js",
+    "/js/sample-books.js",
+    "/js/site.js"
+  ],
+  "head": ""
+}
+-->
+<div class="show tint">
+{{header}}  <section class="px" id="main">
+    <div class="w split in">
+      <div class="wide stack">
+        <h1>The Showroom</h1>
+        <p class="lead">Books from {{short}}, in English, Hindi and Urdu. <span id="samples-note">These are sample books for now.</span> Pick any cover to bring it up here.</p>
+        <div class="now"><div class="t"></div><div class="a"></div><p class="s" hidden></p></div>
+        <div class="row">
+          <button type="button" class="bt swap sq" id="prev" aria-label="Previous book"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="bt swap sq" id="next" aria-label="Next book"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="bt line" id="play">Pause</button>
+        </div>
+      </div>
+      <div><div class="stage tl"></div></div>
+    </div>
+  </section>
+</div>
+
+<section class="cream sec px">
+  <div class="w">
+    <h2 class="vh">All books</h2>
+    <div class="pills" id="kinds" role="group" aria-label="Filter books">
+      <button type="button" class="pl" data-kind="all" aria-pressed="true">All</button>
+      <button type="button" class="pl" data-kind="fiction" aria-pressed="false">Fiction</button>
+      <button type="button" class="pl" data-kind="poetry" aria-pressed="false">Poetry and ghazals</button>
+      <button type="button" class="pl" data-kind="essays" aria-pressed="false">Essays</button>
+      <button type="button" class="pl" data-kind="translations" aria-pressed="false">Translations</button>
+      <button type="button" class="pl" data-kind="classics" aria-pressed="false">{{short}} Classics</button>
+    </div>
+    <div class="books" id="books"></div>
+    <noscript><p class="lead">Please turn on JavaScript to see the books.</p></noscript>
+  </div>
+</section>
+
+<section class="end">
+  <div class="pic"><img src="/img/site/art-garden-gathering.webp" alt="Women playing music in a garden, from an 18th century painting" width="760" height="1106" loading="lazy"></div>
+  <div class="px sec stack">
+    <h2 data-in="0">Written something yourself?</h2>
+    <p class="lead">Send it to our editors, or make it into a book with {{studio}}.</p>
+    <a class="bt" href="/#publish">Publish with us</a>
+  </div>
+</section>

@@ -3,7 +3,7 @@
 The website and Red Panda Studio's screens. **This repository is the only copy of them**: change
 the site here (the old copy in `redword/apps/web/preview` was removed, ADR-032 in `ytehsin/redword`).
 
-Vercel serves these files as they are to redpandapublications.com; there is no build step
+Vercel serves these files as they are to redpandapublications.com; nothing is built there
 (`vercel.json`). Every push to `main` goes live a minute or two later.
 
 | Path | What |
@@ -11,7 +11,11 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/` (`index.html`) | Homepage |
 | `/showroom/` | Books. Lists books published from the Studio (`showroom-data.js`, `covers/`) first, then the sample books in `js/sample-books.js` |
 | `/red-panda-studio/` | What the Studio does, its price and how to get access |
-| `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those three pages. Written by hand, no build step. The header and footer are repeated in each page: change all three |
+| `/about/`, `/contact/`, `/refunds/`, `/privacy/`, `/terms/` | The house, and the policy pages |
+| `/books/<slug>/` | One page per book of our own |
+| `/guides/` | Guides in Hindi for authors |
+| `site/` | **Source of every page above.** Edit `site/pages/*.html`, `site/header.html` or `site/footer.html`, never the finished pages |
+| `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those pages. Written by hand, no build step |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
 | `css/studio.css`, `/studio/look.js` | The look of the two screens above (written by hand, no build step), and the sample page and cover pictures beside the choices |
@@ -23,6 +27,21 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/admin/` | Owner page: invite codes |
 | `/redworm/*` | Redirects to `/studio/*` |
 | `/studio-internal/` | **Honeypot.** A fake "internal API" page that nothing links to (robots.txt forbids it). Each visit is reported to the engine, and its `/api/v2/*` endpoints are traps: both land in the admin's scraper log. Keep it looking real: no comments in its source. |
+
+## The public pages
+
+`npm run site` writes the pages above and `sitemap.xml` from `site/`. It needs no install. Commit
+what it writes. `site/config.json` holds what changes in many places at once:
+
+- `name`, `short`, `studio`, `mark` (the letters on the book spines), `domain`, `email`, `address`:
+  change them here to rename the public pages. The Studio screens (`studio/`), the author agreement,
+  `llms.txt`, `robots.txt` and `favicon.svg` carry the name too and are changed by hand.
+- `studioOpen`: `false` shows the waiting list and the opening date, `true` shows the buying buttons.
+- `whatsapp`: the number with country code, digits only. Empty hides it.
+- `visitorCounter`: set to `true` with the ID in `js/counter.js`, so the privacy page mentions it.
+
+`[[double brackets]]` in a page mark a blank the owner must fill. The build lists them all; none
+may be left when a page goes live.
 
 ## The engine
 

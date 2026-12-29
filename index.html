@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mark="RP">
 <head>
+<!-- Made by tools/build-site.js from site/pages/home.html. Change it there, not here. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Red Panda Publications</title>
+<title>Red Panda Publications: book publishers in New Delhi, in Hindi, Urdu and English</title>
 <meta name="description" content="An independent press in New Delhi for new writing: fiction, poetry, ghazals, essays and translations. Publish with our editors, or make your own book with Red Panda Studio.">
 <link rel="canonical" href="https://redpandapublications.com/">
-<meta property="og:title" content="Red Panda Publications">
+<meta property="og:title" content="Red Panda Publications: book publishers in New Delhi, in Hindi, Urdu and English">
 <meta property="og:description" content="An independent press in New Delhi for new writing: fiction, poetry, ghazals, essays and translations. Publish with our editors, or make your own book with Red Panda Studio.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Red Panda Publications">
 <meta property="og:url" content="https://redpandapublications.com/">
 <meta property="og:image" content="https://redpandapublications.com/img/site/book-on-balcony.webp">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Tiro+Devanagari+Hindi&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Rozha+One&amp;display=swap">
 <link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Red Panda Publications","url":"https://redpandapublications.com/","email":"altechsolution.official@gmail.com","parentOrganization":{"@type":"Organization","name":"Al Tech Solutions"},"address":{"@type":"PostalAddress","streetAddress":"C1, Okhla Vihar","addressLocality":"New Delhi","postalCode":"110025","addressCountry":"IN"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Red Panda Publications","url":"https://redpandapublications.com/"}</script>
 <script>
   // Old addresses: the catalogue used to be a tab of this page.
   if (/^#(books|authors)$/.test(location.hash)) location.replace('/showroom/');
@@ -31,7 +35,7 @@
         <a class="nl" href="/#publish">Publish</a>
         <a class="nl" href="/red-panda-studio/">Studio</a>
         <a class="nl" href="/showroom/">Showroom</a>
-        <a class="nl" href="/#about">About</a>
+        <a class="nl" href="/about/">About</a>
         <a class="nl cta" href="/#submit">Submit</a>
       </nav>
     </div>
@@ -124,6 +128,7 @@
       <h2>Make your own book with Red Panda Studio</h2>
       <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. It works in your browser, for prose and poetry in English, Hindi and Urdu.</p>
       <p class="lead"><b>Seven steps:</b> upload, typeset, proof, publishing details, cover, review and download.</p>
+      <p class="lead"><b>Opens on 7 February 2027.</b> Join the waiting list and we will write to you that day.</p>
       <div class="row"><a class="bt" href="/red-panda-studio/">See everything it does</a></div>
     </div>
     <div class="plans" id="plans">
@@ -131,15 +136,13 @@
         <h3>Standard</h3>
         <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
         <ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, or a free photo</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
-        <a class="bt dark" href="mailto:altechsolution.official@gmail.com?subject=Studio%20access%3A%20Standard%20plan">Get Standard</a>
-      </article>
+        <a class="bt dark" data-count="Waiting list" href="mailto:altechsolution.official@gmail.com?subject=Studio%20waiting%20list%3A%20Standard&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>      </article>
       <article class="plan up" data-in="100">
         <h3>Upgraded</h3>
         <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
         <ul class="ticks"><li>Everything in Standard</li><li><b>AI proofreading.</b> Suggestions on grammar, wrong words and missing words, for you to accept or refuse</li><li><b>AI cover pictures.</b> A picture made for your cover from your description</li></ul>
         <p class="note">Write to us first, and we set up the AI tools for your book.</p>
-        <a class="bt dark" href="mailto:altechsolution.official@gmail.com?subject=Question%20about%20the%20Upgraded%20plan">Ask about Upgraded</a>
-      </article>
+        <a class="bt dark" data-count="Waiting list" href="mailto:altechsolution.official@gmail.com?subject=Studio%20waiting%20list%3A%20Upgraded&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>      </article>
     </div>
   </div>
 </section>
@@ -166,7 +169,7 @@
       <div class="split">
         <div>
           <h2 data-in="0">From New Delhi, for every Indian language</h2>
-          <p class="lead">Red Panda is an independent press in New Delhi. We publish our own list and give other writers the tools to publish theirs.</p>
+          <p class="lead">Red Panda is an independent press in New Delhi. We publish our own list and give other writers the tools to publish theirs. <a href="/about/">More about the house</a></p>
         </div>
         <div class="facts">
           <div><h3>Chosen with care</h3><p>A focused list each year, each book considered by our editors.</p></div>
@@ -184,7 +187,7 @@
     <div class="wide stack">
       <p class="soon">Coming soon from Red Panda</p>
       <h2 lang="hi" data-in="0">मुहब्बत की 100&nbsp;ग़ज़लें</h2>
-      <p class="lead">A hundred love ghazals by 49 poets, from Wali Dakni to Jigar Moradabadi, in Devanagari.</p>
+      <p class="lead">A hundred love ghazals by 49 poets, from Wali Dakni to Jigar Moradabadi, in Devanagari. <a href="/books/muhabbat-ki-100-ghazlein/">See the book</a></p>
       <div class="verses" lang="hi">
         <blockquote class="on"><p>पत्ता पत्ता बूटा बूटा हाल हमारा जाने है<br>जाने न जाने गुल ही न जाने बाग़ तो सारा जाने है</p><footer>मीर तक़ी मीर</footer></blockquote>
         <blockquote><p>दिल-ए-नादाँ तुझे हुआ क्या है<br>आख़िर इस दर्द की दवा क्या है</p><footer>मिर्ज़ा ग़ालिब</footer></blockquote>
@@ -221,15 +224,19 @@
         <a class="nl" href="/#publish">Publish with us</a>
         <a class="nl" href="/red-panda-studio/">Red Panda Studio</a>
         <a class="nl" href="/#submit">Submit a manuscript</a>
+        <a class="nl" href="/guides/">Guides for authors</a>
       </div>
       <div>
         <h2>For readers</h2>
         <a class="nl" href="/showroom/">Showroom</a>
-        <a class="nl" href="/#about">About the house</a>
+        <a class="nl" href="/about/">About the house</a>
       </div>
       <div>
-        <h2>Contact</h2>
-        <a class="nl" href="mailto:altechsolution.official@gmail.com">altechsolution.official@gmail.com</a>
+        <h2>Help</h2>
+        <a class="nl" href="/contact/">Contact</a>
+        <a class="nl" href="/refunds/">Delivery and refunds</a>
+        <a class="nl" href="/privacy/">Privacy</a>
+        <a class="nl" href="/terms/">Terms</a>
       </div>
     </div>
     <p class="fine">Paintings: National Museum of Asian Art, Smithsonian Institution (CC0). The two photos of books, in hands and on a balcony, were made with Canva’s AI.</p>
@@ -239,5 +246,6 @@
 <script src="/showroom-data.js"></script>
 <script src="/js/sample-books.js"></script>
 <script src="/js/site.js"></script>
+<script src="/js/counter.js"></script>
 </body>
 </html>

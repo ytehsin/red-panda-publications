@@ -226,3 +226,21 @@ button.nl{padding:0;border:0;background:none;text-decoration:underline;text-unde
 .buy h2{margin-bottom:22px}
 .tool{display:grid;grid-template-columns:1fr;gap:28px 44px;align-items:center}
 @media(min-width:1000px){.tool{grid-template-columns:.82fr 1.6fr}}
+
+/* Text pages: about, contact, policies, guides and book pages */
+.pagehead{display:flex;flex-direction:column;gap:14px;padding-block:clamp(20px,3vw,40px) clamp(32px,4vw,52px)}
+.art{max-width:720px;margin-inline:auto;font-size:15px;line-height:1.7}
+.art h2{margin:34px 0 10px;font-size:20px} .art p+p,.art p+ul,.art p+ol,.art ul+p,.art ol+p,.art p+table{margin-top:14px}
+.art ul{list-style:disc;padding-left:22px} .art ol{list-style:decimal;padding-left:24px} .art li{margin-top:6px}
+.art a:not(.bt),.card p a,.facts a,.pagehead a,.lead a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.art .when{font-size:13px;color:#5B5675} .art .when+h2{margin-top:18px}
+.art table{width:100%;margin-block:14px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.art th,.art td{padding:10px 12px 10px 0;border-top:2px solid #E4DFF5;text-align:left;vertical-align:top} .art thead th{border-top:0;font-weight:700}
+.blank{padding:1px 6px;border-radius:5px;background:var(--yellow);color:var(--brown);font-weight:600}
+.box{margin-top:40px;padding:22px 24px;border-radius:18px;background:var(--cream);color:var(--brown)} .box h2{margin-top:0!important} .box .bt{margin-top:4px}
+a.card{color:#fff;text-decoration:none} .card h2{font-size:20px;letter-spacing:0} .more{margin-top:24px}
+.spec{display:flex;flex-wrap:wrap;gap:10px 36px;margin:0;font-size:14px;line-height:1.5} .spec dt{font-weight:700} .spec dd{margin:0}
+:lang(hi) h1,:lang(hi) h2,:lang(hi) h3,.hi h3{letter-spacing:0;line-height:1.35}
+[lang=hi].art,.hi,[lang=hi] .lead{font-family:var(--deva);font-size:17px;line-height:1.8} .hi p{font-size:17px;line-height:1.7} .art[lang=hi] table{font-size:16px}
+[lang=hi] .nav,[lang=hi] .foot,[lang=hi] .bt{font-family:var(--sans)}
+@media(max-width:480px){.art table{font-size:13px}.art[lang=hi] table{font-size:14.5px}}

@@ -1,0 +1,50 @@
+<!--
+{
+  "path": "/privacy/",
+  "title": "Privacy | {{name}}",
+  "description": "What this website and {{studio}} keep about you, why, for how long, and how to have it corrected or deleted."
+}
+-->
+<div class="tint" style="--bg:#12406B;--fg:#fff">
+{{header}}  <section class="px" id="main">
+    <div class="w pagehead">
+      <h1>Privacy</h1>
+      <p class="lead">What we keep about you, why we keep it, and how to have it corrected or deleted.</p>
+    </div>
+  </section>
+</div>
+
+<section class="sec px">
+  <article class="art">
+<p class="when">Draft for approval. Last changed 29 December 2026.</p>
+    <p>{{name}} is an imprint of {{owner}}, New Delhi. {{owner}} is responsible for your data.</p>
+    <h2>When you only visit the website</h2>
+    <p>We don’t ask for your name, show advertising or set tracking cookies. Our website host, Vercel, receives your internet address so that it can send you the page. The fonts come from Google, which receives it too.</p>
+{{#visitorCounter}}    <p>We count visits and clicks on buttons with a service called Umami, to see which pages and posts bring people here. It does not use cookies or collect names or email addresses.</p>
+{{/visitorCounter}}    <p>Some addresses on this site are not meant for visitors. If a program opens one of them, we record its internet address and browser to protect the site.</p>
+    <h2>When you write to us</h2>
+    <p>We keep your email and what you send, including a manuscript, so that we can answer you. This includes the Studio waiting list. We use the list only to tell you when the Studio opens.</p>
+    <h2>When you use {{studio}}</h2>
+    <table>
+      <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
+      <tbody>
+        <tr><td>Your name, email, phone, address and signed author agreement, with the time, internet address and browser</td><td>To show who made the declarations about the book</td><td>Normally up to 8 years after your last use</td></tr>
+        <tr><td>The file you upload</td><td>To make your book</td><td>Removed when you leave, or after two hours, unless you save a draft</td></tr>
+        <tr><td>A saved draft</td><td>So that you can finish later</td><td>Until you delete it, or 30 days after your code ends</td></tr>
+        <tr><td>A record of the book: title, settings, and short lines from the spelling and content checks</td><td>To help you, and to answer a legal claim</td><td>Normally up to 8 years after your last use</td></tr>
+        <tr><td>Payment records</td><td>Tax and accounts</td><td>As long as tax law asks</td></tr>
+      </tbody>
+    </table>
+    <p>We don’t see or keep your card or UPI details. Your browser also keeps your access pass and choices on your own device. Clearing your browser’s site data removes them.</p>
+    <h2>Who else handles it</h2>
+    <p>Vercel runs the website. Render, in Singapore, runs the Studio. Neon keeps the records, and GitHub keeps a private copy of signed agreements. Unsplash receives your search words if you look for a free cover photo. Some of these companies work outside India.</p>
+    <p>We don’t sell your data, and we don’t give your manuscript to anyone to train AI. If you choose a tool that sends your text to an AI company, the Studio tells you first. [[Name the AI company before AI proofreading is switched on]]</p>
+    <p>We may have to share records with a court, the police or a government office when the law requires it.</p>
+    <h2>Your rights</h2>
+    <p>You can ask what we hold about you, have it corrected, or have it deleted. You can also withdraw your consent. We may have to keep some records, such as tax papers and a signed agreement, for as long as the law allows or requires.</p>
+    <p>Email <a href="mailto:{{email}}">{{email}}</a>. If you are not happy with our answer, write to the grievance officer on the <a href="/contact/">contact page</a>. After that you may complain to the Data Protection Board of India.</p>
+    <h2>Children</h2>
+    <p>The Studio is for people aged 18 or over. A parent or guardian must use it on behalf of a younger writer.</p>
+    <p>The full notice that authors sign is in the author agreement, shown before you start a book.</p>
+  </article>
+</section>

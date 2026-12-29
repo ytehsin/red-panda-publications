@@ -1,0 +1,187 @@
+<!--
+{
+  "path": "/",
+  "title": "{{name}}: book publishers in New Delhi, in Hindi, Urdu and English",
+  "description": "An independent press in New Delhi for new writing: fiction, poetry, ghazals, essays and translations. Publish with our editors, or make your own book with {{studio}}.",
+  "credit": "Paintings: National Museum of Asian Art, Smithsonian Institution (CC0). The two photos of books, in hands and on a balcony, were made with Canva’s AI.",
+  "scripts": [
+    "/showroom-data.js",
+    "/js/sample-books.js",
+    "/js/site.js"
+  ],
+  "head": "<script>\n  // Old addresses: the catalogue used to be a tab of this page.\n  if (/^#(books|authors)$/.test(location.hash)) location.replace('/showroom/');\n</script>\n"
+}
+-->
+<div class="hero tint">
+{{header}}  <section class="px" id="main">
+    <div class="w in">
+      <h1>An independent press for new writing</h1>
+      <div class="sub">
+        <p class="lead">Fiction, poetry, ghazals, essays and translations from New Delhi, in English, Hindi and Urdu.</p>
+        <a class="bt swap" href="#publish">Publish with us</a>
+      </div>
+    </div>
+    <div class="shelf w" id="shelf" role="group" aria-label="Books on the shelf"></div>
+  </section>
+  <div class="ledge"></div>
+</div>
+
+<section class="strip cream sec">
+  <div class="px">
+    <div class="w strip-head">
+      <h2 data-in="0">Page by page, India has always made beautiful books</h2>
+      <p>These were painted for albums and manuscripts, some of them four hundred years ago. We work in the same tradition, with newer tools.</p>
+    </div>
+  </div>
+  <div class="marquee">
+    <figure class="pt"><img src="/img/site/art-kamod-ragini.webp" alt="Kamod Ragini, about 1670–1690" width="760" height="1019" loading="lazy"><figcaption><span>Kamod Ragini, about 1670–1690</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-young-woman.webp" alt="Head of a young woman, about 1620" width="760" height="1298" loading="lazy"><figcaption><span>Head of a young woman, about 1620</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-book-of-dreams.webp" alt="A page from a Book of Dreams, about 1720" width="760" height="957" loading="lazy"><figcaption><span>A page from a Book of Dreams, about 1720</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-vilaval-ragini.webp" alt="Vilaval Ragini, about 1680" width="760" height="1129" loading="lazy"><figcaption><span>Vilaval Ragini, about 1680</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-birds-at-baran.webp" alt="Birds at Baran, late 1500s" width="760" height="1368" loading="lazy"><figcaption><span>Birds at Baran, late 1500s</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-kaccheli-ragini.webp" alt="Kaccheli Ragini, about 1710" width="760" height="824" loading="lazy"><figcaption><span>Kaccheli Ragini, about 1710</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-summer-month.webp" alt="A summer month, about 1750" width="760" height="1194" loading="lazy"><figcaption><span>A summer month, about 1750</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-dhanasri-ragini.webp" alt="Dhanasri Ragini, about 1680" width="760" height="987" loading="lazy"><figcaption><span>Dhanasri Ragini, about 1680</span></figcaption></figure>
+    <figure class="pt"><img src="/img/site/art-garden-gathering.webp" alt="A garden gathering, mid 1700s" width="760" height="1106" loading="lazy"><figcaption><span>A garden gathering, mid 1700s</span></figcaption></figure>
+  </div>
+  <div class="px"><div class="w strip-foot"><button type="button" class="nl" id="play">Pause movement</button></div></div>
+</section>
+
+<section class="list tint sec px" id="list">
+  <div class="w split">
+    <div class="wide">
+      <h2 data-in="0">What we publish</h2>
+      <div role="group" aria-label="Kinds of books">
+        <button type="button" class="kind" aria-pressed="true" data-bg="#F6D34B" data-fg="#3A1206"><b>Fiction</b><span>Novels and short stories</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#1B2C44" data-fg="#FFD9E2"><b>Poetry and ghazals</b><span>Ghazal, nazm, kavita and free verse</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#F39B6D" data-fg="#12304A"><b>Essays</b><span>Essays and other non-fiction</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#B3221B" data-fg="#ffffff"><b>Translations</b><span>Books carried between languages</span></button>
+        <button type="button" class="kind" aria-pressed="false" data-bg="#5B35E0" data-fg="#ffffff"><b>{{short}} Classics</b><span>Older books, newly typeset</span></button>
+      </div>
+    </div>
+    <div class="arch" data-in="120">
+      <img class="fade on" src="/img/site/art-summer-month.webp" alt="" width="760" height="1194" loading="lazy" style="object-position:50% 100%">
+      <img class="fade" src="/img/site/art-young-woman.webp" alt="" width="760" height="1298" loading="lazy" style="object-position:50% 70%">
+      <img class="fade" src="/img/site/art-birds-at-baran.webp" alt="" width="760" height="1368" loading="lazy" style="object-position:50% 30%">
+      <img class="fade" src="/img/site/art-book-of-dreams.webp" alt="" width="760" height="957" loading="lazy" style="object-position:50% 0%">
+      <img class="fade" src="/img/site/art-books.webp" alt="" width="760" height="1206" loading="lazy" style="object-position:50% 50%">
+    </div>
+  </div>
+</section>
+
+<section class="sec px" id="publish">
+  <div class="w">
+    <h2 class="gap" data-in="0">Two ways to publish</h2>
+    <div class="ways">
+      <article class="way red" data-in="0">
+        <div class="ph"><img src="/img/site/book-in-hands.webp" alt="A reader holding Letters to a Peacock, a sample book" width="1000" height="1250" loading="lazy"></div>
+        <div class="tx">
+          <h3>With the house</h3>
+          <p>Send your manuscript to our editors to be considered for the {{short}} list.</p>
+          <ul class="plain"><li>Fiction, poetry, essays and translations</li><li>Expert editing in all Indian languages</li><li>Submissions open all year</li></ul>
+          <a class="bt white" href="#submit">Submit a manuscript</a>
+        </div>
+      </article>
+      <article class="way self" data-in="120">
+        <div class="ph"><img src="/img/site/book-on-balcony.webp" alt="The Patient King, a sample book, on a balcony beside a glass of chai" width="1000" height="1250" loading="lazy"></div>
+        <div class="tx">
+          <h3>By yourself</h3>
+          <p>Use {{studio}} to make the book, then print and sell it on your own terms.</p>
+          <ul class="plain"><li>You choose the page size, cover and paper</li><li>You keep your rights</li><li>Publish under your own name or imprint</li></ul>
+          <a class="bt dark" href="/red-panda-studio/">See the Studio</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="purple sec px" id="studio">
+  <div class="w tool">
+    <div class="stack" data-in="0">
+      <h2>Make your own book with {{studio}}</h2>
+      <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. It works in your browser, for prose and poetry in English, Hindi and Urdu.</p>
+      <p class="lead"><b>Seven steps:</b> upload, typeset, proof, publishing details, cover, review and download.</p>
+      {{^studioOpen}}<p class="lead"><b>Opens on {{opens}}.</b> Join the waiting list and we will write to you that day.</p>
+      {{/studioOpen}}<div class="row"><a class="bt" href="/red-panda-studio/">See everything it does</a></div>
+    </div>
+    <div class="plans" id="plans">
+      <article class="plan" data-in="0">
+        <h3>Standard</h3>
+        <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
+        <ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, or a free photo</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
+        {{#studioOpen}}<a class="bt dark" href="mailto:{{email}}?subject=Studio%20access%3A%20Standard%20plan">Get Standard</a>{{/studioOpen}}{{^studioOpen}}<a class="bt dark" data-count="Waiting list" href="mailto:{{email}}?subject=Studio%20waiting%20list%3A%20Standard&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>{{/studioOpen}}
+      </article>
+      <article class="plan up" data-in="100">
+        <h3>Upgraded</h3>
+        <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
+        <ul class="ticks"><li>Everything in Standard</li><li><b>AI proofreading.</b> Suggestions on grammar, wrong words and missing words, for you to accept or refuse</li><li><b>AI cover pictures.</b> A picture made for your cover from your description</li></ul>
+        <p class="note">Write to us first, and we set up the AI tools for your book.</p>
+        {{#studioOpen}}<a class="bt dark" href="mailto:{{email}}?subject=Question%20about%20the%20Upgraded%20plan">Ask about Upgraded</a>{{/studioOpen}}{{^studioOpen}}<a class="bt dark" data-count="Waiting list" href="mailto:{{email}}?subject=Studio%20waiting%20list%3A%20Upgraded&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>{{/studioOpen}}
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="services cream sec px" id="services">
+  <div class="w">
+    <h2 class="gap" data-in="0">One house, start to finish</h2>
+    <ul class="cards">
+      <li class="card red" data-in="0"><h3>Manuscript submissions</h3><div><p>Send us your book at any time. Our reading window is open all year.</p></div></li>
+      <li class="card purple" data-in="90"><h3>Editing and proofreading</h3><div><p>Editors who are experts in your subject edit and proofread your book, in all Indian languages.</p></div></li>
+      <li class="card yellow" data-in="180"><h3>AI-generated content</h3><div><p>Tell us what you need and we create it for you, using premium AI models.</p></div></li>
+      <li class="card green" data-in="0"><h3>Printing and selling</h3><div><p>We publish your book and list it on Amazon.</p></div></li>
+      <li class="card pink" data-in="90"><h3>{{studio}}</h3><div><p>Our own book-making tool, for authors who want to make the whole book themselves.</p></div></li>
+      <li class="card navy" data-in="180"><h3>AI-assisted translation</h3><div><div class="tag">In development</div><p>Whole books carried from one language to another, then sent straight to the Studio.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="about green" id="about">
+  <div class="court"><img src="/img/site/art-poet-at-court.webp" alt="A Mughal court scene: the poet Sundar Das stands before Emperor Shah Jahan" width="1449" height="925" loading="lazy"></div>
+  <div class="px">
+    <div class="w in">
+      <p class="cap small">The poet Sundar Das before Emperor Shah Jahan, from a poetry manuscript, about 1750–1760</p>
+      <div class="split">
+        <div>
+          <h2 data-in="0">From New Delhi, for every Indian language</h2>
+          <p class="lead">{{short}} is an independent press in New Delhi. We publish our own list and give other writers the tools to publish theirs. <a href="/about/">More about the house</a></p>
+        </div>
+        <div class="facts">
+          <div><h3>Chosen with care</h3><p>A focused list each year, each book considered by our editors.</p></div>
+          <div><h3>Tools serve craft</h3><p>We build our own tools, so authors keep command of their books.</p></div>
+          <div><h3>Your book is yours</h3><p>Using the Studio gives {{short}} no ownership of your book or its cover.</p></div>
+          <div><h3>Open to new voices</h3><p>The reading window never closes.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="book pink sec px" id="hero-book">
+  <div class="w split">
+    <div class="wide stack">
+      <p class="soon">Coming soon from {{short}}</p>
+      <h2 lang="hi" data-in="0">मुहब्बत की 100&nbsp;ग़ज़लें</h2>
+      <p class="lead">A hundred love ghazals by 49 poets, from Wali Dakni to Jigar Moradabadi, in Devanagari. <a href="/books/muhabbat-ki-100-ghazlein/">See the book</a></p>
+      <div class="verses" lang="hi">
+        <blockquote class="on"><p>पत्ता पत्ता बूटा बूटा हाल हमारा जाने है<br>जाने न जाने गुल ही न जाने बाग़ तो सारा जाने है</p><footer>मीर तक़ी मीर</footer></blockquote>
+        <blockquote><p>दिल-ए-नादाँ तुझे हुआ क्या है<br>आख़िर इस दर्द की दवा क्या है</p><footer>मिर्ज़ा ग़ालिब</footer></blockquote>
+        <blockquote><p>तुम मिरे पास होते हो गोया<br>जब कोई दूसरा नहीं होता</p><footer>मोमिन ख़ाँ मोमिन</footer></blockquote>
+      </div>
+    </div>
+    <div class="cover">
+      <div data-in="120"><img class="float" src="/img/site/hero-book-ghazlein.webp" alt="Sample cover of Muhabbat ki 100 Ghazlein: a woman holding flower garlands between two trees, with peacocks" width="900" height="1066" loading="lazy"></div>
+      <p class="small">Sample cover</p>
+    </div>
+  </div>
+</section>
+
+<section class="purple sec px" id="submit">
+  <div class="w ask">
+    <div>
+      <h2 data-in="0">Your book could be next</h2>
+      <p class="lead">We read all year. Write to <a href="mailto:{{email}}">{{email}}</a> with your name, the language and what the book is about.</p>
+    </div>
+    <a class="bt" href="mailto:{{email}}?subject=Manuscript">Email your manuscript</a>
+  </div>
+</section>

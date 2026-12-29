@@ -49,6 +49,21 @@
       "source": "/studio/classic.html",
       "destination": "/studio/",
       "permanent": true
+    },
+    {
+      "source": "/books",
+      "destination": "/showroom/",
+      "permanent": true
+    },
+    {
+      "source": "/books/pigeon-post",
+      "destination": "/showroom/",
+      "permanent": true
+    },
+    {
+      "source": "/books/river-of-paper",
+      "destination": "/showroom/",
+      "permanent": true
     }
   ]
 }

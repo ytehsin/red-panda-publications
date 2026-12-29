@@ -114,7 +114,7 @@
     const hero = $('.hero');
     const nodes = onShelf.map((b, i) => {
       const spine = el('span', { className: 'spine' }, [
-        el('span', { textContent: b.title, className: b.script || '' }), el('small', { textContent: 'RP' })]);
+        el('span', { textContent: b.title, className: b.script || '' }), el('small', { textContent: document.documentElement.dataset.mark || '' })]);
       spine.style.background = b.spine;
       spine.style.color = b.spineText;
       const n = el('button', { type: 'button', className: 'bk' }, [
