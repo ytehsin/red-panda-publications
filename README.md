@@ -16,6 +16,7 @@ Vercel serves these files as they are to redpandapublications.com; nothing is bu
 | `/guides/` | Guides in Hindi for authors |
 | `site/` | **Source of every page above.** Edit `site/pages/*.html`, `site/header.html` or `site/footer.html`, never the finished pages |
 | `css/site.css`, `js/site.js`, `img/site/` | Style, behaviour and pictures of those pages. Written by hand, no build step |
+| `js/counter.js` | Counts visits and enquiry clicks on the public pages with Umami. Off until `WEBSITE_ID` in it is filled in; how to count a new button is written at its top. Not for `/admin/` or `/studio/`, where authors work on their books |
 | `/studio/` (`studio/index.html`) | Access code, Author Declaration, choosing what you are writing |
 | `/studio/app.html` | The 7-step book flow: upload, typeset, proofread, publishing details, cover, review, download |
 | `css/studio.css`, `/studio/look.js` | The look of the two screens above (written by hand, no build step), and the sample page and cover pictures beside the choices |
