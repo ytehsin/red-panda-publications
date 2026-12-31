@@ -111,7 +111,6 @@ button.nl{padding:0;border:0;background:none;text-decoration:underline;text-unde
 .pt img{height:100%;width:auto;max-width:none;transition:transform .8s var(--out)} .pt:hover img{transform:scale(1.07)}
 .pt figcaption{position:absolute;inset:auto 12px 12px;display:flex}
 .pt span{padding:7px 12px;border-radius:8px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.35}
-.strip-foot{display:flex;justify-content:flex-end;margin-top:26px}
 .paused .marquee,.paused .float{animation-play-state:paused}
 
 /* What we publish */

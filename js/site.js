@@ -146,7 +146,6 @@
       $('img', copy).alt = '';
       strip.append(copy);
     });
-    playButton($('#play'), 'Pause movement', 'Start movement');
   }
 
   /* ── Homepage: what we publish ── */
