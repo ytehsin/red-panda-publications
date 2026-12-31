@@ -2150,6 +2150,20 @@
     return out;
   }
 
+  // A table is shown as it will print. It is changed in Word, not here.
+  function pvTableHtml(t) {
+    var row = function (cells, tag) {
+      return '<tr>' + cells.map(function (c) {
+        return '<' + tag + (c.cols > 1 ? ' colspan="' + (+c.cols) + '"' : '') + (c.rows > 1 ? ' rowspan="' + (+c.rows) + '"' : '')
+          + (c.align !== 'start' ? ' class="pv-' + escH(c.align) + '"' : '') + ' dir="auto">' + escH(c.text) + '</' + tag + '>';
+      }).join('') + '</tr>';
+    };
+    var part = function (rows, tag) { return rows.map(function (r) { return row(r, tag); }).join(''); };
+    return '<div class="pv-table" title="To change this table, change it in Word and upload the file again"><table lang="' + escH(t.lang) + '" dir="' + (t.rtl ? 'rtl' : 'ltr') + '">'
+      + (t.head ? '<thead>' + part(t.rows.slice(0, t.head), 'th') + '</thead>' : '')
+      + '<tbody>' + part(t.rows.slice(t.head), 'td') + '</tbody></table></div>';
+  }
+
   function pvRenderSheet(paras) {
     var sheet = document.getElementById('pv-sheet-inner');
     if (!sheet) return;
@@ -2158,6 +2172,7 @@
       var edited = pvEdits[pi] !== undefined;
       var m = pvMeta[pi] || { kind: 'text' };
       if (m.kind === 'gap') return '<div class="pv-gap"></div>';
+      if (m.kind === 'table') return pvTableHtml(m.table);
       // Only Urdu runs right to left. Hindi and English used to be shown that way too.
       var attrs = ' lang="' + escH(m.lang || 'en') + '" dir="' + (m.lang === 'ur' ? 'rtl' : 'ltr') + '"';
       if (m.kind === 'title') t = RWStudio.title(m.sec, t);
@@ -2288,13 +2303,19 @@
           var lang = ((sec.paras || [])[0] || {}).lang || 'en';
           // A chapter without a title can still be given one in step 1.
           if (sec.title || (sess.sections || []).some(function (x) { return x.id === sec.id; })) { out.push(sec.title || ''); meta.push({ kind: 'title', sec: sec.id, lang: lang, poem: !!sec.poem }); }
-          (sec.paras || []).forEach(function (p) {
+          var tables = sec.tables || [];
+          var putTables = function (n) {   // a table stands after that many paragraphs
+            tables.forEach(function (t) { if (t.after === n) { out.push(''); meta.push({ kind: 'table', sec: sec.id, table: t }); } });
+          };
+          putTables(0);
+          (sec.paras || []).forEach(function (p, k) {
             out.push(p.text || '');
             meta.push({ kind: 'text', sec: sec.id, id: p.id, lang: p.lang, verse: !!p.verse, poem: !!sec.poem });
+            putTables(k + 1);
           });
           out.push(''); meta.push({ kind: 'gap', sec: sec.id });
         });
-        while (out.length && out[out.length - 1] === '') { out.pop(); meta.pop(); }
+        while (out.length && out[out.length - 1] === '' && meta[meta.length - 1].kind !== 'table') { out.pop(); meta.pop(); }
         if (!out.length) return false;
         pvRealParas = out; pvMeta = meta;
         return true;
@@ -2801,8 +2822,12 @@
   function showLost() {
     var box = document.getElementById('lostText'), lost = S && S.left_out;
     var kept = document.getElementById('keptNotes'), k = S && S.kept;
-    kept.hidden = !(k && (k.footnotes || k.endnotes));
-    kept.textContent = 'Your notes will print as they are in your Word file. The Studio doesn’t check their spelling or let you edit them here, so read them through in Word.';
+    var say = [];
+    if (k && (k.footnotes || k.endnotes)) say.push('Your notes will print as they are in your Word file. The Studio doesn’t check their spelling or let you edit them here, so read them through in Word.');
+    if (k && k.tables) say.push((k.tables === 1 ? 'Your table is' : 'Your tables are') + ' set in the book’s own style, without Word’s colours. To change what a table says, change it in Word and upload the file again.');
+    if (k && k.verse_tables) say.push((k.verse_tables === 1 ? 'A poem typed in a table is' : 'Poems typed in ' + k.verse_tables + ' tables are') + ' set as verse, one couplet for each row.');
+    kept.hidden = !say.length;
+    kept.textContent = say.join(' ');
     box.hidden = !lost;
     box.textContent = '';
     if (!lost) return;
@@ -2832,7 +2857,7 @@
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
     if (S.pictures && S.pictures.length) bits.push(S.pictures.length + (S.pictures.length === 1 ? ' picture' : ' pictures'));
     var k = S.kept || {};
-    [['footnotes', 'footnote'], ['endnotes', 'endnote'], ['list_items', 'list item'], ['quotations', 'quotation']]
+    [['tables', 'table'], ['footnotes', 'footnote'], ['endnotes', 'endnote'], ['list_items', 'list item'], ['quotations', 'quotation']]
       .forEach(function (x) { if (k[x[0]]) bits.push(k[x[0]] + ' ' + x[1] + (k[x[0]] === 1 ? '' : 's')); });
     if (S.language) {
       bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
@@ -3060,6 +3085,7 @@
         + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.')
         + (sm.amazon_page_issue ? ' ' + sm.amazon_page_issue : '')
         + (sm.footnotes_moved_to_the_end ? ' Some footnotes were too long for the foot of a page, so in print all of them are at the end of the book.' : '')
+        + ((sm.tables_too_wide || []).length ? ' ' + (sm.tables_too_wide.length === 1 ? 'One table is' : sm.tables_too_wide.length + ' tables are') + ' too wide for this page size, so some long words are split: ' + sm.tables_too_wide.map(function (x) { return '\u201c' + x + '\u201d'; }).join(', ') + '. Fewer columns, shorter words or a larger page would fix it.' : '')
         + (!takes.length ? ' Amazon KDP does not list this book\u2019s language, so there is no Amazon folder.'
           : takes.indexOf('paperback') < 0 ? ' For Amazon KDP there are Kindle files only: it takes no paperbacks in this language.' : '');
     } else {
