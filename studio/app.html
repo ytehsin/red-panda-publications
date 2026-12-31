@@ -1339,7 +1339,7 @@
       places += g.count;
       qaMarkRow(rowId, 'change');
     });
-    var look = left ? left + ' grammar suggestion' + (left !== 1 ? 's' : '') + ' left for you to look at one by one.' : '';
+    var look = left ? left + ' that depend' + (left !== 1 ? '' : 's') + ' on your meaning ' + (left !== 1 ? 'are' : 'is') + ' left for you to decide one by one.' : '';
     if (places === 0) {
       showToast(left ? 'Please look at these yourself' : 'Nothing to apply',
                 look || 'None of these suggest a specific replacement.');
