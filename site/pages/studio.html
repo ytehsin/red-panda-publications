@@ -2,7 +2,7 @@
 {
   "path": "/red-panda-studio/",
   "title": "{{studio}}: make your own book in Hindi, Urdu or English",
-  "description": "Turn your manuscript into a finished book, ready to print and sell. Typesetting, proofreading, cover and printer files in English, Hindi and Urdu, with Amazon files where Amazon takes the language. {{#launchOffer}}₹999 per book for the first 20 users, plus GST.{{/launchOffer}}{{^launchOffer}}₹4,999 per book, plus GST.{{/launchOffer}}",
+  "description": "Turn your manuscript into a finished book, ready to print and sell. Typesetting, proofreading, cover and printer files in English, Hindi and Urdu, with Amazon files where Amazon takes the language. {{#launchOffer}}₹1,999 for one book with 2 printed copies, for the first 20 users, plus GST.{{/launchOffer}}{{^launchOffer}}₹4,999 per book, plus GST.{{/launchOffer}}",
   "credit": "The photo of a book in two hands was made with Canva’s AI.",
   "scripts": [
     "/js/site.js"
@@ -16,11 +16,11 @@
       <div class="wide stack">
         <h1>{{studio}}</h1>
         <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. Here is everything it does, step by step.</p>
-        <p class="price">{{#launchOffer}}<strong>₹999</strong><span>per book, plus GST, for the first 20 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
+        <p class="price">{{#launchOffer}}<strong>₹1,999</strong><span>plus GST, one book each for the first 20 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
         {{#launchOffer}}<p class="also">After that, ₹4,999 per book, plus GST.</p>
         {{/launchOffer}}{{#studioOpen}}<p class="also"><b>Now in beta.</b> We are still improving it. If something goes wrong, <a href="/contact/">write to us</a>.</p>
         {{/studioOpen}}{{^studioOpen}}<p class="also"><b>Opens on {{opens}}</b></p>
-        {{/studioOpen}}<p class="also"><a href="#access">Gold plan, with AI tools</a>: coming soon</p>
+        {{/studioOpen}}<p class="also"><a href="#access">Gold plan</a>: unlimited books for ₹9,999 a month</p>
         <div class="row">
 {{#studioOpen}}          <a class="bt" href="/studio/">Open the Studio</a>
           <a class="bt line" href="#access">Get access</a>
@@ -151,7 +151,7 @@
       <div><h3>Do I need to know design?</h3><p>No. Every step starts with choices already made for your kind of book. Change them only if you want to.</p></div>
       <div><h3>Who owns the book?</h3><p>You do. Using the Studio gives {{short}} no ownership of your book or its cover.</p></div>
       <div><h3>Do I need an ISBN?</h3><p>Not to make the book. If you have one, the Studio checks it and draws the barcode.</p></div>
-      <div><h3>Does it print the book?</h3><p>No. It makes the files. You send them to your printer or upload them to Amazon.</p></div>
+      <div><h3>Does it print the book?</h3><p>The Studio makes the files. With Purple, we also print 2 copies and send them to you. For more, send the files to your printer or upload them to Amazon.</p></div>
       <div><h3>Can I sell on Amazon?</h3><p>Amazon’s own service, KDP, takes English books as paperbacks and Kindle ebooks, and Hindi books as Kindle ebooks only. It does not list Urdu. KDP paperbacks are not sold on Amazon.in. Kindle ebooks are, until 26 February 2027; after that, readers in India buy them on Amazon.com.</p></div>
       <div><h3>Can I stop and finish later?</h3><p>Yes. Press Save draft, and the same code opens your book again on any device. If you don’t save a draft, your files are removed when you leave, or after two hours. We keep a record of the book: its title, your settings, and short lines from the proofreading and content checks.</p></div>
       <div><h3>Does it check Urdu spelling?</h3><p>Not yet. Spelling is checked in English and Hindi, so read an Urdu book through yourself.</p></div>
@@ -169,20 +169,21 @@
     <div class="plans">
       <article class="plan" data-in="0">
         <h3 style="color:var(--purple)">Purple</h3>
-        <p class="price">{{#launchOffer}}<strong>₹999</strong><span>per book, plus GST, for the first 20 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
+        <p class="price">{{#launchOffer}}<strong>₹1,999</strong><span>plus GST, one book each for the first 20 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
         {{#launchOffer}}<p class="note">After that, ₹4,999 per book, plus GST.</p>
-        {{/launchOffer}}<ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, a free photo or a museum painting</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
+        {{/launchOffer}}<ul class="ticks"><li><b>2 printed copies of your book</b>, whether or not you publish with us</li><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, a free photo or a museum painting</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
         {{#studioOpen}}<a class="bt dark" href="mailto:{{email}}?subject=Studio%20access%3A%20Purple%20plan">Get Purple</a>{{/studioOpen}}{{^studioOpen}}<a class="bt dark" data-count="Waiting list" href="mailto:{{email}}?subject=Studio%20waiting%20list%3A%20Purple&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>{{/studioOpen}}
       </article>
       <article class="plan up" data-in="100">
-        <h3>Gold, with AI tools</h3>
-        <p class="note">Coming soon</p>
-        <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
-        <ul class="ticks"><li>Everything in Purple</li><li>AI proofreading</li><li>AI cover pictures</li><li>AI content generation</li></ul>
+        <h3>Gold, unlimited</h3>
+        <p class="price"><strong>₹9,999</strong><span>a month, plus GST</span></p>
+        <ul class="ticks"><li>Make as many books as you want</li><li>The same Studio tools as Purple</li><li>A new access code for each book, when you ask</li></ul>
+        <p class="note">AI tools are coming soon: proofreading, cover pictures and content generation.</p>
+        <a class="bt dark" href="mailto:{{email}}?subject=Studio%20access%3A%20Gold%20plan">Get Gold</a>
       </article>
     </div>
     <div class="ask after">
-      <p class="lead">{{^studioOpen}}Join the waiting list by email and we will write to you on the day the Studio opens. You pay nothing now. {{/studioOpen}}Write to <a href="mailto:{{email}}">{{email}}</a> and tell us about your book. {{#studioOpen}}Once{{/studioOpen}}{{^studioOpen}}After it opens, once{{/studioOpen}} you have paid, we send you an access code. Each code makes one book. You have 90 days from the day you first use it, and can correct that book as often as you like.</p>
+      <p class="lead">{{^studioOpen}}Join the waiting list by email and we will write to you on the day the Studio opens. You pay nothing now. {{/studioOpen}}Write to <a href="mailto:{{email}}">{{email}}</a> and tell us about your book. {{#studioOpen}}Once{{/studioOpen}}{{^studioOpen}}After it opens, once{{/studioOpen}} you have paid, we send you an access code. Each code makes one book, and with Gold you can ask for as many codes as you need. You have 90 days from the day you first use it, and can correct that book as often as you like.</p>
       <a class="bt line" href="/studio/">I have a code</a>
     </div>
   </div>
