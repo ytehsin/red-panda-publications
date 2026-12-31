@@ -146,6 +146,7 @@
     t.style.backgroundSize = 'cover';
     t.style.backgroundPosition = 'center';
   }
+  var checkAgain = false;   // some choices in the Proof step no longer fit
   async function restoreText(c) {
     var edits = c.edits || {}, any = Object.keys(edits).length;
     if (!any && !c.proof.ran) return;
@@ -155,7 +156,15 @@
     pvMeta.forEach(function (m, i) { if (m.id && edits[m.id] !== undefined) pvEdits[i] = edits[m.id]; });
     if (!c.proof.ran) return;
     renderQAResults();      // starts with no decisions, so they go in after it
-    qaChoices = Object.assign({}, c.proof.choices);
+    // Only choices whose finding still exists. Better checks can leave an older draft with choices
+    // that no longer point at anything; the author hears about it instead of losing them silently.
+    var known = {}, saved = c.proof.choices || {}, lost = 0;
+    Object.keys(qaGroupByRow).forEach(function (row) {
+      qaGroupByRow[row].ids.forEach(function (id) { known[id] = true; });
+    });
+    qaChoices = {};
+    Object.keys(saved).forEach(function (id) { if (known[id]) qaChoices[id] = saved[id]; else lost++; });
+    checkAgain = lost > 0;
     Object.keys(qaGroupByRow).forEach(function (row) {
       var made = qaChoices[(qaGroupByRow[row].ids || [])[0]];
       if (made) qaMarkRow(row, made);
@@ -192,7 +201,10 @@
       last = seen = snapshot();
       opening = false;
       uncover(); paint(); about();
-      setTimeout(function () { showToast('Welcome back', 'Your book is as you left it, and is saved as you work.'); }, 600);
+      setTimeout(function () {
+        if (checkAgain) showToast('Welcome back', 'Our checks have improved since you saved, so please look at the Proof step again. The rest is as you left it.');
+        else showToast('Welcome back', 'Your book is as you left it, and is saved as you work.');
+      }, 600);
     } catch (e) {
       // Nothing is lost: the saved copy is untouched, and this page saves nothing.
       cover('Your book did not open', ((e && e.message !== 'the text did not load' && !(e instanceof TypeError) && e.message)

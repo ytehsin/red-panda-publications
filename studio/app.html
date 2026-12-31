@@ -1190,6 +1190,7 @@
           after: it.after || '',
           replacement: fixable ? it.replacement : null,
           fixable: fixable && !isBlocker,
+          oneByOne: !!it.one_by_one,   // depends on the meaning: never part of "Accept all"
           type: isBlocker ? 'block' : 'flag'
         };
         order.push(g);
@@ -1329,19 +1330,22 @@
   }
 
   function acceptAllQA() {
-    var places = 0;
+    var places = 0, left = 0;
     Object.keys(qaGroupByRow).forEach(function (rowId) {
       var g = qaGroupByRow[rowId];
       if (!g || g.type !== 'flag' || !g.fixable) return;
+      if (g.oneByOne) { if (!qaChoices[g.ids[0]]) left++; return; }
       g.ids.forEach(function (id) { qaChoices[id] = 'change'; });
       places += g.count;
       qaMarkRow(rowId, 'change');
     });
+    var look = left ? left + ' grammar suggestion' + (left !== 1 ? 's' : '') + ' left for you to look at one by one.' : '';
     if (places === 0) {
-      showToast('Nothing to apply', 'None of these suggest a specific replacement.');
+      showToast(left ? 'Please look at these yourself' : 'Nothing to apply',
+                look || 'None of these suggest a specific replacement.');
     } else {
       showToast(places + ' fix' + (places !== 1 ? 'es' : '') + ' accepted',
-                'Applied when you build the book.');
+                'Applied when you build the book.' + (look ? ' ' + look : ''));
     }
   }
   function toggleQASection(bodyId) {
