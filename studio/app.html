@@ -821,7 +821,7 @@
             </article>
             <article class="file" id="dl-aplus" style="--b:#FF8A5C">
               <div aria-hidden="true"><div style="width:78%"><div class="cut" style="height:62px;display:flex;justify-content:flex-end;padding:5px 12px"><div class="art" data-cover style="width:34px;aspect-ratio:var(--ratio,.647);"></div></div><div style="display:flex;gap:8px;margin-top:8px"><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:100%;aspect-ratio:var(--ratio,.647);"></div></div><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:170%;aspect-ratio:var(--ratio,.647);margin:-60% 0 0 -20%"></div></div><div class="cut" style="flex:1;height:54px"><div class="art" data-cover style="width:170%;aspect-ratio:var(--ratio,.647);margin:-110% 0 0 -50%"></div></div></div></div></div>
-              <h3><b id="dl-aplus-name" style="font:inherit">Amazon A+</b><span id="dl-aplus-status"><span class="dl-pill">Not made yet</span></span></h3>
+              <h3>Listing images<span id="dl-aplus-status"><span class="dl-pill">Not made yet</span></span></h3>
               <p>Header, wide banner and three square pictures</p>
             </article>
           </div>
@@ -1932,7 +1932,6 @@
       ? 'Complete book and printer files' : 'Complete book, printer files and the Amazon KDP paperback';
     document.getElementById('dl-epub-what').textContent = 'For Apple Books and most readers'
       + (bookLang === 'ur' ? '' : ', plus the Amazon KDP Kindle file');
-    document.getElementById('dl-aplus-name').textContent = bookLang === 'ur' ? 'Listing images' : 'Amazon A+';
     var revealCard = document.getElementById('dl-reveal');
     if (revealCard) revealCard.style.display = isProse ? 'none' : '';
   }
