@@ -87,6 +87,8 @@
           </div>
         </div>
         <div class="pad">
+          <div class="lost" id="lostText" role="alert" hidden></div>
+          <p class="pic-note" id="keptNotes" hidden></p>
           <div class="info-cards">
             <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
             <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
@@ -2615,7 +2617,7 @@
     document.getElementById('uploadZone').classList.add('has-file');
     document.getElementById('uploadFileName').textContent = file.name;
     setMeta('Reading your manuscript…');
-    S = null; uploadState = 'reading'; qaResetForNewManuscript();
+    S = null; uploadState = 'reading'; qaResetForNewManuscript(); showLost();
     if (currentStep === 3) initQAPanel();
 
     var fd = uploadForm(file);
@@ -2636,7 +2638,8 @@
     }
     adopt(await r.json(), file.name);
     var pn = (S.pictures || []).length;
-    if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
+    if (S.left_out) toast('Some text was left out', S.left_out.what + '. See the note under your file.');
+    else if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
       + (S.pictures_note ? 'Some pictures could not come in. ' : '') + 'See them in step 2, Typeset.');
     else toast('Manuscript read', 'Found ' + found() +
       (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
@@ -2659,7 +2662,34 @@
     indexPicked = {}; indexExtra = []; renderIndexTerms();
     RWPictures.reset(S);
     setMeta('Found: ' + found());
+    showLost();
     startBeat();
+  }
+
+  // Words in the Word file that did not come into the book. It stays on screen until the file
+  // is changed: a message that goes away is how a missing footnote gets printed.
+  function showLost() {
+    var box = document.getElementById('lostText'), lost = S && S.left_out;
+    var kept = document.getElementById('keptNotes'), k = S && S.kept;
+    kept.hidden = !(k && (k.footnotes || k.endnotes));
+    kept.textContent = 'Your notes will print as they are in your Word file. The Studio doesn’t check their spelling or let you edit them here, so read them through in Word.';
+    box.hidden = !lost;
+    box.textContent = '';
+    if (!lost) return;
+    var add = function (tag, text, to) {
+      var el = document.createElement(tag); el.textContent = text; (to || box).appendChild(el); return el;
+    };
+    add('b', 'Left out of your book: ' + lost.what);
+    add('p', 'The Studio can’t bring in this text yet. To keep it, type it into the paragraphs of your Word file, then change the file here.');
+    var d = document.createElement('details'), ul = document.createElement('ul');
+    add('summary', 'Show where', d);
+    lost.first.forEach(function (x) {
+      var li = add('li', '', ul);
+      add('i', x.kind.charAt(0).toUpperCase() + x.kind.slice(1), li);
+      li.appendChild(document.createTextNode(' “' + x.text + '”'));
+    });
+    if (lost.count > lost.first.length) add('li', 'and ' + (lost.count - lost.first.length) + ' more', ul);
+    d.appendChild(ul); box.appendChild(d);
   }
 
   function found() {
@@ -2671,6 +2701,9 @@
     }
     if (S.words) bits.push(S.words.toLocaleString() + ' words');
     if (S.pictures && S.pictures.length) bits.push(S.pictures.length + (S.pictures.length === 1 ? ' picture' : ' pictures'));
+    var k = S.kept || {};
+    [['footnotes', 'footnote'], ['endnotes', 'endnote'], ['list_items', 'list item'], ['quotations', 'quotation']]
+      .forEach(function (x) { if (k[x[0]]) bits.push(k[x[0]] + ' ' + x[1] + (k[x[0]] === 1 ? '' : 's')); });
     if (S.language) {
       bits.push(S.language === 'hi' ? 'Hindi' : S.language === 'ur' ? 'Urdu' : 'English');
     }
@@ -2696,6 +2729,7 @@
   window.resetUpload = function (e) {
     S = null;
     qaResetForNewManuscript();
+    showLost();
     RWPictures.reset(null);
     picker.value = '';
     if (typeof originalReset === 'function') originalReset(e);
@@ -2885,6 +2919,7 @@
         + (takes.indexOf('paperback') >= 0 && !sm.amazon_page_issue ? ' and for Amazon KDP' : '')
         + (sm.ebook_valid === true ? ', and the ebook passed its checks.' : '.')
         + (sm.amazon_page_issue ? ' ' + sm.amazon_page_issue : '')
+        + (sm.footnotes_moved_to_the_end ? ' Some footnotes were too long for the foot of a page, so in print all of them are at the end of the book.' : '')
         + (!takes.length ? ' Amazon KDP does not list this book\u2019s language, so there is no Amazon folder.'
           : takes.indexOf('paperback') < 0 ? ' For Amazon KDP there are Kindle files only: it takes no paperbacks in this language.' : '');
     } else {

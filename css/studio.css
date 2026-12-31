@@ -438,6 +438,15 @@ label.matter-content-label { display: block; }
 #coverSearchAttrib { margin-top: 8px; font-size: 13px; }
 #coverSearchAttrib a { color: var(--dark); }
 
+/* Text the engine could not bring in from a Word file */
+.lost { margin-bottom: 16px; padding: 14px 16px; border-radius: 12px; background: #FFF0C2; color: #4A2A08; }
+#keptNotes { margin: 0 0 16px; }
+.lost p { max-width: none; margin-top: 4px; color: inherit; }
+.lost summary { margin-top: 8px; font-weight: 700; cursor: pointer; }
+.lost ul { max-height: 260px; margin: 8px 0 0; padding: 0; list-style: none; overflow-y: auto; }
+.lost li { padding: 6px 0; overflow-wrap: anywhere; }
+.lost li i { font-style: normal; font-weight: 700; }
+
 /* Pictures inside the book (pictures.js) */
 .pic-note { max-width: none; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #4A2A08; }
 .pic-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
