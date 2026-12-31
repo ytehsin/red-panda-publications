@@ -15,6 +15,12 @@
     ['justify', 'Equal', 'Both lines of a couplet stretched to the same width.'],
     ['block', 'Block', 'The poem centred, with every line starting at the same place.']
   ];
+  var SIDES = ['sides', 'Side by side', 'The two lines of a couplet on one line, as Urdu ghazals are printed. A poem with lines too long for this keeps them one under the other.'];
+  var urdu = function () { return (qaSession() || {}).language === 'ur'; };
+  function aligns() {       // Urdu reads from the right
+    if (!urdu()) return ALIGN;
+    return [ALIGN[0], SIDES, ['right', 'Right', 'Every line starts at the right margin.'], ALIGN[2], ['left', 'Left', 'Every line ends at the left margin.'], ALIGN[4], ALIGN[5]];
+  }
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
   var isPoetry = function () { var s = qaSession(); return !!(s && s.form === 'poetry'); };
 
@@ -83,15 +89,15 @@
         + group('Change', choices('scope', [['couplet', 'One couplet'], ['poem', 'One poem'], ['book', 'Whole book']], scope),
             need ? '<strong>Click a couplet in the book first.</strong>'
               : scope === 'book' ? 'Replaces choices made for single poems.' : 'Poem ' + (at + 1) + ' of ' + list.length + '.')
-        + group('Text position', ALIGN.map(function (a) { return btn('align', a[0], a[1], a[1], a[0] === al, need); }).join(''), ALIGN.filter(function (a) { return a[0] === al; })[0][2])
+        + group('Text position', aligns().map(function (a) { return btn('align', a[0], a[1], a[1], a[0] === al, need); }).join(''), (aligns().filter(function (a) { return a[0] === al; })[0] || ALIGN[0])[2])
         + group('Text style', btn('bold', 1, 'Bold', '<b>B</b>', !!c.bold, need) + btn('italic', 1, 'Italic', '<i>I</i>', !!c.italic, need)
             + btn('size', -0.05, 'Smaller text', 'A−', undefined, need || size <= 0.8) + '<span class="rf-v">' + Math.round(size * 100) + '%</span>' + btn('size', 0.05, 'Larger text', 'A+', undefined, need || size >= 1.4),
             hi && c.bold && tiro ? 'Tiro has no bold, so bold text prints in Noto Serif Devanagari.' : '')
         + group('Move sideways', btn('indent', -1, 'Move left', '←', undefined, need || ind <= -10) + '<span class="rf-v">' + (ind > 0 ? '+' : '') + ind + ' mm</span>' + btn('indent', 1, 'Move right', '→', undefined, need || ind >= 10))
         + '<div class="rf-sep">For the whole book</div>'
         + group('Page border', choices('border', [['none', 'None'], ['thin', 'Thin'], ['double', 'Double'], ['lines', 'Top and bottom']], F.border), F.border !== 'none' ? 'See it on your pages in step 6, Review.' : '')
-        + group('Poem titles', choices('heading_align', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], F.heading_align))
-        + group('Numbers in poem titles', choices('heading_numbers', [['as_written', 'As in my file'], ['latin', '1 2 3'], ['devanagari', '१ २ ३'], ['hidden', 'Hide']], F.heading_numbers))
+        + group('Poem titles', choices('heading_align', urdu() ? [['left', 'Right'], ['center', 'Centre'], ['right', 'Left']] : [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], F.heading_align))
+        + group('Numbers in poem titles', choices('heading_numbers', [['as_written', 'As in my file'], ['latin', '1 2 3'], urdu() ? ['urdu', '۱ ۲ ۳'] : ['devanagari', '१ २ ३'], ['hidden', 'Hide']], F.heading_numbers))
         + '<div class="rf-g">' + btn('reset', 1, 'Back to the normal look', 'Back to the normal look', undefined, !changed()) + '</div>'
         + '</div>';
     }
@@ -99,25 +105,28 @@
     if (keep) { var el = box.querySelector(keep); if (el && !el.disabled) el.focus(); }
   }
 
-  var DEV = '०१२३४५६७८९';
+  var DEV = '०१२३४५६७८९', URD = '۰۱۲۳۴۵۶۷۸۹';
   function titleText(t) {   // mirrors poem_title() in the engine
-    var mode = F.heading_numbers, lead = /^(\d{1,4}|[०-९]{1,4})\s*[.):\-–—]\s*(?=\S)/;
+    var mode = F.heading_numbers, lead = /^(\d{1,4}|[०-९]{1,4}|[۰-۹]{1,4})\s*[.):\-–—]\s*(?=\S)/;
     if (mode === 'as_written') return t;
-    var label = t.length <= 30 && /^\S+\s*(?:[-–—:#.]\s*)?(\d{1,4}|[०-९]{1,4})\s*[.:।]?$/.exec(t);
+    var label = t.length <= 30 && /^\S+\s*(?:[-–—:#.]\s*)?(\d{1,4}|[०-९]{1,4}|[۰-۹]{1,4})\s*[.:।۔]?$/.exec(t);
     if (mode === 'hidden') return label ? t.replace(label[1], '').replace(/[\s.:।\-–—#]+$/, '') : t.replace(lead, '');
     if (!label && !lead.test(t)) return t;
-    return mode === 'latin' ? t.replace(/[०-९]/g, function (d) { return DEV.indexOf(d); }) : t.replace(/\d/g, function (d) { return DEV[d]; });
+    if (mode === 'devanagari') return t.replace(/\d/g, function (d) { return DEV[d]; });
+    t = t.replace(/[०-९]/g, function (d) { return DEV.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return URD.indexOf(d); });
+    return mode === 'urdu' ? t.replace(/\d/g, function (d) { return URD[d]; }) : t;
   }
 
   // Show the choices on the sheet. Close to print; Review shows the printed pages themselves.
   function paint() {
     var sheet = document.getElementById('pv-sheet-inner');
     if (!sheet || !isPoetry()) return;
-    var blocks = {};
+    var blocks = {}, beside = {};
     sheet.querySelectorAll('.pv-verse').forEach(function (p) {
       var s = style(p.dataset.sec, p.dataset.id), a = s.align || 'std', st = p.style;
       st.cssText = '';
-      if (a === 'left') st.marginLeft = '0';
+      if (a === 'left') { st.marginLeft = '0'; if (urdu()) st.textAlign = 'left'; }
+      if (a === 'sides') (beside[p.dataset.sec] = beside[p.dataset.sec] || []).push(p);
       if (a === 'right') { st.marginRight = '0'; st.textAlign = 'right'; }
       if (a === 'center') st.textAlign = 'center';
       if (a === 'justify') { st.textAlign = 'justify'; st.textAlignLast = 'justify'; }
@@ -129,13 +138,18 @@
       var on = sel && scope !== 'book' && (scope === 'poem' ? p.dataset.sec === sel.sec : p.dataset.id === sel.id);
       p.classList.toggle('rf-sel', !!on);
     });
+    // Side by side only if every couplet of the poem has two lines and both fit (the engine's rule).
+    Object.keys(beside).forEach(function (k) {
+      var fits = beside[k].every(function (p) { return p.innerText.replace('↺', '').trim().split('\n').length === 2 && p.offsetWidth < p.parentNode.clientWidth * .47; });
+      if (fits) beside[k].forEach(function (p) { p.style.cssText += ';display:block;column-count:2;column-gap:1.5em;orphans:1;widows:1'; });
+    });
     Object.keys(blocks).forEach(function (k) {
       var w = Math.max.apply(null, blocks[k].map(function (p) { return p.offsetWidth; }));
       blocks[k].forEach(function (p) { p.style.width = w + 'px'; });
     });
     sheet.querySelectorAll('.pv-poem-title').forEach(function (h) {
       var s = h.firstChild;
-      h.style.textAlign = F.heading_align;
+      h.style.textAlign = urdu() ? { left: 'right', right: 'left' }[F.heading_align] || F.heading_align : F.heading_align;
       if (s && s.dataset) s.textContent = titleText(s.dataset.full);
     });
   }
@@ -174,6 +188,7 @@
     paint: paint,
     get: function () { return copy(F); },
     set: function (f) { F = copy(f); refresh(); },
+    changed: changed,
     reset: function () { F = blank(); scope = 'book'; sel = null; },
     apply: function (body) { if (changed()) body.formatting = copy(F); }
   };
@@ -209,6 +224,7 @@
     var q = new URLSearchParams({ choice: c });
     if (body.title) q.set('title', body.title);
     if (body.author) q.set('author', body.author);
+    q.set('subtitle', body.subtitle || '');
     if (body.trim) q.set('trim', body.trim);
     var key = q.toString() + '|' + (coverState.stockPhotoId || '') + '|' + (coverState.imgFile || '') + '|' + (coverState.painting || '');
     if (key === coverKey && coverUrl) return;
@@ -223,11 +239,15 @@
   function put(id, html, me) { var el = $(id); if (el && me === shown) el.innerHTML = html; }
   function img(url, alt) { return url ? '<img src="' + url + '" alt="' + alt + '">' : 'This page did not load. Turn the page and back to try again.'; }
 
+  // An Urdu book opens from the right: its even pages and its cover stand on the right.
+  function rtl() { return (qaSession() || {}).language === 'ur'; }
+
   async function draw() {
     var me = shown = {}, left = spread * 2, right = left + 1;
     var last = Math.floor(pages / 2);
     $('flipperPrev').disabled = spread === 0;
     $('flipperNext').disabled = !pages || spread >= last;
+    $('bookFlipper').classList.toggle('rtl', rtl());
     if (spread === 0) put('flipperLeftContent', coverUrl ? img(coverUrl, 'Front cover') : 'Drawing your cover…', me);
     if (!pages) { put('flipperRightContent', 'Your pages appear here', me); return; }
     say((left ? 'Pages ' + left + (right <= pages ? ' and ' + right : '') : 'Cover and page 1') + ' of ' + pages);
@@ -240,6 +260,8 @@
   function notes() {
     var s = qaSession() || {}, box = $('rvNotes'), out = [], val = function (id) { return $(id) ? $(id).value.trim() : ''; };
     if (!box) return;
+    if (!val('fieldTitle')) out.push('There is no book title yet.');
+    if (!val('fieldAuthor')) out.push('There is no author name yet. It goes on the cover and the title page.');
     if (!val('fieldBlurb')) out.push('The back cover has no text, and the Amazon description will be empty.');
     if (s.public_domain_hint && !val('fieldPublicDomain')) out.push('Your file says this text is in the public domain, but the copyright page will claim it. Fill in the year it was first published.');
     box.innerHTML = out.length

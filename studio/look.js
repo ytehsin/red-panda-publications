@@ -64,19 +64,18 @@
       body = '<h3>' + POEMS[lang][1][0][0].replace(/,$/, '') + '</h3><h4>' + POEMS[lang][0] + '</h4><div class="v" style="gap:' + d[3] + 'em">'
         + POEMS[lang][1].slice(0, n).map(function (s) { return '<div>' + s[0] + '<br>' + s[1] + '</div>'; }).join('') + '</div>';
     }
-    var deva = lang === 'hi' && typeset.digits === 'devanagari';
+    var own = lang === 'hi' && typeset.digits === 'devanagari' ? '४१' : lang === 'ur' && typeset.digits !== 'latin' ? '۴۱' : '';
     var v = { '--pw': w, '--ph': h, '--mt': d[0] * px + 'px', '--mx': d[1] * px * .85 + 'px' };
     Object.keys(v).forEach(function (k) { pg.style.setProperty(k, v[k]); });
     pg.innerHTML = '<span class="dim x">' + w + ' in</span><span class="dim y">' + h + ' in</span>'
       + '<div class="t" lang="' + lang + '" dir="' + (lang === 'ur' ? 'rtl' : 'ltr') + '" style="height:' + tall + 'px;font:400 ' + fs + 'px/' + mid + ' ' + font.replace(/"/g, '') + '">' + body + '</div>'
-      + '<div class="n"' + (deva ? ' lang="hi" style="font-family:' + font + '"' : '') + '>' + (deva ? '४१' : '41') + '</div>';
+      + '<div class="n"' + (own ? ' lang="' + lang + '" style="font-family:' + font + '"' : '') + '>' + (own || '41') + '</div>';
   }
 
   // ── the author's cover, wherever a [data-cover] is on the screen ───────
   var printed = null;    // the engine's own drawing of it, once step 7 has asked
   var paper = '';        // its background colour, which is not exactly the one of the swatch
   function covers() {
-    if (pubDetails.title) $('rpBookTitle').textContent = pubDetails.title;
     var c = coverColours[coverState.colour] || coverColours.night;
     var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
     var hindi = /[ऀ-ॿ]/.test(pubDetails.title || get('rp_title'));

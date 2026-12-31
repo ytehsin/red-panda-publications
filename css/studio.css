@@ -396,6 +396,10 @@ label.matter-content-label { display: block; }
 .ctm-t.lft, .ctm-a.lft { text-align: left; }
 .ctm-t:lang(hi), .ctm-a:lang(hi) { line-height: 1.4; letter-spacing: 0; }
 .ctm-big { position: absolute; font-family: 'Cormorant Garamond', Georgia, var(--deva); line-height: .74; }
+.ctm.ur .ctm-t, .ctm.ur .ctm-a { direction: rtl; line-height: 1.1; letter-spacing: 0; overflow: visible; word-break: normal; }
+.ctm.ur .ctm-t.lft, .ctm.ur .ctm-a.lft { text-align: right; }
+.ctm.ur .ctm-t span, .ctm.ur .ctm-a span { font: 400 1.75em/1.6 var(--nasta); }
+.ctm.ur .ctm-big { left: 0; right: auto !important; bottom: 0 !important; font: 400 5em/1 var(--nasta); }
 .cover-layout-grid.drawn { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
 .drawn .cover-layout-thumb { aspect-ratio: var(--ratio, .647); }
 .cover-hint { margin: -4px 0 12px; font-size: 13px; color: var(--mute); }
@@ -447,6 +451,15 @@ label.matter-content-label { display: block; }
 .lost li { padding: 6px 0; overflow-wrap: anywhere; }
 .lost li i { font-style: normal; font-weight: 700; }
 
+/* How the file was read: poetry or prose, and its titles */
+#urduNote { margin-top: 16px; }
+.as-read { max-width: 760px; margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: var(--soft); }
+.as-read p { max-width: none; }
+.as-read summary { margin-top: 8px; font-weight: 700; cursor: pointer; }
+.as-read details p { margin-top: 6px; font-size: 13px; color: var(--mute); }
+.as-read ol { display: grid; gap: 8px; max-height: 380px; margin: 12px 0 0; padding: 3px 6px 3px 44px; list-style: decimal; overflow-y: auto; }
+.as-read li::marker { font-size: 13px; color: var(--mute); }
+
 /* Pictures inside the book (pictures.js) */
 .pic-note { max-width: none; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #4A2A08; }
 .pic-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
@@ -489,6 +502,9 @@ label.matter-content-label { display: block; }
 .cover-preview-spine { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; padding: 14px 0; writing-mode: vertical-rl; border-radius: 3px 0 0 3px; overflow: hidden; box-shadow: inset -3px 0 5px rgba(0, 0, 0, .16); }
 .cover-preview-spine span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 700; }
 .cover-preview-front { flex: 1; min-width: 0; aspect-ratio: var(--ratio, .647); overflow: hidden; border-radius: 0 3px 3px 0; }
+.cover-preview-bar.rtl { flex-direction: row-reverse; }
+.rtl .cover-preview-spine { border-radius: 3px 0 0 3px; transform: rotate(180deg); }
+.rtl .cover-preview-front { border-radius: 3px 0 0 3px; }
 .art { position: relative; flex: none; overflow: hidden; }
 .art img { width: 100%; height: 100%; object-fit: cover; }
 .view .art { width: min(100%, 250px); aspect-ratio: var(--ratio, .647); border-radius: 2px 5px 5px 2px; box-shadow: 0 24px 34px rgba(42, 13, 8, .34); }
@@ -501,6 +517,10 @@ label.matter-content-label { display: block; }
 .flipper-btn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--dark); color: #fff; transition: transform .25s var(--spring); }
 .flipper-btn:hover:not(:disabled) { transform: scale(1.1); }
 .flipper-btn:disabled { background: #CDB68E; cursor: default; }
+.book-flipper.rtl, .rtl .flipper-spread { flex-direction: row-reverse; }
+.rtl .flipper-btn svg { transform: scaleX(-1); }
+.rtl .flipper-page.left { border-radius: 0 4px 4px 0; box-shadow: inset 14px 0 18px -14px rgba(58, 18, 6, .35); }
+.rtl .flipper-page.right { border-radius: 4px 0 0 4px; box-shadow: inset -14px 0 18px -14px rgba(58, 18, 6, .35); }
 .flipper-spread { flex: 1; display: flex; max-width: min(860px, calc((100vh - 240px) * 1.3)); min-width: 0; filter: drop-shadow(0 20px 26px rgba(58, 18, 6, .3)); }
 .flipper-page { flex: 1; min-width: 0; aspect-ratio: var(--ratio, .647); background: #FFFDF6; overflow: hidden; }
 .flipper-page.left { border-radius: 4px 0 0 4px; box-shadow: inset -14px 0 18px -14px rgba(58, 18, 6, .35); }
@@ -544,6 +564,12 @@ label.matter-content-label { display: block; }
 .standing > div::after { content: ""; position: absolute; inset: 0; border-radius: 2px 4px 4px 2px; box-shadow: 0 26px 34px rgba(0, 0, 0, .42); z-index: -1; }
 .standing .art { aspect-ratio: var(--ratio, .647); border-radius: 2px 4px 4px 2px; box-shadow: inset 7px 0 8px -5px rgba(0, 0, 0, .4); }
 .is-ready .standing > div { transform: rotateY(-10deg) rotate(-2deg) scale(1.04); }
+/* An Urdu book opens from the right: its page edges show on the left. */
+.standing.rtl > div { transform: rotateY(22deg); }
+.standing.rtl > div::before { inset: 3px 100% 3px auto; transform: rotateY(-90deg); transform-origin: 100% 50%; }
+.standing.rtl > div::after { border-radius: 4px 2px 2px 4px; }
+.standing.rtl .art { border-radius: 4px 2px 2px 4px; box-shadow: inset -7px 0 8px -5px rgba(0, 0, 0, .4); }
+.is-ready .standing.rtl > div { transform: rotateY(10deg) rotate(2deg) scale(1.04); }
 .files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 20px; margin-top: 18px; }
 .file > div:first-child { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; height: 176px; border-radius: 16px; background: var(--b); overflow: hidden; }
 .file > div:first-child > * { filter: grayscale(1); opacity: .5; transform: scale(.96); transition: filter .7s, opacity .7s, transform .7s var(--spring); }
@@ -724,6 +750,7 @@ label.matter-content-label { display: block; }
   .book-flipper { position: relative; margin-inline: -6px; }
   .flipper-btn { position: absolute; top: calc(100% + 12px); width: 44px; height: 44px; z-index: 1; }
   #flipperPrev { left: 6px; } #flipperNext { right: 6px; }
+  .rtl #flipperPrev { left: auto; right: 6px; } .rtl #flipperNext { right: auto; left: 6px; }
   .flipper-nav-row { margin: 12px 56px 0; min-height: 44px; text-align: center; }
   .review-card, .qa-stat { padding: 12px 14px; }
   .files { gap: 20px 14px; }
