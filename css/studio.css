@@ -564,6 +564,12 @@ label.matter-content-label { display: block; }
 .standing > div::after { content: ""; position: absolute; inset: 0; border-radius: 2px 4px 4px 2px; box-shadow: 0 26px 34px rgba(0, 0, 0, .42); z-index: -1; }
 .standing .art { aspect-ratio: var(--ratio, .647); border-radius: 2px 4px 4px 2px; box-shadow: inset 7px 0 8px -5px rgba(0, 0, 0, .4); }
 .is-ready .standing > div { transform: rotateY(-10deg) rotate(-2deg) scale(1.04); }
+/* An Urdu book opens from the right: its page edges show on the left. */
+.standing.rtl > div { transform: rotateY(22deg); }
+.standing.rtl > div::before { inset: 3px 100% 3px auto; transform: rotateY(-90deg); transform-origin: 100% 50%; }
+.standing.rtl > div::after { border-radius: 4px 2px 2px 4px; }
+.standing.rtl .art { border-radius: 4px 2px 2px 4px; box-shadow: inset -7px 0 8px -5px rgba(0, 0, 0, .4); }
+.is-ready .standing.rtl > div { transform: rotateY(10deg) rotate(2deg) scale(1.04); }
 .files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 20px; margin-top: 18px; }
 .file > div:first-child { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; height: 176px; border-radius: 16px; background: var(--b); overflow: hidden; }
 .file > div:first-child > * { filter: grayscale(1); opacity: .5; transform: scale(.96); transition: filter .7s, opacity .7s, transform .7s var(--spring); }

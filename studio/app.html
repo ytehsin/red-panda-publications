@@ -807,7 +807,7 @@
             <article class="file" id="dl-mockup" style="--b:#F7B7C8">
               <div aria-hidden="true"><div class="angles"><div class="art extra" data-cover style="width:66px;aspect-ratio:var(--ratio,.647)"></div><div class="art" data-cover style="width:88px;aspect-ratio:var(--ratio,.647)"></div><div class="art extra" data-cover style="width:66px;aspect-ratio:var(--ratio,.647)"></div></div></div>
               <h3>3D mockups<span id="dl-mockup-status"><span class="dl-pill">Not made yet</span></span></h3>
-              <p>Six angles on a table, as JPG and transparent PNG</p>
+              <p>Six angles, standing and lying down, as JPG and transparent PNG</p>
             </article>
             <article class="file" id="dl-scenes" style="--b:#BFE3DC">
               <div aria-hidden="true"><img src="/img/site/open-book.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"><span class="example">Example</span></div>
@@ -1855,7 +1855,9 @@
     var title = (pubDetails && pubDetails.title)
       || (function () { try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch (e) { return 'Your Book Title'; } })();
 
-    if (spine) { spine.style.background = c.spine; spine.parentNode.classList.toggle('rtl', (qaSession() || {}).language === 'ur'); }
+    var fromRight = (qaSession() || {}).language === 'ur';
+    if (spine) { spine.style.background = c.spine; spine.parentNode.classList.toggle('rtl', fromRight); }
+    document.querySelector('.standing').classList.toggle('rtl', fromRight);
     if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
     if (front) {
       front.style.background = c.bg;
