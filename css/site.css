@@ -112,6 +112,7 @@ button.nl{padding:0;border:0;background:none;text-decoration:underline;text-unde
 .pt figcaption{position:absolute;inset:auto 12px 12px;display:flex}
 .pt span{padding:7px 12px;border-radius:8px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.35}
 .paused .marquee,.paused .float{animation-play-state:paused}
+@media(hover:hover){.marquee:hover{animation-play-state:paused}}
 
 /* What we publish */
 .list{--bg:#F6D34B;--fg:#3A1206}
