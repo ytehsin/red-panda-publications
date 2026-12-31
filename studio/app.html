@@ -93,7 +93,6 @@
             <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
             <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
           </div>
-          <p class="pic-note" id="urduNote" hidden>This book looks like it is in Urdu. Urdu books are not ready in the Studio yet, so please don’t print or sell one made here.</p>
           <div class="as-read" id="asRead" hidden>
             <p id="formLine"></p>
             <details id="titleBox">
@@ -153,14 +152,15 @@
             </div>
           </div>
 
-          <!-- Hindi books only: page numbers as 1 2 3 or as Devanagari digits. -->
+          <!-- Hindi and Urdu books: page numbers as 1 2 3 or in the book's own digits. -->
           <div id="digitsSection" style="display:none">
             <div class="field-label">Page numbers</div>
             <div class="selector-cards" id="digitsCards">
             <button type="button" class="sel-card selected" onclick="selectCard('digitsCards',this,'digits','latin')"><span class="sel-card-title face">1 2 3</span><span class="sel-card-sub">International digits</span></button>
             <button type="button" class="sel-card" onclick="selectCard('digitsCards',this,'digits','devanagari')"><span class="sel-card-title face"><span class="deva" lang="hi">१ २ ३</span></span><span class="sel-card-sub">Devanagari digits</span></button>
+            <button type="button" class="sel-card" onclick="selectCard('digitsCards',this,'digits','urdu')" hidden><span class="sel-card-title face"><span class="nasta" lang="ur" dir="rtl">۱ ۲ ۳</span></span><span class="sel-card-sub">Urdu digits</span></button>
             </div>
-            <p class="field-hint">This sets the page numbers only. Numbers your file already has in its poem titles (like “ग़ज़ल १”) stay as you typed them; to change or hide them, use Format in “Open full book” (step 3 or 6).</p>
+            <p class="field-hint">This sets the page numbers only. Numbers your file already has in its poem titles (like <span id="digitsLike">“ग़ज़ल १”</span>) stay as you typed them; to change or hide them, use Format in “Open full book” (step 3 or 6).</p>
           </div>
 
           <div class="field-row">
@@ -852,7 +852,7 @@
   var tips = {
     1: "A .docx works best. The engine reads the file itself - title, author, chapters and language - and tells you what it found.",
     2: "5.5 x 8.5\" (demy octavo) is the Indian trade standard, and what Rekhta print their poetry at. Page size changes the page count and the spine width. Pictures in a Word file come in with it, and you can add more here.",
-    3: "The report comes from your own manuscript: spelling (English and Hindi), common grammar slips, punctuation, repeated words and anything the print fonts cannot set. Identical findings are grouped, so one decision covers every place it occurs.",
+    3: "The report comes from your own manuscript: spelling (English and Hindi, and common slips in Urdu), common grammar slips, punctuation, repeated words and anything the print fonts cannot set. Identical findings are grouped, so one decision covers every place it occurs.",
     4: "An ISBN is optional here. Amazon KDP gives paperbacks a free one, and Kindle ebooks need none. If you have your own, we check it and draw the barcode.",
     5: "Cover is built after publishing details so the spine and barcode are ready. Spine width is calculated from the real page count.",
     6: "Check the opening pages carefully. Shops such as Amazon show readers a sample of the book before they buy.",
@@ -1077,7 +1077,7 @@
       var found = (sess && sess.proofreading && sess.proofreading.items) ? sess.proofreading.items.length : 0;
       var auto  = (sess && sess.proofreading && sess.proofreading.auto_applied) || 0;
       var sub = (sess && sess.language === 'ur')
-        ? 'Punctuation, hidden characters and anything the print fonts cannot set. Urdu spelling is not checked yet.'
+        ? 'Punctuation, hidden characters, Arabic letters typed in place of Urdu ones, and common spelling slips.'
         : 'Spelling, common grammar slips, punctuation, hidden characters and anything the print fonts cannot set.';
       if (auto) sub += ' ' + auto + ' safe fix' + (auto !== 1 ? 'es were' : ' was') + ' already applied.';
       sub += found ? ' ' + found + ' finding' + (found !== 1 ? 's' : '') + ' need your decision.'
@@ -1385,6 +1385,17 @@
     el.classList.add('selected');
     typeset[key] = val;
     if (window.RWLook) RWLook.page();
+  }
+
+  // The digits of the book's own script, beside 1 2 3. An Urdu book starts with its own.
+  function ownDigits(own) {
+    if (typeset.digits !== 'latin' && typeset.digits !== own) typeset.digits = own === 'urdu' ? own : 'latin';
+    document.querySelectorAll('#digitsCards .sel-card').forEach(function (c) {
+      var is = c.getAttribute('onclick').split("'")[5];
+      c.hidden = is !== 'latin' && is !== own;
+      c.classList.toggle('selected', is === typeset.digits);
+    });
+    document.getElementById('digitsLike').textContent = own === 'urdu' ? '“غزل ۱”' : '“ग़ज़ल १”';
   }
 
   function selectFont(el, name) {
@@ -1761,7 +1772,7 @@
     if (RWPaintings.is(layoutKey)) return RWPaintings.art(layoutKey, title, author, img === null);
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (m) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); };
-    var T = esc(title), A = esc(author);
+    var T = '<span>' + esc(title) + '</span>', A = '<span>' + esc(author) + '</span>';
     var pic = function (style) { return img
       ? '<div class="ctm-img" style="' + style + 'background-image:url(\'' + img + '\')"></div>' : ''; };
     var flat = function (style, colour) {
@@ -1821,7 +1832,7 @@
       }
     };
     var fn = build[layoutKey];
-    return fn ? '<div class="ctm">' + fn() + '</div>' : '';
+    return fn ? '<div class="ctm' + (/[\u0600-\u06FF]/.test(title) ? ' ur' : '') + '">' + fn() + '</div>' : '';
   }
 
   function paintLayoutThumbs(img) {
@@ -1844,7 +1855,7 @@
     var title = (pubDetails && pubDetails.title)
       || (function () { try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch (e) { return 'Your Book Title'; } })();
 
-    if (spine) { spine.style.background = c.spine; }
+    if (spine) { spine.style.background = c.spine; spine.parentNode.classList.toggle('rtl', (qaSession() || {}).language === 'ur'); }
     if (stitle) { stitle.textContent = title; stitle.style.color = c.sub; }
     if (front) {
       front.style.background = c.bg;
@@ -2000,9 +2011,10 @@
         }
       }
 
-      // Page numbers in Devanagari digits: offered for Hindi books only.
+      // Page numbers in the book's own digits: Hindi and Urdu. An Urdu book starts with Urdu ones.
       var digitsSection = document.getElementById('digitsSection');
-      if (digitsSection) digitsSection.style.display = isHindi ? '' : 'none';
+      if (digitsSection) digitsSection.style.display = isHindi || isUrdu ? '' : 'none';
+      if (isHindi || isUrdu) ownDigits(isUrdu ? 'urdu' : 'devanagari');
 
       // Density card descriptions: adapt sher → line/chapter language
       var densityCards = document.querySelectorAll('#densityCards .sel-card');
@@ -2033,7 +2045,7 @@
       var qaSub = document.getElementById('qa-panel-sub');
       if (qaSub) {
         qaSub.textContent = isUrdu
-          ? 'Punctuation, hidden characters and a content check, in one report. Urdu spelling is not checked yet.'
+          ? 'Punctuation, Arabic letters typed in place of Urdu ones, common spelling slips and a content check, in one report.'
           : 'Spelling, punctuation, hidden characters and a content check, in one report.';
       }
 
@@ -2719,7 +2731,6 @@
   var titleEdits = {};     // {section id: the author's own title}
   function showAsRead() {
     var $ = function (id) { return document.getElementById(id); };
-    $('urduNote').hidden = !(S && S.language === 'ur');
     var secs = S && S.sections;       // an older engine sends none
     $('asRead').hidden = !secs;
     if (!secs) return;
@@ -3247,7 +3258,7 @@
       body.density = t.density;
     }
     var digits = document.getElementById('digitsSection');
-    if (digits && digits.style.display !== 'none' && (t.digits === 'latin' || t.digits === 'devanagari')) {
+    if (digits && digits.style.display !== 'none' && ['latin', 'devanagari', 'urdu'].indexOf(t.digits) >= 0) {
       body.page_digits = t.digits;
     }
   }
