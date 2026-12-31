@@ -2,7 +2,7 @@
 {
   "path": "/red-panda-studio/",
   "title": "{{studio}}: make your own book in Hindi, Urdu or English",
-  "description": "Turn your manuscript into a finished book, ready to print and sell. Typesetting, proofreading, cover and printer files in English, Hindi and Urdu, with Amazon files where Amazon takes the language. From ₹4,999 per book, plus GST.",
+  "description": "Turn your manuscript into a finished book, ready to print and sell. Typesetting, proofreading, cover and printer files in English, Hindi and Urdu, with Amazon files where Amazon takes the language. {{#launchOffer}}₹999 per book for the first 100 users, plus GST.{{/launchOffer}}{{^launchOffer}}₹4,999 per book, plus GST.{{/launchOffer}}",
   "credit": "The photo of a book in two hands was made with Canva’s AI.",
   "scripts": [
     "/js/site.js"
@@ -16,9 +16,11 @@
       <div class="wide stack">
         <h1>{{studio}}</h1>
         <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. Here is everything it does, step by step.</p>
-        <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
-        {{^studioOpen}}<p class="also"><b>Opens on {{opens}}</b></p>
-        {{/studioOpen}}<p class="also"><a href="#access">Upgraded plan, ₹9,999</a>: ask us first</p>
+        <p class="price">{{#launchOffer}}<strong>₹999</strong><span>per book, plus GST, for the first 100 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
+        {{#launchOffer}}<p class="also">After that, ₹4,999 per book, plus GST.</p>
+        {{/launchOffer}}{{#studioOpen}}<p class="also"><b>Now in beta.</b> We are still improving it. If something goes wrong, <a href="/contact/">write to us</a>.</p>
+        {{/studioOpen}}{{^studioOpen}}<p class="also"><b>Opens on {{opens}}</b></p>
+        {{/studioOpen}}<p class="also"><a href="#access">Upgraded plan, with AI tools</a>: coming soon</p>
         <div class="row">
 {{#studioOpen}}          <a class="bt" href="/studio/">Open the Studio</a>
           <a class="bt line" href="#access">Get access</a>
@@ -36,7 +38,7 @@
           <a class="nl" href="#step7">7. Download</a>
         </nav>
       </div>
-      <div class="arch"><img src="/img/site/book-in-hands.webp" alt="Hands holding Letters to a Peacock, a sample book" width="1000" height="1250"></div>
+      <div><div class="arch"><img src="/img/site/book-in-hands.webp" alt="Hands holding Letters to a Peacock, a sample book" width="1000" height="1250"></div><p class="small" style="margin-top:10px;text-align:center">Sample book</p></div>
     </div>
   </section>
 </div>
@@ -111,8 +113,8 @@
     <div>
       <div class="num" aria-hidden="true">5</div>
       <h2 data-in="0">Cover</h2>
-      <p class="lead">Pick a layout and one of six colour sets, then add your own picture or a free photo. You get the front, spine and back as one piece.</p>
-      <ul class="dots"><li>The spine is sized from your page count and paper</li><li>Your back cover text goes in for you</li></ul>
+      <p class="lead">Pick a layout and one of six colour sets, then add your own picture, a free photo or a museum painting. You get the front, spine and back as one piece.</p>
+      <ul class="dots"><li>22 paintings from the Smithsonian’s National Museum of Asian Art</li><li>The spine is sized from your page count and paper</li><li>Your back cover text goes in for you</li></ul>
     </div>
     <div class="demo" data-in="100"><div class="fan" role="img" aria-label="Three covers in different layouts and colours, made in the Studio"><img src="/img/site/studio-cover-1.webp" alt="" width="400" height="621" loading="lazy"><img src="/img/site/studio-cover-2.webp" alt="" width="400" height="621" loading="lazy"><img src="/img/site/studio-cover-3.webp" alt="" width="400" height="621" loading="lazy"></div></div>
   </div>
@@ -155,7 +157,8 @@
       <div><h3>Does it check Urdu spelling?</h3><p>Not yet. Spelling is checked in English and Hindi, so read an Urdu book through yourself.</p></div>
       <div><h3>Which files can I upload?</h3><p>Word (.docx) up to 40 MB with its pictures, or plain text or EPUB up to 10 MB. It can’t read a PDF, so save your book as one of these first.</p></div>
       <div><h3>How long can my book be?</h3><p>Up to 50,000 words. The Studio refuses anything longer, so check your word count before you pay.</p></div>
-      <div><h3>What can’t it do yet?</h3><p>Footnotes, hardcover covers, and languages other than English, Hindi and Urdu. If your book needs one of these, write to us before you pay.</p></div>
+      <div><h3>Does it keep footnotes?</h3><p>Yes, footnotes and endnotes from a Word file. The Studio doesn’t check their spelling or let you edit them, so read them through in Word first.</p></div>
+      <div><h3>What can’t it do yet?</h3><p>Tables, hardcover covers, and languages other than English, Hindi and Urdu. If your book needs one of these, write to us before you pay.</p></div>
     </div>
   </div>
 </section>
@@ -166,16 +169,16 @@
     <div class="plans">
       <article class="plan" data-in="0">
         <h3>Standard</h3>
-        <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
-        <ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, or a free photo</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
+        <p class="price">{{#launchOffer}}<strong>₹999</strong><span>per book, plus GST, for the first 100 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
+        {{#launchOffer}}<p class="note">After that, ₹4,999 per book, plus GST.</p>
+        {{/launchOffer}}<ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, a free photo or a museum painting</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
         {{#studioOpen}}<a class="bt dark" href="mailto:{{email}}?subject=Studio%20access%3A%20Standard%20plan">Get Standard</a>{{/studioOpen}}{{^studioOpen}}<a class="bt dark" data-count="Waiting list" href="mailto:{{email}}?subject=Studio%20waiting%20list%3A%20Standard&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>{{/studioOpen}}
       </article>
       <article class="plan up" data-in="100">
-        <h3>Upgraded</h3>
+        <h3>Upgraded, with AI tools</h3>
+        <p class="note">Coming soon</p>
         <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
-        <ul class="ticks"><li>Everything in Standard</li><li>AI proofreading and AI cover pictures, once they are ready</li></ul>
-        <p class="note">The AI tools are not switched on yet. Ask us first, and pay nothing until they are ready for your book.</p>
-        <a class="bt dark" href="mailto:{{email}}?subject=Question%20about%20the%20Upgraded%20plan">Ask about Upgraded</a>
+        <ul class="ticks"><li>Everything in Standard</li><li>AI proofreading</li><li>AI cover pictures</li></ul>
       </article>
     </div>
     <div class="ask after">

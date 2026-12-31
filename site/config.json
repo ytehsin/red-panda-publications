@@ -8,7 +8,8 @@
   "owner": "Al Tech Solutions",
   "address": "C1, Okhla Vihar,<br>New Delhi 110025",
   "whatsapp": "",
-  "studioOpen": false,
+  "studioOpen": true,
+  "launchOffer": true,
   "opens": "7 February 2027",
   "opensHi": "7 फ़रवरी 2027",
   "visitorCounter": false

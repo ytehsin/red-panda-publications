@@ -39,6 +39,7 @@ what it writes. `site/config.json` holds what changes in many places at once:
   `llms.txt`, `robots.txt`, `favicon.svg` and some pictures in `img/site/` (sample covers, `studio-typeset.webp`)
   carry the name too and are changed by hand.
 - `studioOpen`: `false` shows the waiting list and the opening date, `true` shows the buying buttons.
+- `launchOffer`: `true` shows ₹999 for the first 100 users and ₹4,999 after that. Set it to `false` once 100 have paid.
 - `whatsapp`: the number with country code, digits only. Empty hides it.
 - `visitorCounter`: set to `true` with the ID in `js/counter.js`, so the privacy page mentions it.
 
@@ -63,7 +64,8 @@ from `tools/tailwind/*.config.js`. After changing classes in one of them, run
 
 ## Sample books
 
-The books in `js/sample-books.js` are placeholders. When the first real books are out, empty that
+The books in `js/sample-books.js` are placeholders, except the first, which is our own book marked "Coming soon".
+Remove that line when the book is published from the Studio. When the first real books are out, empty that
 list. The old samples still in `showroom-data.js` are skipped by the showroom (`OLD_SAMPLES` in
 `js/site.js`); every other published book in that file is shown,
 first in the showroom and first on the homepage shelf. The book ticked "homepage" in the admin

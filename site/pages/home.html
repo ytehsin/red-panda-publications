@@ -101,22 +101,23 @@
       <h2>Make your own book with {{studio}}</h2>
       <p class="lead">Our tool turns your manuscript into a finished book, ready to print and sell. It works in your browser, for prose and poetry in English, Hindi and Urdu.</p>
       <p class="lead"><b>Seven steps:</b> upload, typeset, proof, publishing details, cover, review and download.</p>
-      {{^studioOpen}}<p class="lead"><b>Opens on {{opens}}.</b> Join the waiting list and we will write to you that day.</p>
+      {{#studioOpen}}<p class="lead"><b>Now in beta.</b> You can use it today, and we are still improving it.</p>
+      {{/studioOpen}}{{^studioOpen}}<p class="lead"><b>Opens on {{opens}}.</b> Join the waiting list and we will write to you that day.</p>
       {{/studioOpen}}<div class="row"><a class="bt" href="/red-panda-studio/">See everything it does</a></div>
     </div>
     <div class="plans" id="plans">
       <article class="plan" data-in="0">
         <h3>Standard</h3>
-        <p class="price"><strong>₹4,999</strong><span><span class="vh">Regular price </span><s>₹5,799</s> per book, plus GST</span></p>
-        <ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, or a free photo</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
+        <p class="price">{{#launchOffer}}<strong>₹999</strong><span>per book, plus GST, for the first 100 users</span>{{/launchOffer}}{{^launchOffer}}<strong>₹4,999</strong><span>per book, plus GST</span>{{/launchOffer}}</p>
+        {{#launchOffer}}<p class="note">After that, ₹4,999 per book, plus GST.</p>
+        {{/launchOffer}}<ul class="ticks"><li>All seven steps, from manuscript to finished book</li><li>Spelling and punctuation check</li><li>Your own cover picture, a free photo or a museum painting</li><li>Files for your printer, and for Amazon in English and Hindi</li><li>Mockups and social pictures</li></ul>
         {{#studioOpen}}<a class="bt dark" href="mailto:{{email}}?subject=Studio%20access%3A%20Standard%20plan">Get Standard</a>{{/studioOpen}}{{^studioOpen}}<a class="bt dark" data-count="Waiting list" href="mailto:{{email}}?subject=Studio%20waiting%20list%3A%20Standard&amp;body=My%20name%3A%0AMy%20city%3A%0ALanguage%20of%20the%20book%3A%0AProse%20or%20poetry%3A%0AAbout%20how%20many%20words%3A%0A">Join the waiting list</a>{{/studioOpen}}
       </article>
       <article class="plan up" data-in="100">
-        <h3>Upgraded</h3>
+        <h3>Upgraded, with AI tools</h3>
+        <p class="note">Coming soon</p>
         <p class="price"><strong>₹9,999</strong><span>per book, plus GST</span></p>
-        <ul class="ticks"><li>Everything in Standard</li><li>AI proofreading and AI cover pictures, once they are ready</li></ul>
-        <p class="note">The AI tools are not switched on yet. Ask us first, and pay nothing until they are ready for your book.</p>
-        <a class="bt dark" href="mailto:{{email}}?subject=Question%20about%20the%20Upgraded%20plan">Ask about Upgraded</a>
+        <ul class="ticks"><li>Everything in Standard</li><li>AI proofreading</li><li>AI cover pictures</li></ul>
       </article>
     </div>
   </div>
@@ -129,7 +130,7 @@
       <li class="card red" data-in="0"><h3>Manuscript submissions</h3><div><p>Send us your book at any time. Our reading window is open all year.</p></div></li>
       <li class="card purple" data-in="90"><h3>Editing and proofreading</h3><div><p>Editors who are experts in your subject edit and proofread your book, in all Indian languages.</p></div></li>
       <li class="card yellow" data-in="180"><h3>AI-generated content</h3><div><p>Tell us what you need and we create it for you, using premium AI models.</p></div></li>
-      <li class="card green" data-in="0"><h3>Printing and selling</h3><div><p>We publish your book and list it on Amazon.</p></div></li>
+      <li class="card green" data-in="0"><h3>Printing and selling</h3><div><p>We publish your book under our own name, and list it for sale on Amazon ourselves.</p></div></li>
       <li class="card pink" data-in="90"><h3>{{studio}}</h3><div><p>Our own book-making tool, for authors who want to make the whole book themselves.</p></div></li>
       <li class="card navy" data-in="180"><h3>AI-assisted translation</h3><div><div class="tag">In development</div><p>Whole books carried from one language to another, then sent straight to the Studio.</p></div></li>
     </ul>
