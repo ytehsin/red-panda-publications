@@ -5,15 +5,15 @@
 // version and a SHA-256 fingerprint of this text, and users who signed an older version are
 // asked to sign again. Fill the [bracketed] details in DETAILS before going live.
 (function () {
-  var VERSION = '1.0 (29 November 2026)';
+  var VERSION = '1.1 (31 December 2026)';
 
   var DETAILS = {
     publisher: 'Red Panda Publications',
-    legalForm: '[legal form — e.g. a sole proprietorship of Mr/Ms ____, a partnership, an LLP, or a private limited company, with CIN/LLPIN/GSTIN if any]',
-    address: '[registered / principal office address], New Delhi, India',
-    contactEmail: '[legal or contact email, e.g. legal@redpandapublications.com]',
-    grievanceName: '[name of the Grievance Officer / contact person for personal data]',
-    grievanceEmail: '[grievance email]',
+    legalForm: 'the trade name used by Yassir Aarafath, sole proprietor of AL TECH SOLUTIONS (GSTIN 07BUEPA0447A1ZG)',
+    address: 'C1, Okhla Vihar, New Delhi 110025, India',
+    contactEmail: 'altechsolution.official@gmail.com',
+    grievanceName: 'Yassir Aarafath, Grievance Officer,',
+    grievanceEmail: 'altechsolution.official@gmail.com',
     website: 'https://redpandapublications.com'
   };
 
