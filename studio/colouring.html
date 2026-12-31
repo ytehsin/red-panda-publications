@@ -68,6 +68,22 @@
   .pics .pg img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .pics button:hover .pg { transform: translateY(-3px); }
   .pics span { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+  .pics .credit { font-size: 10px; color: var(--mute); margin-top: 2px; }
+  .pics .pg.wide img { object-fit: cover; }
+  .free-bar, .words-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .free-bar input, .words-bar input, .free-bar select { flex: 1 1 120px; min-width: 0; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; }
+  .free-bar button, .words-bar button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--dark); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+  .cover-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+  .cover-styles button { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 4px; font: inherit; font-size: 11px; line-height: 1.25; cursor: pointer; color: var(--ink-2); }
+  .cover-styles button.on { border-color: var(--dark); background: var(--soft); }
+  .cover-styles button:disabled { opacity: .35; cursor: not-allowed; }
+  .cover-styles svg { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+  .cart-half { position: relative; width: 100%; height: 100%; }
+  .cart-half img { position: absolute; inset: 0; }
+  .cart-half img + img { clip-path: inset(0 50% 0 0); }
+  .cart-grid { display: grid; width: 100%; height: 100%; padding: 5%; box-sizing: border-box; gap: 2%; }
+  .cart-grid img { width: 100% !important; height: 100% !important; min-height: 0; padding: 0 !important; object-fit: contain; }
+  .cart-grid.g9 img:nth-child(odd) { transform: rotate(-4deg); } .cart-grid.g9 img:nth-child(even) { transform: rotate(4deg); }
   .pics .upload .pg { border: 2px dashed var(--line); box-shadow: none; font-size: 34px; color: var(--mute); }
   .stage-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 24px 18px; background: radial-gradient(ellipse at 50% 40%, #F6EEDD 0%, #EADFC8 70%); min-width: 0; }
 
@@ -205,6 +221,7 @@
       <div class="actions" id="actions">
         <button type="button" data-a="swap">↻ Another picture</button>
         <button type="button" data-a="border">▢ Change border</button>
+        <button type="button" data-a="style">✎ Page style</button>
         <button type="button" data-a="remove">Remove</button>
       </div>
       <p class="hint" id="hint" role="status"></p>
@@ -230,6 +247,8 @@
           <label class="f">Publisher (leave empty if self-published)<input type="text" id="publisher" maxlength="120"></label>
         </div>
       </details>
+      <div class="field-label">Cover picture</div>
+      <div class="cover-styles" id="cstyles"></div>
       <div class="field-label">Colour</div>
       <div class="swatches" id="sw"></div>
       <div class="ready-line" id="ready"></div>
@@ -256,11 +275,7 @@
 <aside class="drawer" id="drawer" aria-label="Book settings">
   <h2>Book settings</h2>
   <h3>Pages</h3>
-  <div class="radio" id="rLayout">
-    <label><input type="radio" name="layout" value="both"> <span><b>Picture + own drawing</b><small>A picture on the left, a border to draw in on the right</small></span></label>
-    <label><input type="radio" name="layout" value="pictures"> <span><b>Pictures to colour</b><small>A drawing on every page</small></span></label>
-    <label><input type="radio" name="layout" value="borders"> <span><b>Borders to draw in</b><small>A frame on every page, empty inside</small></span></label>
-  </div>
+  <div class="radio" id="rLayout"></div>
   <h3>Colouring with</h3>
   <div class="radio" id="rTool"></div>
   <h3>Who will colour it</h3>
@@ -282,15 +297,42 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PAL = { ochre: ['#F1B42F', '#1C1C1C'], sage: ['#C8D9C9', '#1E3A2A'], blush: ['#FCDBD2', '#7A1530'], ultramarine: ['#0D4799', '#FFFFFF'], vermilion: ['#F0542C', '#111111'], plum: ['#55274D', '#FCE47B'], paper: ['#FAF5E9', '#1B1B1B'], concrete: ['#D5D6D5', '#111111'] };
 const HOLY = ['kaaba', 'nabawi', 'dome_of_rock', 'arafat'], FEST = ['iftar', 'eid_gifts', 'eid_coffee', 'eid_night', 'lanterns'];
+// What the book is about: the first question. Each subject fills the book from these sources.
 const SUBJECTS = [
-  ['islamic', 'Islamic art', 'Masjids, lamps and lanterns'],
-  ['holy', 'Holy sites', 'The Kaaba, Madinah, Al-Quds'],
-  ['festivals', 'Ramadan and Eid', 'Lanterns, iftar, gifts'],
-  ['animals', 'Animals', 'One big animal a page'],
-  ['scenes', 'Scenes', 'Garden, sea, space, farm'],
-  ['borders', 'Draw your own', 'Pretty borders, empty inside'],
+  ['islamic', 'Islamic art', 'Masjids, lamps and lanterns', ['islamic']],
+  ['festivals', 'Ramadan and Eid', 'Lanterns, iftar, gifts', ['festivals', 'c:ramadan_eid']],
+  ['animals', 'Animals', 'Farm, wild, birds, sea and bugs', ['c:farm_pets', 'c:wild', 'c:birds', 'c:sea_life', 'c:bugs']],
+  ['food', 'Fruits and food', 'Fruits, vegetables and treats', ['c:fruits', 'c:vegetables', 'c:treats']],
+  ['english', 'English letters', 'A to Z, a picture for each', ['c:english']],
+  ['hindi', 'Hindi letters', 'Swar and vyanjan, big and bold', ['c:hindi_vowels', 'c:hindi_consonants']],
+  ['numbers', 'Numbers and shapes', 'Count 1 to 10, learn shapes', ['c:numbers', 'c:shapes']],
+  ['things', 'Vehicles and things', 'Cars, toys, flowers, weather', ['c:vehicles', 'c:toys', 'c:flowers', 'c:nature', 'c:home']],
+  ['scenes', 'Scenes', 'Garden, sea, space, farm', ['scenes']],
+  ['holy', 'Holy sites', 'The Kaaba, Madinah, Al-Quds', ['holy', 'c:masjid_prayer']],
+  ['mandalas', 'Mandalas', 'Calm patterns for grown-ups', ['mandalas', 'patterns']],
+  ['borders', 'Draw your own', 'Pretty borders, empty inside', ['borders']],
 ];
-const SOURCES = { islamic: 'Islamic art', holy: 'Holy sites', festivals: 'Ramadan and Eid', islamic_simple: 'Islamic pictures (simple)', animals: 'Animals', fruits: 'Fruits and vegetables', scenes: 'Scenes', letters: 'Arabic letters', mandalas: 'Mandalas', patterns: 'Patterns', borders: 'Borders to draw in', photos: 'Your photos' };
+// Picture sources not in the engine's categories
+const SOURCES = { islamic: 'Islamic art: full pages', holy: 'Holy sites', festivals: 'Ramadan and Eid: full pages', scenes: 'Scenes', mandalas: 'Mandalas', patterns: 'Patterns', borders: 'Borders to draw in', words: 'Your own words', photos: 'Your photos', free: 'Free pictures (public domain)' };
+// The kind of book: the fourth question, and Book settings. mode: what each page becomes.
+const LAYOUTS = [
+  ['both', 'Picture + own drawing', 'A picture to colour, facing a border to draw in', 'outline'],
+  ['guide', 'Picture + colour guide', 'A coloured-in copy faces each picture, to follow', 'outline'],
+  ['pictures', 'Pictures to colour', 'A drawing on every page', 'outline'],
+  ['numbers', 'Colour by number', 'Numbered shapes with a colour key', 'numbers'],
+  ['dots', 'Dot to dot', 'Join the dots, then colour', 'dots'],
+  ['trace', 'Tracing', 'Dotted lines to go over, then colour', 'trace'],
+  ['mirror', 'Finish the other half', 'Half a picture: draw the other half', 'mirror'],
+  ['borders', 'Borders to draw in', 'A frame on every page, empty inside', 'outline'],
+];
+const STYLE_NAMES = { outline: 'To colour', painted: 'Coloured in', numbers: 'Colour by number', dots: 'Dot to dot', trace: 'Tracing', mirror: 'Finish the other half' };
+const COVER_STYLES = [
+  ['classic', 'Outline', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#fff" stroke="#222" stroke-width="2"/>'],
+  ['half', 'Half coloured', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><path d="M30 17a13 13 0 0 0 0 26z" fill="#F7931E"/><circle cx="30" cy="30" r="13" fill="none" stroke="#222" stroke-width="2"/>'],
+  ['colour', 'Coloured', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#F7931E" stroke="#222" stroke-width="2"/>'],
+  ['grid', 'Four pictures', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="21" cy="21" r="7" fill="#E63946"/><circle cx="39" cy="21" r="7" fill="#2A9D8F"/><circle cx="21" cy="39" r="7" fill="#F4C430"/><circle cx="39" cy="39" r="7" fill="#7B5CD6"/>'],
+  ['stickers', 'Stickers', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/>' + [0, 1, 2].map(r => [0, 1, 2].map(c => `<circle cx="${18 + c * 12}" cy="${18 + r * 12}" r="4.2" fill="${['#E63946', '#2A9D8F', '#F4C430', '#7B5CD6', '#F7931E', '#3A86FF', '#8AC926', '#FF70A6', '#6A4C93'][r * 3 + c]}"/>`).join('')).join('')],
+];
 const AGES = [['Little ones', 'Age 2 to 4, the boldest lines', '2–4', 'kids', '2-4'], ['Kids', 'Age 5 to 8', '5–8', 'kids', '5-8'], ['Older kids', 'Age 9 to 12, finer lines', '9–12', 'adults', '9-12'], ['Grown-ups', 'Fine lines and detail', '13+', 'adults', 'adult']];
 const TOOLS = [
   ['crayons', 'Crayons', 'Thick lines and fewer tiny details, printed on both sides', '<path d="M8 32 26 14l5 5-18 18H8z"/><path d="M26 14l3-7 5 5-8 2"/>'],
@@ -301,7 +343,8 @@ const TOOLS = [
 
 let PASS = RPAccess.pass();
 let C = null, CAT = null, maxPhotos = 30;
-const st = { subject: 'islamic', filled: null, age: 1, tool: 'pens', layout: 'both', trim: '8.5x11', colours: 'ochre', cover: null, uid: 0 };
+const st = { subject: 'islamic', filled: null, age: 1, tool: 'pens', layout: 'both', trim: '8.5x11', colours: 'ochre', cover: null, coverStyle: 'classic', uid: 0 };
+let aside = [];     // pages a colour guide or "other half" book can't use, kept for other kinds
 let pages = [];     // the pictures (layouts "both" and "pictures")
 let borders = [];   // the pages of a "borders to draw in" book
 let q = 0, at = 0, side = 0, stage = 0, downloaded = false;
@@ -314,7 +357,38 @@ const mk = (o) => Object.assign({ uid: ++st.uid }, o);
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const frameIds = () => (CAT ? CAT.frames.map(f => f.id) : ['frame_arch']);
 const nextFrame = (id, d = 1) => { const f = frameIds(); return f[(f.indexOf(id) + d + f.length) % f.length]; };
-const maxItems = () => st.layout === 'both' ? 30 : 60;
+const facing = () => st.layout === 'both' || st.layout === 'guide';
+const maxItems = () => facing() ? 30 : 60;
+
+// ── Page styles: which variations a page can take ─────────────────────────────
+const PAINTABLE = ['object', 'letter', 'abc', 'hindi', 'count', 'words'];
+const paintable = (p) => PAINTABLE.includes(p.kind) && p.book !== 'islamic_art';
+function catOf(p) {
+  if (!CAT || !CAT.categories) return null;
+  if (p.kind === 'object') return CAT.categories.find(c => c.kind === 'object' && c.items.some(i => i.book === p.book && i.item === p.item)) || null;
+  if (p.kind === 'hindi') return CAT.categories.find(c => c.kind === 'hindi' && c.items.some(i => i.seed === p.seed)) || null;
+  return CAT.categories.find(c => c.kind === p.kind) || null;
+}
+const isMirror = (p) => { const c = p.kind === 'object' && catOf(p); return !!(c && c.items.some(i => i.book === p.book && i.item === p.item && i.mirror)); };
+function modesOf(p) {
+  if (!paintable(p)) return [];
+  if (p.kind === 'words') return ['painted', 'trace'];
+  const c = catOf(p), m = c ? c.modes.slice() : ['painted', 'trace'];
+  if (isMirror(p)) m.push('mirror');
+  return m;
+}
+const supports = (p, m) => m === 'outline' || modesOf(p).includes(m);
+const layoutMode = () => (LAYOUTS.find(l => l[0] === st.layout) || LAYOUTS[0])[3];
+const defaultMode = (p) => supports(p, layoutMode()) ? layoutMode() : 'outline';
+const fitsLayout = (p) => st.layout === 'guide' ? paintable(p) && supports(p, 'painted') : st.layout === 'mirror' ? isMirror(p) : true;
+// Book kind changed: every page takes the kind's style; pages it can't use wait aside.
+function applyLayout() {
+  if (st.layout === 'borders') return;
+  const all = pages.concat(aside);
+  pages = all.filter(fitsLayout); aside = all.filter(p => !fitsLayout(p));
+  pages.forEach(p => { p.mode = defaultMode(p); });
+  if (aside.length) say(`${aside.length} page${aside.length > 1 ? 's' : ''} can't be used in this kind of book, so ${aside.length > 1 ? 'they are' : 'it is'} kept aside. Choose another kind in Book settings to bring ${aside.length > 1 ? 'them' : 'it'} back.`, 'ok');
+}
 
 // ── Talking to the engine ───────────────────────────────────────────────────
 function setPass(p, code) { PASS = p; if (p) RPAccess.store(p, code); else RPAccess.clear(); }
@@ -349,6 +423,7 @@ async function begin() {
     const d = await (await call('/api/colouring', { method: 'POST' })).json();
     C = d.id; maxPhotos = d.max_photos;
     CAT = await (await call('/api/colouring/catalogue')).json();
+    try { CAT.free_sources = (await (await call('/api/colouring/free-sources')).json()).sources; } catch (e) { CAT.free_sources = []; }
     restore();
     q = 0; ask(); go(st.filled ? 2 : 1);
   } catch (e) { if (PASS) $('wake-msg').textContent = e.message; }
@@ -383,6 +458,7 @@ function recover() {
       let nid = null;
       try {
         if (src && src.file) { const fd = new FormData(); fd.append('file', src.file); nid = (await (await call(`/api/colouring/${C}/photos`, { method: 'POST', body: fd }, true)).json()).id; }
+        else if (src && src.free) nid = (await (await call(`/api/colouring/${C}/photos/free`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: src.free }) }, true)).json()).id;
       } catch (e) {}
       if (!nid) { pages = pages.filter(p => p.photo !== pid); continue; }
       alias[pid] = nid; photoSrc[nid] = src; drawn[nid] = {}; failed[nid] = {};
@@ -408,8 +484,18 @@ window.addEventListener('beforeunload', (e) => { if (pages.some(p => p.kind === 
 
 // ── Pictures ────────────────────────────────────────────────────────────────
 function library(src) {
+  const all = libraryAll(src);
+  return st.layout === 'guide' || st.layout === 'mirror' ? all.filter(x => fitsLayout(x.p)) : all;
+}
+function libraryAll(src) {
   if (!CAT) return [];
   const book = (b, f = () => true) => (CAT.books[b] || []).filter(t => !t.people && f(t)).map(t => ({ name: t.name, p: { kind: 'object', book: b, item: t.id, seed: 0 } }));
+  if (src.startsWith('c:')) {
+    const c = (CAT.categories || []).find(x => x.id === src.slice(2));
+    if (!c) return [];
+    if (c.kind === 'object') return c.items.filter(i => !i.people).map(i => ({ name: i.name, p: { kind: 'object', book: i.book, item: i.item, seed: 0 } }));
+    return c.items.map(i => ({ name: i.name, p: { kind: c.kind, seed: i.seed } }));
+  }
   switch (src) {
     case 'islamic': return book('islamic_art', t => !HOLY.includes(t.id) && !FEST.includes(t.id));
     case 'holy': return book('islamic_art', t => HOLY.includes(t.id));
@@ -430,7 +516,8 @@ function src(p) {
   if (p.kind === 'photo') return `${base}/photos/${p.photo}?audience=${aud()}&v=${(drawn[p.photo] || {})[aud()] || 0}`;
   if (p.kind === 'mandala' || p.kind === 'geometric') return `${base}/pattern?kind=${p.kind}&seed=${p.seed}&audience=${aud()}&lines=${st.tool}&age=${age()}`;
   return `${base}/drawn?kind=${p.kind}&seed=${p.seed || 0}` + (p.theme ? `&theme=${p.theme}` : '') + (p.book ? `&book=${p.book}` : '')
-    + (p.item ? `&item=${encodeURIComponent(p.item)}` : '') + `&lines=${st.tool}&age=${age()}`;
+    + (p.item ? `&item=${encodeURIComponent(p.item)}` : '') + (p.text ? `&text=${encodeURIComponent(p.text)}` : '')
+    + (p.mode && p.mode !== 'outline' ? `&mode=${p.mode}` : '') + (p.crop ? '&crop=1' : '') + `&lines=${st.tool}&age=${age()}`;
 }
 function art(p, lazy = true) {
   if (p.kind === 'photo' && !(drawn[p.photo] || {})[aud()]) return `<div class="note">${(failed[p.photo] || {})[aud()] ? 'This photo could not be drawn.' : 'Drawing this photo…'}</div>`;
@@ -445,6 +532,8 @@ function spreads() {
   if (!L.length) return [[{ note: 'start', n: 4 }, { note: 'blank', n: 5 }]];
   if (st.layout === 'both') {   // a border to draw in on the left, the picture on the right
     pages.forEach((p, i) => { const n = one ? 8 + 4 * i : 6 + 2 * i; out.push([{ p: { kind: 'frame', item: p.frame }, i, n, frame: true }, { p, i, n: n + 1 }]); });
+  } else if (st.layout === 'guide') {   // the coloured-in copy on the left, the picture to colour on the right
+    pages.forEach((p, i) => { const n = one ? 8 + 4 * i : 6 + 2 * i; out.push([{ p: Object.assign({}, p, { mode: 'painted' }), i, n, guide: true }, { p, i, n: n + 1 }]); });
   } else if (one) {
     L.forEach((p, i) => out.push([{ note: i ? 'back' : 'test', n: 6 + 2 * i }, { p, i, n: 7 + 2 * i }]));
   } else {
@@ -453,7 +542,7 @@ function spreads() {
   }
   return out;
 }
-const spreadOf = (i) => st.layout === 'both' || oneSide() ? i : Math.ceil(i / 2);
+const spreadOf = (i) => facing() || oneSide() ? i : Math.ceil(i / 2);
 function picked() { const s = spreads()[at]; const e = s && s[side]; return e && !e.note ? e : null; }
 
 // The same page plan as the engine: front pages, drawings (with blank backs when one-sided),
@@ -465,7 +554,7 @@ function planLen(n, one, facing) {
   t += 1;
   return t + (t % 2 ? 1 : 2);
 }
-const pageCount = (extra = 0) => planLen(list().length + extra, oneSide(), st.layout === 'both');
+const pageCount = (extra = 0) => planLen(list().length + extra, oneSide(), facing());
 function render() {
   const S = spreads();
   at = Math.max(0, Math.min(S.length - 1, at));
@@ -475,17 +564,21 @@ function render() {
   $('book').innerHTML = leaf(l, 0) + leaf(r, 1);
   $('prev').disabled = at === 0; $('next').disabled = at === S.length - 1;
   const thumb = (x) => `<span class="t">${x.note ? '' : art(x.p)}</span>`;
-  const drag = st.layout === 'both' || oneSide();
+  const drag = facing() || oneSide();
   $('thumbs').innerHTML = list().length ? S.map((s, k) => `<button type="button" class="${k === at ? 'on' : ''}" data-k="${k}"${drag ? ' draggable="true"' : ''} aria-label="Pages ${s[0].n} and ${s[1].n}">${thumb(s[0])}${thumb(s[1])}</button>`).join('') : '';
   // what can be done to the chosen page
   const isFrame = e && (e.frame || e.p.kind === 'frame');
-  const canSwap = e && !isFrame && e.p.kind !== 'photo';
+  const canSwap = e && !isFrame && !['photo', 'words'].includes(e.p.kind);
+  const canStyle = e && !isFrame && !e.guide && st.layout !== 'guide' && modesOf(list()[e.i] || {}).length > 0;
+  $('actions').querySelector('[data-a="style"]').classList.toggle('hidden', !canStyle);
+  if (canStyle) $('actions').querySelector('[data-a="style"]').textContent = '✎ ' + STYLE_NAMES[list()[e.i].mode || 'outline'];
   $('actions').querySelector('[data-a="swap"]').classList.toggle('hidden', !canSwap);
   $('actions').querySelector('[data-a="border"]').classList.toggle('hidden', !isFrame);
   $('actions').querySelector('[data-a="remove"]').classList.toggle('hidden', !e);
   $('actions').classList.toggle('hidden', !e);
   if (!$('hint').dataset.keep) $('hint').className = 'hint', $('hint').textContent = !list().length ? 'Click a picture on the left to add it.'
     : st.layout === 'both' ? 'Click a picture on the left to add it after these pages, or a border to use it here.'
+    : st.layout === 'guide' ? 'Click a picture on the left to add it, with its coloured-in copy opposite.'
     : 'Click a page to choose it, then click a picture on the left to add it after.';
   const printed = pageCount(), n = list().length;
   let more = 0; if (n) while (more < 60 && pageCount(more) < 24) more++;
@@ -508,26 +601,41 @@ function addPage(p) {
     pages[at].frame = p.item; return render();
   }
   if (p.kind !== 'frame' && st.layout === 'borders') return say('This book is borders only. To add pictures, choose "Picture + own drawing" in Book settings.', 'bad');
-  if (L.length >= maxItems()) return say(`A book can have up to ${maxItems()} ${st.layout === 'both' ? 'pictures' : 'pages'}. Remove some to add others.`, 'bad');
+  if (p.kind === 'frame' && st.layout === 'guide') return say('Borders go in "Picture + own drawing" books.', 'bad');
+  if (!fitsLayout(p)) return say(st.layout === 'guide' ? "This page can't be coloured in for a colour guide." : 'Only pictures that match on both sides can be halved.', 'bad');
+  if (L.length >= maxItems()) return say(`A book can have up to ${maxItems()} ${facing() ? 'pictures' : 'pages'}. Remove some to add others.`, 'bad');
   if (p.kind === 'scene') p = Object.assign({}, p, { seed: newSeed() });
   const pos = e ? e.i + 1 : L.length;
   const item = mk(Object.assign({}, p));
+  item.mode = defaultMode(item);
   if (st.layout === 'both') item.frame = nextFrame(L.length ? L[Math.min(pos, L.length) - 1].frame || frameIds()[0] : frameIds()[frameIds().length - 1]);
   L.splice(pos, 0, item);
-  at = spreadOf(pos); side = st.layout === 'both' || oneSide() || pos % 2 === 0 ? 1 : 0;
+  at = spreadOf(pos); side = facing() || oneSide() || pos % 2 === 0 ? 1 : 0;
   if (!st.filled) st.filled = st.subject;
   render();
 }
 $('pics').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.upload) return $('file').click();
+  if (b.dataset.free) return addFree(b.dataset.free);
+  if (!b.dataset.p) return;
   addPage(JSON.parse(b.dataset.p));
 };
 function shelf() {
   const v = $('sub').value;
   $('lib-h').textContent = v === 'borders' ? 'Add a border' : 'Add a picture';
   $('lib-tip').textContent = v === 'photos' ? 'Each photo is turned into a drawing right here in your browser. A clear subject on a plain background works best.'
-    : v === 'scenes' ? 'Each click adds a new drawing of that scene.' : '';
+    : v === 'scenes' ? 'Each click adds a new drawing of that scene.'
+    : v === 'free' ? 'Old drawings, prints and photos that anyone may use, even in a book for sale (public domain and CC0), from Wikimedia Commons, museums and libraries. Each is turned into a drawing to colour.'
+    : v === 'words' ? 'Big hollow letters to colour: a name, a greeting or a short saying (up to 40 letters, English only).'
+    : v === 'c:hindi_vowels' || v === 'c:hindi_consonants' ? 'Single letters, very large. Joined letters are not offered yet.' : '';
+  if (v === 'words') {
+    $('pics').innerHTML = `<div class="words-bar" style="grid-column:1/-1"><input id="wordsIn" maxlength="40" placeholder="Eid Mubarak"><button type="button" id="wordsAdd">Add page</button></div>`;
+    const add = () => { const t = $('wordsIn').value.trim(); if (!/^[A-Za-z0-9 !?.,'&-]{1,40}$/.test(t)) return say('Use English letters, numbers and simple punctuation, up to 40.', 'bad'); addPage({ kind: 'words', text: t, seed: 0 }); };
+    $('wordsAdd').onclick = add; $('wordsIn').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+    return;
+  }
+  if (v === 'free') return freeShelf();
   if (v === 'photos') {
     const mine = pages.filter(p => p.kind === 'photo');
     $('pics').innerHTML = `<button type="button" class="upload" data-upload="1"><div class="pg">+</div><span>Add photos</span></button>`
@@ -536,12 +644,58 @@ function shelf() {
   }
   $('pics').innerHTML = library(v).map(x => `<button type="button" data-p='${esc(JSON.stringify(x.p))}'><div class="pg">${art(x.p)}</div><span>${esc(x.name)}</span></button>`).join('');
 }
+// The picture list, sorted into groups: the engine's categories, then the other sources.
 function sources() {
-  const keys = st.layout === 'borders' ? ['borders'] : Object.keys(SOURCES).concat(Object.keys(CAT.books).filter(b => !['islamic', 'islamic_art', 'fruits', 'vegetables', 'animals'].includes(b)));
-  const was = $('sub').value;
-  $('sub').innerHTML = keys.map(k => `<option value="${k}">${esc(SOURCES[k] || k.charAt(0).toUpperCase() + k.slice(1))}</option>`).join('');
-  $('sub').value = keys.includes(was) ? was : (st.layout === 'borders' ? 'borders' : (SOURCES[st.subject] && st.subject !== 'borders' ? st.subject : 'islamic'));
+  const was = $('sub').value, keys = [];
+  let h = '';
+  if (st.layout === 'borders') { h = '<option value="borders">Borders to draw in</option>'; keys.push('borders'); }
+  else {
+    const groups = {};
+    (CAT.categories || []).forEach(c => { if (c.id !== 'islamic_art' && library('c:' + c.id).length) (groups[c.group] = groups[c.group] || []).push(['c:' + c.id, c.name]); });
+    (groups.Islamic = groups.Islamic || []).push(['islamic', SOURCES.islamic], ['festivals', SOURCES.festivals], ['holy', SOURCES.holy]);
+    groups['Scenes and patterns'] = [['scenes', SOURCES.scenes], ['mandalas', SOURCES.mandalas], ['patterns', SOURCES.patterns], ['borders', SOURCES.borders]];
+    groups['Your own'] = [['words', SOURCES.words], ['photos', SOURCES.photos], ['free', SOURCES.free]];
+    Object.entries(groups).forEach(([g, opts]) => {
+      h += `<optgroup label="${esc(g)}">` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('') + '</optgroup>';
+      opts.forEach(([k]) => keys.push(k));
+    });
+  }
+  $('sub').innerHTML = h;
+  const first = ((SUBJECTS.find(x => x[0] === st.subject) || [])[3] || [])[0];
+  $('sub').value = keys.includes(was) ? was : keys.includes(first) ? first : keys[0];
   shelf();
+}
+
+// Free pictures: public domain and CC0, found through Openverse by the engine.
+let freeQ = { q: '', source: 'all', kind: 'drawings', results: [], busy: false };
+function freeShelf() {
+  const srcs = (CAT.free_sources || []).map(x => `<option value="${x.id}"${x.id === freeQ.source ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('pics').innerHTML = `<div class="free-bar" style="grid-column:1/-1"><input id="freeQ" maxlength="60" placeholder="owl, rose, old ship…" value="${esc(freeQ.q)}"><button type="button" id="freeGo">Search</button>`
+    + `<select id="freeSrc" aria-label="From">${srcs}</select><select id="freeKind" aria-label="Kind"><option value="drawings"${freeQ.kind === 'drawings' ? ' selected' : ''}>Drawings and prints</option><option value="photos"${freeQ.kind === 'photos' ? ' selected' : ''}>Photos</option><option value="any"${freeQ.kind === 'any' ? ' selected' : ''}>Anything</option></select></div>`
+    + (freeQ.busy ? '<p class="tip" style="grid-column:1/-1">Searching…</p>' : '')
+    + freeQ.results.map(r => `<button type="button" data-free="${esc(r.id)}" title="${esc(r.alt)}"><div class="pg wide"><img src="${esc(r.thumb)}" alt="" loading="lazy"></div><span>${esc(r.alt || 'Untitled')}</span><span class="credit">${esc([r.author, r.source, r.licence].filter(Boolean).join(' · '))}</span></button>`).join('')
+    + (!freeQ.busy && freeQ.q && !freeQ.results.length ? '<p class="tip" style="grid-column:1/-1">Nothing found. Try another word, or "Anything".</p>' : '');
+  const go = async () => {
+    freeQ.q = $('freeQ').value.trim(); freeQ.source = $('freeSrc').value; freeQ.kind = $('freeKind').value;
+    if (freeQ.q.length < 2) return;
+    freeQ.busy = true; freeShelf();
+    try { freeQ.results = (await (await call(`/api/colouring/${C}/free?q=${encodeURIComponent(freeQ.q)}&source=${freeQ.source}&kind=${freeQ.kind}`)).json()).results; }
+    catch (e) { freeQ.results = []; say(e.message, 'bad'); }
+    freeQ.busy = false; if ($('sub').value === 'free') freeShelf();
+  };
+  $('freeGo').onclick = go; $('freeQ').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+async function addFree(id) {
+  if (st.layout === 'borders' || st.layout === 'guide' || st.layout === 'mirror') return say('Pictures from photos go in other kinds of book: change it in Book settings.', 'bad');
+  if (pages.length >= maxItems()) return say(`A book can have up to ${maxItems()} pictures.`, 'bad');
+  if (new Set(pages.filter(p => p.kind === 'photo').map(p => p.photo)).size >= maxPhotos) return say(`Up to ${maxPhotos} photos per book.`, 'bad');
+  say('Adding the picture…');
+  try {
+    const d = await (await call(`/api/colouring/${C}/photos/free`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })).json();
+    photoSrc[d.id] = { free: id };
+    addPage({ kind: 'photo', photo: d.id, seed: 0 });
+    queueDraw(d.id, aud());
+  } catch (e) { say(e.message, 'bad'); }
 }
 $('sub').onchange = shelf;
 
@@ -557,13 +711,24 @@ $('actions').onclick = (ev) => {
   if (a === 'swap') {
     const p = L[e.i];
     if (p.kind === 'scene' || p.kind === 'mandala' || p.kind === 'geometric') p.seed = newSeed();
-    else if (p.kind === 'letter') p.seed = (p.seed + 1) % CAT.letters.length;
-    else if (p.kind === 'object') { const items = (CAT.books[p.book] || []).filter(t => !t.people); const k = items.findIndex(t => t.id === p.item); p.item = items[(k + 1) % items.length].id; }
+    else if (p.kind === 'object' || p.kind === 'hindi' || p.kind === 'letter' || p.kind === 'abc' || p.kind === 'count') {
+      const c = catOf(p), items = c ? libraryAll('c:' + c.id).map(x => x.p).filter(q2 => fitsLayout(q2)) : [];
+      if (items.length) {
+        const k = items.findIndex(q2 => q2.kind === p.kind && q2.item === p.item && (q2.seed || 0) === (p.seed || 0));
+        const nx = items[(k + 1) % items.length];
+        Object.assign(p, { book: nx.book, item: nx.item, seed: nx.seed || 0 });
+      }
+    }
+    if (!supports(p, p.mode || 'outline')) p.mode = defaultMode(p);
+  }
+  if (a === 'style') {
+    const p = L[e.i], all = ['outline'].concat(modesOf(p));
+    p.mode = all[(all.indexOf(p.mode || 'outline') + 1) % all.length];
   }
   if (a === 'remove') {
     const [p] = L.splice(e.i, 1);
     undo = { p, i: e.i, borders: st.layout === 'borders' };
-    $('toast-t').textContent = st.layout === 'both' ? 'Picture and its border removed' : 'Page removed';
+    $('toast-t').textContent = st.layout === 'both' ? 'Picture and its border removed' : st.layout === 'guide' ? 'Picture and its colour guide removed' : 'Page removed';
     $('toast').classList.remove('hidden');
     clearTimeout(undo.t); undo.t = setTimeout(() => { $('toast').classList.add('hidden'); forget(p); undo = null; }, 7000);
   }
@@ -602,6 +767,7 @@ $('thumbs').addEventListener('dragend', () => { dragK = null; document.querySele
 $('file').onchange = async () => { await uploadFiles([...$('file').files]); $('file').value = ''; };
 async function uploadFiles(files) {
   if (st.layout === 'borders') return say('This book is borders only. To add photos, choose "Picture + own drawing" in Book settings.', 'bad');
+  if (st.layout === 'guide' || st.layout === 'mirror') return say('Photos go in other kinds of book: change it in Book settings.', 'bad');
   for (const f of files) {
     if (pages.length >= maxItems()) { say(`A book can have up to ${maxItems()} pictures.`, 'bad'); break; }
     if (new Set(pages.filter(p => p.kind === 'photo').map(p => p.photo)).size >= maxPhotos) { say(`Up to ${maxPhotos} photos per book.`, 'bad'); break; }
@@ -760,44 +926,64 @@ function queueDraw(pid, aud) {
 
 
 // ── 1 · Start: one question at a time ────────────────────────────────────────
-function firstOf(subject) { const x = library(subject)[0]; return x ? x.p : null; }
+function firstOf(subject) { const srcs = (SUBJECTS.find(x => x[0] === subject) || [])[3] || [subject]; for (const s2 of srcs) { const x = libraryAll(s2)[0]; if (x) return x.p; } return null; }
 function ask() {
-  const dots = `<div class="dots">${[0, 1, 2].map(i => `<i class="${i === q ? 'on' : ''}"></i>`).join('')}</div>`;
+  const last = st.subject === 'borders' ? 2 : 3;
+  const dots = `<div class="dots">${[...Array(last + 1).keys()].map(i => `<i class="${i === q ? 'on' : ''}"></i>`).join('')}</div>`;
   let h = '';
   if (q === 0) h = `<h1>What is your colouring book about?</h1><p class="lead">${st.filled ? 'Choosing a different subject starts your pages again.' : 'You can add pages from other subjects later.'}</p><div class="choices c3">`
     + SUBJECTS.map(([id, n, s]) => { const p = firstOf(id); return `<button type="button" class="choice${id === st.subject ? ' on' : ''}" data-v="${id}"><div class="pic">${p ? art(p) : ''}</div><b>${n}</b><small>${s}</small></button>`; }).join('') + '</div>';
+  if (q === 3) h = `<h1>What kind of colouring book?</h1><p class="lead">You can change it later in Book settings, or change single pages.</p><div class="choices c4">`
+    + LAYOUTS.filter(l => l[0] !== 'borders').map(([id, n, s, m]) => {
+      const p = id === 'both' ? { kind: 'frame', item: frameIds()[0] } : { kind: 'object', book: 'animals', item: 'owl', seed: 0, mode: id === 'guide' ? 'painted' : m };
+      return `<button type="button" class="choice${id === st.layout ? ' on' : ''}" data-v="${id}"><div class="pic">${art(p)}</div><b>${n}</b><small>${s}</small></button>`;
+    }).join('') + '</div>';
   if (q === 1) h = `<h1>Who will colour it?</h1><p class="lead">This sets how big the shapes are.</p><div class="choices c4">`
     + AGES.map(([n, s, a], i) => `<button type="button" class="choice${i === st.age ? ' on' : ''}" data-v="${i}"><div class="ico">${a}</div><b>${n}</b><small>${s}</small></button>`).join('') + '</div>';
   if (q === 2) h = `<h1>What will they colour with?</h1><p class="lead">This sets the line thickness and whether pages are printed on one side.</p><div class="choices c4">`
     + TOOLS.map(([id, n, s, ic]) => `<button type="button" class="choice${id === st.tool ? ' on' : ''}" data-v="${id}"><div class="ico"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#3A1206" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></div><b>${n}</b><small>${s}</small></button>`).join('') + '</div>';
-  h += `<div class="go">${q ? '<button class="btn-back" type="button" data-q="-1">Back</button>' : ''}<button class="btn-next" type="button" data-q="1">${q < 2 ? 'Next' : st.filled === st.subject ? 'Back to my pages' : 'Start making pages'}</button></div>`;
+  h += `<div class="go">${q ? '<button class="btn-back" type="button" data-q="-1">Back</button>' : ''}<button class="btn-next" type="button" data-q="1">${q < last ? 'Next' : st.filled === st.subject ? 'Back to my pages' : 'Start making pages'}</button></div>`;
   if (st.filled && q === 0) h += `<p class="resume">Your book is saved. <button type="button" data-resume="1">Go to my pages</button></p>`;
   $('ask').innerHTML = dots + h;
 }
 $('ask').onclick = (ev) => {
   const c = ev.target.closest('.choice');
-  if (c) { const v = c.dataset.v; if (q === 0) st.subject = v; if (q === 1) st.age = +v; if (q === 2) st.tool = v; ask(); save(); return; }
+  if (c) {
+    const v = c.dataset.v;
+    if (q === 0) st.subject = v; if (q === 1) st.age = +v; if (q === 2) st.tool = v;
+    if (q === 3 && v !== st.layout) { st.layout = v; if (st.filled) { applyLayout(); st.cover = null; } }
+    ask(); save(); return;
+  }
   if (ev.target.closest('[data-resume]')) return go(2);
   const b = ev.target.closest('[data-q]'); if (!b) return;
   if (+b.dataset.q < 0) { q--; return ask(); }
-  if (q < 2) { q++; return ask(); }
+  if (q < (st.subject === 'borders' ? 2 : 3)) { q++; return ask(); }
   if (st.filled !== st.subject) fill();
   go(2);
 };
 // A first set of pages from the chosen subject, enough for Amazon's 24 pages.
+// Letter and number books start with the whole set; others with 12 pages, a few from each source.
 function fill() {
-  st.layout = st.subject === 'borders' ? 'borders' : 'both';
+  if (st.subject === 'borders') st.layout = 'borders';
+  else if (st.layout === 'borders') st.layout = 'both';
   const f = frameIds();
+  aside = [];
   if (st.layout === 'borders') { borders = []; for (let k = 0; k < 12; k++) borders.push(mk({ kind: 'frame', item: f[k % f.length] })); }
   else {
-    const seen = new Set(), add = [];
-    const take = (src, n) => library(src).forEach(x => { const key = JSON.stringify(x.p); if (add.length < n && !seen.has(key)) { seen.add(key); add.push(x.p); } });
-    take(st.subject, 12);
+    const want = { english: 26, hindi: 46, numbers: 24 }[st.subject] || 12;
+    const n = Math.min(want, maxItems());
+    const srcs = (SUBJECTS.find(x => x[0] === st.subject) || [])[3] || [st.subject];
+    const lists = srcs.map(s2 => library(s2).map(x => x.p)), seen = new Set(), add = [];
+    const put = (p) => { const key = JSON.stringify(p); if (add.length < n && !seen.has(key)) { seen.add(key); add.push(p); } };
+    if (['english', 'hindi', 'numbers'].includes(st.subject)) lists.forEach(l => l.forEach(put));   // in order: A, B, C…
+    else for (let k = 0; add.length < n && lists.some(l => k < l.length); k++) lists.forEach(l => { if (k < l.length) put(l[k]); });
     if (st.subject === 'scenes') library('scenes').forEach(x => add.length < 12 && add.push(x.p));
-    ['islamic', 'festivals', 'holy', 'islamic_simple'].forEach(s => { if (add.length < 10) take(s, 10); });
+    if (add.length < 10) ['c:ramadan_eid', 'c:masjid_prayer', 'islamic'].forEach(s2 => library(s2).forEach(x => add.length < 10 && put(x.p)));
     pages = pages.filter(p => p.kind === 'photo').concat(add.map((p, k) => mk(Object.assign({}, p, p.kind === 'scene' ? { seed: newSeed() } : {}, { frame: f[k % f.length] }))));
+    applyLayout();
   }
   st.filled = st.subject; at = 0; side = 1; st.cover = null;
+  $('sub').innerHTML = '';   // the picture list opens on the new subject
 }
 
 // ── Stages ──────────────────────────────────────────────────────────────────
@@ -822,6 +1008,7 @@ $('stage').onclick = (ev) => { const b = ev.target.closest('button'); if (b && !
 $('btnNext').onclick = () => go(3);
 
 // ── Book settings ───────────────────────────────────────────────────────────
+$('rLayout').innerHTML = LAYOUTS.map(([id, n, s]) => `<label><input type="radio" name="layout" value="${id}"> <span><b>${n}</b><small>${s}</small></span></label>`).join('');
 $('rTool').innerHTML = TOOLS.map(([id, n, s]) => `<label><input type="radio" name="tool" value="${id}"> <span><b>${n}</b><small>${s}</small></span></label>`).join('');
 $('rAge').innerHTML = AGES.map(([n, s], i) => `<label><input type="radio" name="age" value="${i}"> <span><b>${n}</b><small>${s}</small></span></label>`).join('');
 function drawer(on) {
@@ -848,6 +1035,7 @@ $('drawer').addEventListener('change', (ev) => {
     if (st.layout === 'borders' && !borders.length) for (let k = 0; k < 12; k++) borders.push(mk({ kind: 'frame', item: f[k % f.length] }));
     if (st.layout !== 'borders' && !pages.length) { const s = st.subject; st.subject = s === 'borders' ? 'islamic' : s; st.filled = null; fill(); st.layout = t.value; st.subject = s; st.filled = s; }
     pages.forEach((p, k) => { if (!p.frame) p.frame = f[k % f.length]; });
+    applyLayout();
     sources();
   }
   if (t.name === 'tool' || t.name === 'age') shelf();
@@ -857,20 +1045,44 @@ $('drawer').addEventListener('change', (ev) => {
 // ── 3 · Cover ───────────────────────────────────────────────────────────────
 $('sw').innerHTML = Object.entries(PAL).map(([k, [b]]) => `<button type="button" data-c="${k}" style="background:${b}" aria-label="${k} cover"></button>`).join('');
 $('sw').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; st.colours = b.dataset.c; cover(); save(); };
+$('cstyles').innerHTML = COVER_STYLES.map(([id, n, svg]) => `<button type="button" data-cs="${id}"><svg viewBox="0 0 60 60">${svg}</svg>${n}</button>`).join('');
+$('cstyles').onclick = (ev) => { const b = ev.target.closest('button'); if (!b || b.disabled) return; st.coverStyle = b.dataset.cs; cover(); save(); };
 const coverChoices = () => list().filter(p => p.kind !== 'photo' || (drawn[p.photo] || {})[aud()]);
+const flat = (p, mode) => Object.assign({}, p, { mode, crop: true });
+// The pages a coloured cover can show: different pictures, spread through the book (as the engine picks them).
+function coverPicks(n) {
+  const seen = [];
+  list().filter(p => paintable(p) && ['outline', 'painted', undefined].includes(p.mode)).forEach(p => { if (!seen.some(q2 => q2.kind === p.kind && q2.book === p.book && q2.item === p.item && (q2.seed || 0) === (p.seed || 0))) seen.push(p); });
+  if (!seen.length) return [];
+  if (seen.length < n) return [...Array(n).keys()].map(i => seen[i % seen.length]);
+  return [...Array(n).keys()].map(i => seen[Math.round(i * (seen.length - 1) / Math.max(1, n - 1))]);
+}
+function coverArt() {
+  const style = coverStyle(), p = coverItem();
+  const img = (x) => `<img src="${src(x)}" alt="" draggable="false" onerror="imgErr()">`;
+  if (style === 'classic') return p ? (paintable(p) ? img(flat(p, 'outline')) : art(p, false)) : '';
+  const cp = p && paintable(p) ? p : coverPicks(1)[0];
+  if (style === 'colour') return img(flat(cp, 'painted'));
+  if (style === 'half') return `<div class="cart-half">${img(flat(cp, 'outline'))}${img(flat(cp, 'painted'))}</div>`;
+  const n = style === 'grid' ? 4 : 9;
+  return `<div class="cart-grid ${style === 'grid' ? 'g4' : 'g9'}" style="grid-template-columns:repeat(${style === 'grid' ? 2 : 3},1fr)">${coverPicks(n).map(x => img(flat(x, 'painted'))).join('')}</div>`;
+}
+const coverStyle = () => coverPicks(1).length ? st.coverStyle : 'classic';
 function coverItem() { const c = coverChoices(); return c.find(p => p.uid === st.cover) || c[0] || null; }
 function cover() {
   const [bg, fg] = PAL[st.colours] || PAL.ochre;
   $('b3').style.setProperty('--cv', bg); $('b3').style.setProperty('--ct', fg);
   [...$('sw').children].forEach(b => b.classList.toggle('on', b.dataset.c === st.colours));
-  const p = coverItem();
-  $('cArt').innerHTML = p ? art(p, false) : '';
+  const can = coverPicks(1).length > 0;
+  [...$('cstyles').children].forEach(b => { b.disabled = b.dataset.cs !== 'classic' && !can; b.classList.toggle('on', b.dataset.cs === coverStyle()); });
+  $('cArt').innerHTML = coverArt();
   $('cTitle').textContent = $('title').value.trim() || 'My Colouring Book';
   $('cAuthor').textContent = $('author').value.trim();
   const printed = pageCount(), n = list().length;
   const what = st.layout === 'borders' ? 'borders' : 'pictures';
+  const colour = list().some(p => p.mode === 'painted') || st.layout === 'guide';
   const tool = TOOLS.find(t => t[0] === st.tool)[1].toLowerCase();
-  $('ready').innerHTML = `<span>${n} ${what}</span><span class="${printed >= 24 ? '' : 'no'}">${printed} pages${printed >= 24 ? '' : ' (Amazon needs 24)'}</span><span>Lines for ${tool}</span><span>${oneSide() ? 'Printed on one side' : 'Printed on both sides'}</span>`;
+  $('ready').innerHTML = `<span>${n} ${what}</span><span class="${printed >= 24 ? '' : 'no'}">${printed} pages${printed >= 24 ? '' : ' (Amazon needs 24)'}</span><span>Lines for ${tool}</span><span>${oneSide() ? 'Printed on one side' : 'Printed on both sides'}</span>${colour ? '<span>Colour pages inside</span>' : ''}`;
   $('rights-row').classList.toggle('hidden', !list().some(p => p.kind === 'photo'));
 }
 function stepCover(d) { const c = coverChoices(); if (!c.length) return; const k = c.indexOf(coverItem()); st.cover = c[(k + d + c.length) % c.length].uid; cover(); save(); }
@@ -879,22 +1091,27 @@ $('coverNext').onclick = () => stepCover(1);
 ['title', 'author', 'subtitle', 'publisher'].forEach(k => $(k).addEventListener('input', () => { cover(); save(); }));
 
 // ── Make ────────────────────────────────────────────────────────────────────
-function enginePage(p) {
+function enginePage(p, mode = p.mode) {
   if (p.kind === 'photo') return { kind: 'photo', photo: p.photo };
   if (p.kind === 'scene') return { kind: 'scene', theme: p.theme, seed: p.seed };
-  if (p.kind === 'object') return { kind: 'object', book: p.book, item: p.item, seed: p.seed || 0 };
   if (p.kind === 'frame') return { kind: 'frame', item: p.item };
+  const m = mode && supports(p, mode) ? { mode } : {};
+  if (p.kind === 'object') return Object.assign({ kind: 'object', book: p.book, item: p.item, seed: p.seed || 0 }, m);
+  if (p.kind === 'words') return Object.assign({ kind: 'words', text: p.text }, m);
+  if (PAINTABLE.includes(p.kind)) return Object.assign({ kind: p.kind, seed: p.seed }, m);
   return { kind: p.kind, seed: p.seed };
 }
 function bad(m) { $('make-msg').textContent = m; $('make-msg').className = 'msg bad'; }
 $('make').onclick = async () => {
-  const L = list(), facing = st.layout === 'both';
+  const L = list(), facing = st.layout === 'both' || st.layout === 'guide';
   const body = {
     title: $('title').value.trim(), subtitle: $('subtitle').value.trim(), author: $('author').value.trim(),
     publisher: $('publisher').value.trim(), audience: aud(), age: age(), trim: st.trim, one_sided: oneSide(), lines: st.tool,
-    colours: st.colours, facing, faces: false,
+    colours: st.colours, facing, faces: false, cover_style: coverStyle(),
     cover_page: Math.max(0, L.indexOf(coverItem())) * (facing ? 2 : 1),
-    pages: facing ? pages.flatMap(p => [enginePage(p), { kind: 'frame', item: p.frame }]) : L.map(enginePage),
+    // facing pairs print the second page on the left: a border, or the coloured-in copy
+    pages: st.layout === 'guide' ? pages.flatMap(p => [enginePage(p, 'outline'), enginePage(p, 'painted')])
+      : facing ? pages.flatMap(p => [enginePage(p), { kind: 'frame', item: p.frame }]) : L.map(p => enginePage(p)),
     rights_confirmed: $('rights').checked,
   };
   if (!body.title || !body.author) return bad('Please add a title and an author.');
@@ -927,7 +1144,7 @@ $('make').onclick = async () => {
 // ── Your book survives a reload (photos must be added again) ─────────────────
 function save() {
   try {
-    localStorage.setItem('rw_colouring2', JSON.stringify({ v: 1, st, pages: pages.filter(p => p.kind !== 'photo'), borders,
+    localStorage.setItem('rw_colouring2', JSON.stringify({ v: 1, st, pages: pages.filter(p => p.kind !== 'photo'), borders, aside: aside.filter(p => p.kind !== 'photo'),
       f: ['title', 'subtitle', 'author', 'publisher'].map(k => $(k).value), photos: pages.filter(p => p.kind === 'photo').length }));
   } catch (e) {}
 }
@@ -936,8 +1153,11 @@ function restore() {
   if (!d || d.v !== 1) return;
   Object.assign(st, d.st || {});
   if (!PAL[st.colours]) st.colours = 'ochre';
+  if (!LAYOUTS.some(l => l[0] === st.layout)) st.layout = 'both';
+  if (!COVER_STYLES.some(c => c[0] === st.coverStyle)) st.coverStyle = 'classic';
+  if (!SUBJECTS.some(x => x[0] === st.subject)) st.subject = 'islamic';
   const ok = (p) => p && typeof p.kind === 'string';
-  pages = (d.pages || []).filter(ok); borders = (d.borders || []).filter(ok);
+  pages = (d.pages || []).filter(ok); borders = (d.borders || []).filter(ok); aside = (d.aside || []).filter(ok);
   ['title', 'subtitle', 'author', 'publisher'].forEach((k, i) => { $(k).value = (d.f || [])[i] || ''; });
   if (d.photos) setTimeout(() => say(`Welcome back. ${d.photos} photo page${d.photos > 1 ? 's' : ''} need${d.photos > 1 ? '' : 's'} adding again.`, 'ok'), 300);
 }
