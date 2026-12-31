@@ -25,7 +25,7 @@
   var troubled = false;   // the author has been told that saving fails
   var opening = false;    // a saved book is being put back: don't save half of it
 
-  var FIELDS = ['fieldPaper', 'fieldKdpPaper', 'fieldTitle', 'fieldAuthor', 'fieldISBN', 'fieldPrice',
+  var FIELDS = ['fieldPaper', 'fieldKdpPaper', 'fieldTitle', 'fieldAuthor', 'fieldSubtitle', 'fieldISBN', 'fieldPrice',
     'fieldEbookISBN', 'fieldChapterStart', 'fieldBlurb', 'fieldPublisher', 'fieldEdition', 'fieldPublicDomain',
     'fieldCity', 'fieldAddress', 'fieldPrinter', 'fieldEmail'].concat(
     ['dedication', 'epigraph', 'foreword', 'preface', 'acknowledgements', 'about'].map(function (k) { return 'matter-text-' + k; }));
@@ -55,6 +55,7 @@
       artAt: coverState.artAt || 0,    // changes once the engine really has the picture
       proof: { ran: qaState.ran, choices: qaChoices },
       edits: edits,
+      titles: Studio.titles(),
       format: window.RWFormat ? RWFormat.get() : null,
       index: Studio.index(),
       pictures: RWPictures.get()
@@ -96,6 +97,7 @@
     FIELDS.forEach(function (id) { if ($(id) && c.fields && c.fields[id] !== undefined) $(id).value = c.fields[id]; });
     if (c.publisherSeen) $('fieldPublisher').dataset.filled = '1';
     $('fieldFiction').checked = !!c.fiction;
+    fillFromFile(Studio.session(), ['title', 'author']);   // drafts from before the boxes were filled
     if (pubDetails.isbn) validateISBN();
     each('.toggle-switch[onclick^="toggleMatter"]', function (sw) {
       var args = sw.getAttribute('onclick').match(/toggleMatter\(this,'([^']+)'(?:,'([^']+)')?/);
@@ -105,12 +107,12 @@
       if (args[2] && $(args[2])) $(args[2]).classList.toggle('visible', !!on);
     });
     Studio.setIndex(c.index);
+    Studio.setTitles(c.titles);
 
     each('#coverLayoutGrid .cover-layout-card', function (el) { el.classList.toggle('selected', el.dataset.layout === c.cover.layout); });
     each('#coverColourRow .cover-colour-swatch', function (el) { el.classList.toggle('selected', el.dataset.colour === c.cover.colour); });
     coverState.layout = c.cover.layout;
     coverState.colour = c.cover.colour;
-    if (pubDetails.title) $('rpBookTitle').textContent = pubDetails.title;
   }
   async function restoreCover(c, hasArt) {
     var pic = null;
@@ -403,7 +405,8 @@
     kept: function () { return kept; },
     elsewhere: elsewhere,
     leave: leave,
-    newFile: newFile
+    newFile: newFile,
+    ask: ask
   };
   if (location.hash === '#draft') openSaved();
 })();

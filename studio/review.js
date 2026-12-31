@@ -174,6 +174,7 @@
     paint: paint,
     get: function () { return copy(F); },
     set: function (f) { F = copy(f); refresh(); },
+    changed: changed,
     reset: function () { F = blank(); scope = 'book'; sel = null; },
     apply: function (body) { if (changed()) body.formatting = copy(F); }
   };
@@ -209,6 +210,7 @@
     var q = new URLSearchParams({ choice: c });
     if (body.title) q.set('title', body.title);
     if (body.author) q.set('author', body.author);
+    q.set('subtitle', body.subtitle || '');
     if (body.trim) q.set('trim', body.trim);
     var key = q.toString() + '|' + (coverState.stockPhotoId || '') + '|' + (coverState.imgFile || '') + '|' + (coverState.painting || '');
     if (key === coverKey && coverUrl) return;
@@ -240,6 +242,8 @@
   function notes() {
     var s = qaSession() || {}, box = $('rvNotes'), out = [], val = function (id) { return $(id) ? $(id).value.trim() : ''; };
     if (!box) return;
+    if (!val('fieldTitle')) out.push('There is no book title yet.');
+    if (!val('fieldAuthor')) out.push('There is no author name yet. It goes on the cover and the title page.');
     if (!val('fieldBlurb')) out.push('The back cover has no text, and the Amazon description will be empty.');
     if (s.public_domain_hint && !val('fieldPublicDomain')) out.push('Your file says this text is in the public domain, but the copyright page will claim it. Fill in the year it was first published.');
     box.innerHTML = out.length

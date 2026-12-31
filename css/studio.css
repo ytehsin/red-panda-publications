@@ -447,6 +447,15 @@ label.matter-content-label { display: block; }
 .lost li { padding: 6px 0; overflow-wrap: anywhere; }
 .lost li i { font-style: normal; font-weight: 700; }
 
+/* How the file was read: poetry or prose, and its titles */
+#urduNote { margin-top: 16px; }
+.as-read { max-width: 760px; margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: var(--soft); }
+.as-read p { max-width: none; }
+.as-read summary { margin-top: 8px; font-weight: 700; cursor: pointer; }
+.as-read details p { margin-top: 6px; font-size: 13px; color: var(--mute); }
+.as-read ol { display: grid; gap: 8px; max-height: 380px; margin: 12px 0 0; padding: 3px 6px 3px 44px; list-style: decimal; overflow-y: auto; }
+.as-read li::marker { font-size: 13px; color: var(--mute); }
+
 /* Pictures inside the book (pictures.js) */
 .pic-note { max-width: none; margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #4A2A08; }
 .pic-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }

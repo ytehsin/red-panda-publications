@@ -93,6 +93,15 @@
             <div class="info-card">Book type<b id="rpTypePill">Ghazal</b></div>
             <div class="info-card">Language<b id="rpLangPill">Hindi</b></div>
           </div>
+          <p class="pic-note" id="urduNote" hidden>This book looks like it is in Urdu. Urdu books are not ready in the Studio yet, so please don’t print or sell one made here.</p>
+          <div class="as-read" id="asRead" hidden>
+            <p id="formLine"></p>
+            <details id="titleBox">
+              <summary id="titleSum"></summary>
+              <p id="titleHelp"></p>
+              <ol id="titleList"></ol>
+            </details>
+          </div>
 
         <div class="step-nav first">
           <button class="btn-next" onclick="showStep(2)">Next: Typeset</button>
@@ -336,6 +345,10 @@
             <label class="field-label" for="fieldAuthor">Author name</label>
             <input class="field-input" type="text" placeholder="As it appears on the cover" id="fieldAuthor" oninput="onFieldInput('author')">
           </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="fieldSubtitle">Subtitle (optional)</label>
+          <input class="field-input" type="text" placeholder="Goes under the title" id="fieldSubtitle" maxlength="200">
         </div>
 
         <div class="field-row">
@@ -1390,10 +1403,34 @@
   // ── PUBLISHING DETAILS ───────────────────────
   var pubDetails = { title:'', author:'', isbn:'', price:'', matter:{} };
 
+  // The name at the top of the page: the title, or what kind of book it is until there is one.
+  function showBookTitle() {
+    var el = document.getElementById('rpBookTitle');
+    if (!el.dataset.untitled) el.dataset.untitled = el.textContent;
+    el.textContent = pubDetails.title || el.dataset.untitled;
+  }
+
+  // What the manuscript itself says goes into the boxes, where the author can see and change it.
+  // Anything they typed stays; what came from an earlier file does not.
+  function fillFromFile(sess, only) {
+    var said = { title: sess.title === 'Untitled book' ? '' : sess.title, author: (sess.authors || []).join(', '), subtitle: sess.subtitle };
+    (only || ['title', 'author', 'subtitle']).forEach(function (key) {
+      var box = document.getElementById('field' + key.charAt(0).toUpperCase() + key.slice(1));
+      if (box.value.trim() && box.value !== box.dataset.fromFile) return;
+      box.value = box.dataset.fromFile = said[key] || '';
+      if (key === 'subtitle') return;
+      pubDetails[key] = box.value;
+      try { if (box.value || key === 'title') localStorage.setItem('rp_' + key, box.value); } catch (e) {}
+    });
+    showBookTitle();
+    if (window.RWLook) RWLook.covers();
+  }
+
   function onFieldInput(key) {
     var id = 'field' + key.charAt(0).toUpperCase() + key.slice(1);
     pubDetails[key] = document.getElementById(id).value;
     if (key === 'title' || key === 'author') {
+      if (key === 'title') showBookTitle();
       try { localStorage.setItem('rp_' + key, pubDetails[key]); } catch(e) {}
       updateCoverPreview();
     }
@@ -1949,10 +1986,10 @@
       var fontLabel = document.getElementById('fontLabel');
       if (fontSection) {
         // The list holds Devanagari faces, so it is only shown where one of them
-        // will actually be used. English prose is set in Newsreader; Urdu is set in
+        // will actually be used. English is set in Newsreader; Urdu is set in
         // Noto Nastaliq Urdu, the only Nastaliq face the engine has — offering a
         // choice there would be a choice that changes nothing.
-        if ((isEnglish && isProse) || isUrdu) {
+        if (isEnglish || isUrdu) {
           fontSection.style.display = 'none';
         } else {
           fontSection.style.display = '';
@@ -2109,7 +2146,8 @@
       if (m.kind === 'gap') return '<div class="pv-gap"></div>';
       // Only Urdu runs right to left. Hindi and English used to be shown that way too.
       var attrs = ' lang="' + escH(m.lang || 'en') + '" dir="' + (m.lang === 'ur' ? 'rtl' : 'ltr') + '"';
-      if (m.kind === 'title') return '<h3 class="pv-title' + (m.poem ? ' pv-poem-title' : '') + '" data-sec="' + escH(m.sec) + '"' + attrs + '><span data-full="' + escH(t) + '">' + escH(t) + '</span></h3>';
+      if (m.kind === 'title') t = RWStudio.title(m.sec, t);
+      if (m.kind === 'title') return !t ? '' : '<h3 class="pv-title' + (m.poem ? ' pv-poem-title' : '') + '" data-sec="' + escH(m.sec) + '"' + attrs + '><span data-full="' + escH(t) + '">' + escH(t) + '</span></h3>';
       return '<p data-pi="' + pi + '" data-sec="' + escH(m.sec || '') + '" data-id="' + escH(m.id || '') + '"' + attrs + ' contenteditable="plaintext-only" spellcheck="true" class="pv-para' + (m.poem && m.verse ? ' pv-verse' : '') + (edited ? ' pv-edited' : '') + '">' +
         pvParaHtml(t, pi) +
         (edited ? '<button class="pv-para-undo-btn" contenteditable="false" data-undo="' + pi + '" title="Undo my edit">&#8634;</button>' : '') +
@@ -2234,7 +2272,8 @@
         var out = [], meta = [];
         (data.sections || []).forEach(function (sec) {
           var lang = ((sec.paras || [])[0] || {}).lang || 'en';
-          if (sec.title) { out.push(sec.title); meta.push({ kind: 'title', sec: sec.id, lang: lang, poem: !!sec.poem }); }
+          // A chapter without a title can still be given one in step 1.
+          if (sec.title || (sess.sections || []).some(function (x) { return x.id === sec.id; })) { out.push(sec.title || ''); meta.push({ kind: 'title', sec: sec.id, lang: lang, poem: !!sec.poem }); }
           (sec.paras || []).forEach(function (p) {
             out.push(p.text || '');
             meta.push({ kind: 'text', sec: sec.id, id: p.id, lang: p.lang, verse: !!p.verse, poem: !!sec.poem });
@@ -2445,6 +2484,7 @@
   set('rpLangPill', lang || '\u2014');
 
   var poetry = ['Ghazal', 'Nazm', 'Kavita', 'Poetry'].indexOf(label) >= 0;
+  document.getElementById('rpBookTitle').dataset.untitled = 'Untitled ' + label.toLowerCase() + (poetry ? ' collection' : '');
   set('rpBookTitle', get('rp_title') ||
       ('Untitled ' + label.toLowerCase() + (poetry ? ' collection' : '')));
 
@@ -2492,9 +2532,16 @@
   // ── upload details, heartbeat and the content-review note ────────────
   // The upload carries which signed Author Declaration this browser holds and what the
   // author said they are writing, so the owner's admin can tie the book to its signer.
-  function uploadForm(file) {
+  // Poetry or prose: what the author chose, not what the lines look like.
+  function chosenForm() {
+    var type = localStorage.getItem('rp_type');
+    return ['Fiction', 'Non-fiction', 'Prose'].indexOf(type) >= 0 ? 'prose'
+      : ['Ghazal', 'Nazm', 'Kavita', 'Free Verse', 'Poetry'].indexOf(type) >= 0 ? 'poetry' : '';
+  }
+  function uploadForm(file, form) {
     var fd = new FormData();
     fd.append('file', file);
+    try { fd.append('form', form || chosenForm()); } catch (e) {}
     try {
       var rec = JSON.parse(localStorage.getItem('rp_author_agreement') || 'null');
       if (rec && rec.id) fd.append('declaration_id', String(rec.id).slice(0, 40));
@@ -2661,9 +2708,79 @@
     renderModeration(S.moderation || []);
     indexPicked = {}; indexExtra = []; renderIndexTerms();
     RWPictures.reset(S);
+    fillFromFile(S);
+    titleEdits = {}; showAsRead();
     setMeta('Found: ' + found());
     showLost();
     startBeat();
+  }
+
+  // ── how the file was read: as poems or prose, and each title ─────────
+  var titleEdits = {};     // {section id: the author's own title}
+  function showAsRead() {
+    var $ = function (id) { return document.getElementById(id); };
+    $('urduNote').hidden = !(S && S.language === 'ur');
+    var secs = S && S.sections;       // an older engine sends none
+    $('asRead').hidden = !secs;
+    if (!secs) return;
+    var poems = S.form === 'poetry', line = $('formLine'), b = document.createElement('button');
+    line.textContent = poems ? 'Set as poetry: every line stays as you typed it. ' : 'Set as prose: lines run on to fill the page. ';
+    b.type = 'button'; b.className = 'lnk-inline'; b.id = 'formSwitch';
+    b.textContent = poems ? 'Set as prose instead' : 'Set as poetry instead';
+    b.onclick = function () { switchForm(poems ? 'prose' : 'poetry'); };
+    line.appendChild(b);
+    $('titleBox').hidden = !secs.length;
+    $('titleSum').textContent = (poems ? 'Check the poem titles (' : 'Check the chapter titles (') + secs.length + ')';
+    $('titleHelp').textContent = 'These print above each ' + (poems ? 'poem' : 'chapter') + ' and on the contents page. Change any that were read wrongly. An empty box prints no title.';
+    var list = $('titleList');
+    list.textContent = '';
+    secs.forEach(function (x, i) {
+      var li = document.createElement('li'), box = document.createElement('input');
+      box.className = 'field-input'; box.type = 'text'; box.maxLength = 200;
+      box.value = titleEdits[x.id] !== undefined ? titleEdits[x.id] : x.title;
+      box.placeholder = 'No title';
+      box.setAttribute('aria-label', (poems ? 'Title of poem ' : 'Title of chapter ') + (i + 1));
+      box.oninput = function () {
+        if (box.value.trim() === x.title) delete titleEdits[x.id]; else titleEdits[x.id] = box.value.trim();
+      };
+      li.appendChild(box); list.appendChild(li);
+    });
+  }
+  function switchForm(form) {
+    var redo = Object.keys(pvEdits).length || Object.keys(qaChoices).length || Object.keys(titleEdits).length
+      || (window.RWFormat && RWFormat.changed()) || RWPictures.get().length;
+    var go = function () { readAs(form); };
+    if (!redo) return go();
+    RWDrafts.ask({
+      title: form === 'poetry' ? 'Set this book as poetry?' : 'Set this book as prose?',
+      text: 'The file is read again, so changes to its words, titles, formatting and proofreading start again, and any pictures you added need putting back in place. Your details and cover stay.',
+      actions: [['Yes, read it again', go, true], ['Not now', null]]
+    });
+  }
+  async function readAs(form) {
+    var b = document.getElementById('formSwitch');
+    b.disabled = true; setMeta('Reading your manuscript again…');
+    var ask = function () {
+      return call('/api/sessions/' + S.id + '/form', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: form })
+      }).catch(function () { return null; });
+    };
+    var r = await ask();
+    if (r && r.status === 404 && await reviveSession()) r = await ask();
+    if (!r || !r.ok) {
+      var why = r ? (await r.json().catch(function () { return {}; })).detail : '';
+      b.disabled = false; setMeta('Found: ' + found());
+      toast('Not changed', typeof why === 'string' && why ? why : 'The Studio did not answer. Try again in a minute.');
+      return;
+    }
+    var next = await r.json(), own = RWPictures.get().filter(function (p) { return p.own; });
+    // The author's own pictures wait at the start of the book until they are put back in place.
+    own.forEach(function (p) { p.after = ((next.sections || [])[0] || {}).id || ''; });
+    next.draft = { pictures: own };
+    var name = document.getElementById('uploadFileName').textContent;
+    adopt(next, name);
+    RWPictures.restore(RWPictures.get().concat(own));
+    toast(form === 'poetry' ? 'Set as poetry' : 'Set as prose', 'Found ' + found() + '.' + (own.length ? ' Your pictures are at the start of the book: put them in place in step 2.' : ''));
   }
 
   // Words in the Word file that did not come into the book. It stays on screen until the file
@@ -2729,6 +2846,7 @@
   window.resetUpload = function (e) {
     S = null;
     qaResetForNewManuscript();
+    titleEdits = {}; showAsRead();
     showLost();
     RWPictures.reset(null);
     picker.value = '';
@@ -2808,11 +2926,18 @@
     return reviving;
   }
   async function revive() {
+    var form = S && S.form;      // the author may have changed it since the last save
     if (RWDrafts.kept() && S) {
       var d = await call('/api/draft/open', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ again: S.id }) });
       if (d.ok) {
         S = await d.json();
+        if (S.sections && form && S.form !== form) {
+          var again = await call('/api/sessions/' + S.id + '/form', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: form }) });
+          if (!again.ok) return false;
+          S = Object.assign(await again.json(), { draft: S.draft });
+        }
         renderModeration(S.moderation || []);
         await RWPictures.putBack();
         startBeat();
@@ -2822,7 +2947,7 @@
       if (d.status !== 404) return false;
     }
     if (!LAST_FILE) return false;
-    var fd = uploadForm(LAST_FILE);
+    var fd = uploadForm(LAST_FILE, form);
     var r;
     try { r = await call('/api/sessions', { method: 'POST', body: fd }); } catch (e) { return false; }
     if (!r || !r.ok) return false;
@@ -2851,6 +2976,8 @@
       if (m && m.id) { out[m.id] = pvEdits[pi]; n++; }
     });
     if (n) body.text_edits = out;
+    // An engine from before titles could be corrected sends no sections, and would refuse them.
+    if (S.sections && Object.keys(titleEdits).length) body.titles = Object.assign({}, titleEdits);
   }
 
   function makeBody() {
@@ -2933,6 +3060,16 @@
   async function buildAndDownload() {
     if (!S) { toast('No manuscript yet', 'Upload your manuscript in step 1 first.'); return; }
     if (building) return;
+    // Both go on the cover, the title page and the shop pages: never make a book without them.
+    initPublishingPanel();
+    var lacks = !(pubDetails.title || '').trim() ? 'title' : !(pubDetails.author || '').trim() ? 'author' : '';
+    if (lacks) {
+      showStep(4);
+      document.getElementById(lacks === 'title' ? 'fieldTitle' : 'fieldAuthor').focus();
+      toast(lacks === 'title' ? 'Your book needs a title' : 'Whose book is it?',
+        lacks === 'title' ? 'Type it here, then go to step 7 again.' : 'Type the author’s name as it should appear on the cover, then go to step 7 again.');
+      return;
+    }
     building = true;
     document.getElementById('dlSaveRow').style.display = 'none';
     document.getElementById('dlPrintNote').style.display = 'none';
@@ -3101,7 +3238,7 @@
     if (S && S.form === 'poetry' && t.sher) {
       body.stanzas_per_page = Math.min(10, Math.max(1, t.sher));
     }
-    // The font list is hidden for English prose and for Urdu, where no Devanagari
+    // The font list is hidden for English and for Urdu, where no Devanagari
     // face is used; don't send a choice the book cannot honour.
     var section = document.getElementById('fontSection');
     var shown = section && section.style.display !== 'none';
@@ -3191,6 +3328,7 @@
     var d = (typeof pubDetails === 'object' && pubDetails) || {};
     if (d.title)  body.title  = d.title;
     if (d.author) body.author = d.author;
+    body.subtitle = document.getElementById('fieldSubtitle').value.trim();
     if (d.isbn)   body.isbn   = d.isbn.replace(/[^0-9Xx]/g, '');
     if (d.price) {
       var n = parseFloat(String(d.price).replace(/[^0-9.]/g, ''));
@@ -3265,6 +3403,9 @@
     call: call,
     adopt: adopt,
     revive: reviveSession,
+    titles: function () { return titleEdits; },
+    setTitles: function (x) { titleEdits = Object.assign({}, x); showAsRead(); },
+    title: function (sec, read) { return titleEdits[sec] !== undefined ? titleEdits[sec] : read; },
     index: function () {   // by name: the numbers are only places in the engine's list
       var sug = (S && S.index_suggestions) || [];
       return { picked: Object.keys(indexPicked).map(function (i) { return (sug[i] || {}).heading; }).filter(Boolean), extra: indexExtra };

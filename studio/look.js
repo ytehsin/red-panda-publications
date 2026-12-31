@@ -76,7 +76,6 @@
   var printed = null;    // the engine's own drawing of it, once step 7 has asked
   var paper = '';        // its background colour, which is not exactly the one of the swatch
   function covers() {
-    if (pubDetails.title) $('rpBookTitle').textContent = pubDetails.title;
     var c = coverColours[coverState.colour] || coverColours.night;
     var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
     var hindi = /[ऀ-ॿ]/.test(pubDetails.title || get('rp_title'));
