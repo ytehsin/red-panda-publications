@@ -288,14 +288,14 @@
       try { r = await RWBook.call('/api/sessions/' + sid() + '/preview', json(RWBook.body())); } catch (e) { r = null; }
       if (me !== run) return;
       if (r && r.status === 404 && !revived) {   // the engine restarted: put the book back
-        revived = true; say('The engine restarted. Putting your book back…');
+        revived = true; say('The Studio restarted. Putting your book back…');
         if (await RWBook.revive()) { coverKey = ''; cover(me); continue; }
       }
       if (r && r.status === 429) { await wait(15000); continue; }
       if (r) d = await r.json().catch(function () { return null; });
       if (!r || !r.ok || !d) {
         if (!r && ++tries < 4) { await wait(4000); continue; }
-        return failed(d && typeof d.detail === 'string' ? d.detail : 'The engine could not be reached.');
+        return failed(d && typeof d.detail === 'string' ? d.detail : 'The Studio could not be reached.');
       }
       while (d && d.state === 'making' && me === run) {
         say('Laying out your pages… ' + Math.round((Date.now() - t0) / 1000) + ' s');

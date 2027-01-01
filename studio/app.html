@@ -73,6 +73,7 @@
               <div class="upload-hint">or choose it from your device</div>
               <button class="vh" type="button">Choose your manuscript</button>
               <div class="upload-formats"><span class="format-chip">.docx</span><span class="format-chip">.txt</span><span class="format-chip">.epub</span></div>
+              <div class="upload-limits">Up to 50,000 words. Printed copies with Purple: up to 200 pages.</div>
             </div>
             <div id="uploadDone" style="display:none;">
               <div class="file-info">
@@ -850,7 +851,7 @@
   // They previously promised radif checks, which nothing does, and a social video
   // in the download, which the engine has never produced.
   var tips = {
-    1: "A .docx works best. The engine reads the file itself - title, author, chapters and language - and tells you what it found.",
+    1: "A .docx works best. The Studio reads the file itself - title, author, chapters and language - and tells you what it found.",
     2: "5.5 x 8.5\" (demy octavo) is the Indian trade standard, and what Rekhta print their poetry at. Page size changes the page count and the spine width. Pictures in a Word file come in with it, and you can add more here.",
     3: "The report comes from your own manuscript: spelling (English and Hindi, and common slips in Urdu), common grammar slips, punctuation, repeated words and anything the print fonts cannot set. Identical findings are grouped, so one decision covers every place it occurs.",
     4: "An ISBN is optional here. Amazon KDP gives paperbacks a free one, and Kindle ebooks need none. If you have your own, we check it and draw the barcode.",
@@ -998,13 +999,8 @@
     });
     document.getElementById('panel-' + n).classList.add('active');
 
-    document.querySelectorAll('.step-item').forEach(function(item, i) {
-      item.classList.toggle('done', i + 1 < n);
-      item.classList.toggle('active', i + 1 === n);
-      item.classList.toggle('todo', i + 1 > n);
-      var b = item.querySelector('button');
-      if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    });
+    if (uploadState === 'ready' && n !== currentStep) stepsSeen[currentStep] = true;
+    paintSteps(n);
 
     document.getElementById('progressLabel').textContent = 'Step ' + n + ' of 7';
     document.getElementById('btnContinue').hidden = n === 7;
@@ -1024,6 +1020,20 @@
 
     document.getElementById('stepTipText').textContent = tips[n];
     refreshTipFacts();
+  }
+
+  // A step is ticked once the author has been through it with a book open, not because it
+  // comes before this one. A new file starts again.
+  var stepsSeen = {};
+  function paintSteps(n) {
+    document.querySelectorAll('.step-item').forEach(function(item, i) {
+      var at = i + 1 === n, done = !at && uploadState === 'ready' && !!stepsSeen[i + 1];
+      item.classList.toggle('done', done);
+      item.classList.toggle('active', at);
+      item.classList.toggle('todo', !at && !done);
+      var b = item.querySelector('button');
+      if (at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
   }
 
   // The tip sits under the steps, never over the page. On a phone it opens on a tap.
@@ -1679,7 +1689,7 @@
       return fetch(rwApi() + '/api/sessions/' + sess.id + '/art-upload', { method: 'POST', headers: rwAuth(), body: fd });
     }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The engine could not read it.');
+          if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The Studio could not read it.');
           coverState.artAt = Date.now();   // the engine has it: a saved draft can include it
           if (coverState.imgBlob === file) RWPaintings.about(d);
           return d;
@@ -1721,7 +1731,7 @@
         }
       }).catch(function() {
         if (coverState.stockPhotoId === id) removeCoverImg();
-        showToast('Could not use that photo', 'The engine could not fetch it. Try another, or upload your own.');
+        showToast('Could not use that photo', 'The Studio could not fetch it. Try another, or upload your own.');
       });
     }
     document.getElementById('coverSearchWrap').style.display = 'none';
@@ -2061,10 +2071,6 @@
       if (tocDesc) {
         tocDesc.textContent = isProse ? 'Auto-generated from chapter headings' : 'Auto-generated from poem titles or headings';
       }
-      /* ── TOAST ── */
-      setTimeout(function(){
-        showToast('Book loaded', label + ' - settings pre-filled from your choices.');
-      }, 600);
     } catch(e) {}
   }
   window.addEventListener('DOMContentLoaded', loadEntryContext);
@@ -2340,7 +2346,7 @@
       showToast('Opening your book', 'Fetching the text…');
       pvLoadText().then(function (ok) {
         if (ok) openProofreadView(tab);
-        else showToast('Could not open the book', 'The engine did not answer. Try again in a moment.');
+        else showToast('Could not open the book', 'The Studio did not answer. Try again in a moment.');
       });
       return;
     }
@@ -2712,7 +2718,7 @@
       r = await call('/api/sessions', { method: 'POST', body: fd });
     } catch (e) {
       uploadState = 'failed'; if (currentStep === 3) initQAPanel();
-      setMeta('Could not reach the engine. It may be waking up — try again in a minute.');
+      setMeta('Could not reach the Studio. It may be waking up — try again in a minute.');
       return;
     }
     if (!r.ok) {
@@ -2729,7 +2735,7 @@
       + (S.pictures_note ? 'Some pictures could not come in. ' : '') + 'See them in step 2, Typeset.');
     else toast('Manuscript read', 'Found ' + found() +
       (S.notes && S.notes.length ? '. ' + S.notes[0] : '.'));
-    RWPaintings.putBack(S.id).catch(function () { removeCoverImg(); });
+    if (!RWPaintings.suggest(S.form)) RWPaintings.putBack(S.id).catch(function () { removeCoverImg(); });
     RWDrafts.newFile(file.name);
   }
 
@@ -2741,6 +2747,7 @@
     document.getElementById('uploadZone').classList.add('has-file');
     document.getElementById('uploadFileName').textContent = fileName;
     uploadState = 'ready';
+    stepsSeen = {}; paintSteps(currentStep);
     qaResetForNewManuscript();
     if (currentStep === 3) initQAPanel();
     refreshTipFacts();
@@ -2784,9 +2791,13 @@
       li.appendChild(box); list.appendChild(li);
     });
   }
+  // Work that reading a file again would undo.
+  function changed() {
+    return Object.keys(pvEdits).length || Object.keys(qaChoices).length || Object.keys(titleEdits).length
+      || (window.RWFormat && RWFormat.changed()) || RWPictures.get().some(function (p) { return p.own; });
+  }
   function switchForm(form) {
-    var redo = Object.keys(pvEdits).length || Object.keys(qaChoices).length || Object.keys(titleEdits).length
-      || (window.RWFormat && RWFormat.changed()) || RWPictures.get().length;
+    var redo = changed() || RWPictures.get().length;
     var go = function () { readAs(form); };
     if (!redo) return go();
     RWDrafts.ask({
@@ -2886,14 +2897,23 @@
 
   var originalReset = window.resetUpload;
   window.resetUpload = function (e) {
-    S = null;
+    e.stopPropagation();
+    if (!S || !changed()) { dropFile(e); return; }
+    RWDrafts.ask({
+      title: 'Change the file?',
+      text: 'Your corrections, titles, formatting and the pictures you added belong to this file, so they start again with the new one. Your details and cover stay.',
+      actions: [['Keep this file', null, true], ['Yes, change the file', function () { dropFile(e); }]]
+    });
+  };
+  function dropFile(e) {
+    S = null; uploadState = ''; stepsSeen = {}; paintSteps(currentStep);
     qaResetForNewManuscript();
     titleEdits = {}; showAsRead();
     showLost();
     RWPictures.reset(null);
     picker.value = '';
     if (typeof originalReset === 'function') originalReset(e);
-  };
+  }
 
   // drag and drop onto the same zone
   var zone = document.getElementById('uploadZone');
@@ -2931,11 +2951,11 @@
       return;
     }
     toast('Your session ended',
-      'The engine restarted, which clears books in progress. Your manuscript needs uploading again - nothing else is lost.');
+      'The Studio restarted, which clears books in progress. Your manuscript needs uploading again - nothing else is lost.');
     var sub = document.getElementById('download-panel-sub');
     if (sub) {
       sub.innerHTML = '<strong>Your session ended before the book was finished.</strong> '
-        + 'The engine restarts on every update, and that clears books in progress. '
+        + 'The Studio restarts on every update, and that clears books in progress. '
         + '<button type="button" class="lnk-inline" onclick="showStep(1)">Upload your manuscript again</button> '
         + 'to start over - your typeset, proofing and cover choices are still filled in.';
     }
@@ -3037,8 +3057,11 @@
     return body;
   }
 
+  var madeOf = '';   // the choices the finished book was made from
+  document.getElementById('dlSave').addEventListener('click', function () { RWDrafts.downloaded(madeOf); });
   async function postMake() {
     await RWPaintings.idle();    // the cover's picture first, if it is still on its way
+    madeOf = RWDrafts.work();
     return call('/api/sessions/' + S.id + '/make', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -3124,7 +3147,7 @@
       r = await postMake();
     } catch (e) {
       building = false; allPills('<span class="dl-pill failed">Failed</span>');
-      toast('Could not reach the engine', 'It may be waking up. Try again in a minute.');
+      toast('Could not reach the Studio', 'It may be waking up. Try again in a minute.');
       return;
     }
     // The engine may already have forgotten this book before we even asked it
@@ -3132,7 +3155,7 @@
     // that window clears the session. Put it back and ask again.
     if (r && r.status === 404) {
       revived = true;
-      allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+      allPills('<span class="dl-pill pending">The Studio restarted - starting again…</span>');
       if (await reviveSession()) {
         r = await postMake().catch(function () { return null; });
       }
@@ -3163,8 +3186,8 @@
       } catch (e) {
         if (++consecutiveFailures < 8) continue;    // a blip; keep waiting
         building = false; allPills('<span class="dl-pill failed">Lost contact</span>');
-        toast('Lost contact with the engine',
-          'Your connection dropped, or the engine went down. Your book is still on it - try the download again.');
+        toast('Lost contact with the Studio',
+          'Your connection dropped, or the Studio went down. Your book may still be there - try the download again.');
         return;
       }
       if (pr.status === 404) {
@@ -3173,7 +3196,7 @@
         // whole session.
         if (!revived) {
           revived = true;
-          allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+          allPills('<span class="dl-pill pending">The Studio restarted - starting again…</span>');
           var ok = await reviveSession();
           if (ok) {
             var again = await postMake().catch(function () { return null; });
@@ -3187,7 +3210,7 @@
       if (!pr.ok) {
         if (++consecutiveFailures < 8) continue;
         building = false; allPills('<span class="dl-pill failed">Failed</span>');
-        toast('The engine is not answering',
+        toast('The Studio is not answering',
           'It replied ' + pr.status + ' several times running. Give it a minute and try again.');
         return;
       }
@@ -3200,7 +3223,7 @@
       // minutes and no file ever came.
       if (st.state === 'failed' || st.state === 'error') {
         building = false; allPills('<span class="dl-pill failed">Failed</span>');
-        toast('Could not make the book', st.error || 'The engine reported a problem.');
+        toast('Could not make the book', st.error || 'The Studio reported a problem.');
         return;
       }
       if (st.state === 'done') {
@@ -3214,7 +3237,7 @@
         try { zip = await call('/api/sessions/' + S.id + '/download'); } catch (e) { zip = null; }
         if (zip && zip.status === 404 && !revived) {
           revived = true;
-          allPills('<span class="dl-pill pending">Engine restarted - starting again…</span>');
+          allPills('<span class="dl-pill pending">The Studio restarted - starting again…</span>');
           if (await reviveSession()) {
             var retry = await postMake().catch(function () { return null; });
             if (retry && retry.ok) { consecutiveFailures = 0; continue; }
@@ -3427,9 +3450,11 @@
   // The engine serves a few books at a time. A session left open holds one of those
   // places, so give it back on the way out, saving first if the author keeps a draft.
   // On pagehide only: beforeunload also fires when the page then stays open.
+  var ended = null;   // the book this page had, in case the browser shows the page again
   function release() {
     if (beat) { clearInterval(beat); beat = null; }
     if (!S) return;
+    ended = S;
     if (RWDrafts.leave(S, API, PASS)) { S = null; return; }
     var url = API + '/api/sessions/' + S.id;
     try {
@@ -3439,6 +3464,13 @@
     S = null;
   }
   window.addEventListener('pagehide', release);
+  // Back button to a page the browser kept in memory. Every choice is still on it and so is the
+  // file, so read the file again. A saved draft is reopened by drafts.js instead.
+  window.addEventListener('pageshow', async function (e) {
+    if (!e.persisted || !ended || S || RWDrafts.kept()) return;
+    S = ended; ended = null;
+    if (!(await reviveSession())) showSessionEnded();
+  });
 
   // For drafts.js
   window.RWStudio = {

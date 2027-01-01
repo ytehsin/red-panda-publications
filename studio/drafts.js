@@ -1,8 +1,9 @@
 /* Red Panda Studio — Save draft, and coming back to a saved book.
  *
- * Nothing is kept until the author presses Save draft and says yes. From then on this page
- * saves by itself a moment after every change, and the same access code opens the book again
- * on any device: the file, the pictures, and every choice made on these screens.
+ * Nothing is kept until the author says yes: this page asks once a file has been read, and Save
+ * draft asks again. From then on it saves by itself a moment after every change, and the same
+ * access code opens the book again on any device: the file, the pictures, and every choice made
+ * on these screens. Until then, closing or refreshing the page brings up the browser's warning.
  *
  * The engine keeps the draft (POST /api/sessions/{id}/draft) and only stores what this file
  * hands it: capture() reads the screens, restore() puts them back. A paragraph's id and a
@@ -24,6 +25,9 @@
   var holdUntil = 0;      // after a failed save, when to try again
   var troubled = false;   // the author has been told that saving fails
   var opening = false;    // a saved book is being put back: don't save half of it
+  var offered = false;    // the author has been asked once, after an upload
+  var inHand = '';        // the choices in the book the author last downloaded
+  var going = false;      // this page is reloading itself on purpose
 
   var FIELDS = ['fieldPaper', 'fieldKdpPaper', 'fieldTitle', 'fieldAuthor', 'fieldSubtitle', 'fieldISBN', 'fieldPrice',
     'fieldEbookISBN', 'fieldChapterStart', 'fieldBlurb', 'fieldPublisher', 'fieldEdition', 'fieldPublicDomain',
@@ -290,19 +294,38 @@
       return true;
     } catch (e) { return false; }
   }
+  // Would closing the page now lose work? Not if it is saved, or already downloaded as it stands.
+  function work() { return JSON.stringify(capture()); }
+  function unsaved() {
+    if (going || opening || !Studio.session()) return false;
+    if (!kept) return work() !== inHand;
+    return snapshot() !== last && (troubled || new Blob([JSON.stringify(payload({ end: true }))]).size > KEEPALIVE_MAX);
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (unsaved()) { e.preventDefault(); e.returnValue = ''; }
+  });
   // Back button to a page the browser kept in memory: its session was ended on the way out.
   window.addEventListener('pageshow', function (e) { if (e.persisted && kept) location.reload(); });
 
   // ── a new file on this page ───────────────────────────────────────────
-  // Called once a newly chosen file has been read. The saved book is still the old one.
+  // Called once a newly chosen file has been read. If one is saved, it is still the old one.
   function newFile(name) {
-    if (!kept) return;
+    if (!kept) { offer(); return; }
     kept = false; paint();
     ask({
       title: 'Save this file in place of the old one?',
       text: 'Your saved book was made from the earlier file. Saving “' + name + '” replaces it.',
       actions: [['Yes, replace it', function () { save(true); }, true], ['Not now', null]]
     });
+  }
+
+  // Ask once, as soon as there is a book to lose. Save draft stays there for a later yes.
+  async function offer() {
+    if (offered) return;
+    var s = Studio.session(), d = await about();
+    if (!d || !d.available || offered || kept || saving || box.open || !s || Studio.session() !== s) return;
+    offered = true;
+    consent(d, true);
   }
 
   // ── what the author sees ──────────────────────────────────────────────
@@ -338,16 +361,23 @@
     b.disabled = false;
     if (!d) { showToast('Not saved', 'The Studio did not answer. Try again in a minute.'); return; }
     if (!d.available) { showToast('Saving is not available just now', 'Please finish and download your book before you leave this page.'); return; }
+    offered = true;
+    consent(d, false);
+  }
+  // `first`: the page is asking, not the author, so an older saved book is not one tap from being replaced.
+  function consent(d, first) {
+    var yes = [d.draft ? 'Yes, replace it' : 'Yes, keep my book', async function () {
+      if (await save(true)) showToast('Your book is saved', 'It is saved as you work from now on.');
+    }, !(first && d.draft)];
     ask({
       title: 'Keep my book on Red Panda’s server so I can come back?',
       text: 'Your file, pictures and choices are kept, and saved as you work. '
         + (RPAccess.owner() ? 'They are kept under your owner login: only that opens them, on any device. An access code does not. '
           : 'On any device, enter ' + who + ' to open them' + (until() ? ', ' + until() : '') + '. ')
-        + 'You can delete them at any time.',
+        + 'You can delete them at any time.'
+        + (first ? ' If you choose Not now, this book is lost when you close or refresh this page. You can still press Save draft later.' : ''),
       warn: d.draft ? 'This replaces the book you saved before: “' + (d.draft.title || d.draft.file_name) + '”, saved ' + clock(d.draft.saved_at) + '.' : '',
-      actions: [[d.draft ? 'Yes, replace it' : 'Yes, keep my book', async function () {
-        if (await save(true)) showToast('Your book is saved', 'It is saved as you work from now on.');
-      }, true], ['Not now', null]]
+      actions: first && d.draft ? [['Not now', null, true], yes] : [yes, ['Not now', null]]
     });
   }
   function savedCard() {
@@ -380,7 +410,7 @@
       title: 'This book is open somewhere else',
       text: 'It was opened on another page or device after this one, so this page has stopped saving.',
       actions: [
-        ['Open the newest copy here', function () { location.hash = 'draft'; location.reload(); }, true],
+        ['Open the newest copy here', function () { going = true; location.hash = 'draft'; location.reload(); }, true],
         ['Save this page’s copy instead', function () { save(true); }]]
     });
   }
@@ -418,6 +448,8 @@
     elsewhere: elsewhere,
     leave: leave,
     newFile: newFile,
+    work: work,
+    downloaded: function (of) { inHand = of; },   // the finished book is on the author's computer
     ask: ask
   };
   if (location.hash === '#draft') openSaved();
