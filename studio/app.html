@@ -130,6 +130,16 @@
             <button type="button" class="sel-card" onclick="selectCard('densityCards',this,'density','wide')"><i class="lines" style="--m:5px;--g:6px"></i><span class="sel-card-title">Wide</span><span class="sel-card-sub">More space between lines</span></button>
           </div>
 
+          <!-- English and Hindi prose: how lines are broken. Books saved before this choice keep "Simple lines". -->
+          <div id="linesSection" style="display:none">
+            <div class="field-label">Lines</div>
+            <div class="selector-cards" id="linesCards">
+              <button type="button" class="sel-card selected" onclick="selectCard('linesCards',this,'lines','fine')"><span class="sel-card-title">Even lines</span><span class="sel-card-sub">Recommended: fewer wide gaps between words, fewer one-word last lines</span></button>
+              <button type="button" class="sel-card" onclick="selectCard('linesCards',this,'lines','classic')"><span class="sel-card-title">Simple lines</span><span class="sel-card-sub">Each line is filled in turn</span></button>
+            </div>
+            <p class="field-hint">You can see the difference on the pages in step 6.</p>
+          </div>
+
           <div class="stepper" id="sherStepper">
             <div>
               <div class="stepper-label">Sher per page</div>
@@ -285,6 +295,21 @@
           </div>
           </div><!-- /band -->
           <div class="pad">
+
+          <div class="qa-tools" id="qa-tools">
+            <div id="qa-spelling-box">
+              <label class="field-label" for="qaSpelling">English spelling</label>
+              <select class="field-input" id="qaSpelling" onchange="qaSetSpelling(this.value)">
+                <option value="auto">As my book mostly does</option>
+                <option value="uk">British (colour, realise)</option>
+                <option value="us">American (color, realize)</option>
+              </select>
+            </div>
+            <div id="qa-ignored" style="display:none">
+              <div class="field-label">Words you told us to ignore</div>
+              <div class="qa-ignored-list" id="qa-ignored-list"></div>
+            </div>
+          </div>
 
           <!-- SECTION: Must fix -->
           <div class="qa-section" id="qa-sec-block" style="display:none;">
@@ -735,6 +760,7 @@
 
         <div class="pad">
         <div id="rvNotes"></div>
+        <div id="rvCheck" role="status"></div>
         <!-- Summary cards -->
         <div class="review-summary-grid" id="reviewSummaryGrid">
           <div class="review-card">
@@ -1105,7 +1131,9 @@
     document.getElementById('qa-scan-sub').textContent = 'Your manuscript was checked while it was being read.';
 
     // Pull the real text too, so "Open full book" shows this book and not a sample.
-    pvLoadText().then(function () {
+    var english = sess.language === 'en';
+    Promise.all([pvLoadText(), english && qaSpelling !== 'auto' ? qaFetchSpelling(qaSpelling) : null]).then(function (got) {
+      if (got[1] === false) qaSpelling = 'auto';   // the report shown is for the book's own spelling
       document.getElementById('qa-scanning').classList.remove('visible');
       renderQAResults();
     });
@@ -1118,6 +1146,16 @@
   var qaChoices = {};
   // {row element id: the group of findings that row stands for}
   var qaGroupByRow = {};
+  // 'auto' | 'uk' | 'us': the engine looks for the other spelling.
+  var qaSpelling = 'auto';
+  // Words (usually names) the author settled once: never asked about again in this book.
+  var qaIgnored = [];
+  var QA_WORD_RULES = ['dictionary_spelling', 'name_consistency', 'word_style', 'spelling_consistency',
+    'nukta_consistency', 'hindi_spelling', 'hindi_mixed_spelling', 'urdu_spelling'];
+  // Same word, whatever its capitals and with or without ’s.
+  function qaWord(w) { return String(w || '').normalize('NFC').toLowerCase().replace(/[\u2019']s$/, ''); }
+
+  function qaIgnores(word) { return qaIgnored.some(function (w) { return qaWord(w) === word; }); }
 
   // The live session lives inside the engine-wiring block at the foot of the page.
   function qaSession() {
@@ -1191,6 +1229,8 @@
           replacement: fixable ? it.replacement : null,
           fixable: fixable && !isBlocker,
           oneByOne: !!it.one_by_one,   // depends on the meaning: never part of "Accept all"
+          word: !isBlocker && QA_WORD_RULES.indexOf(it.rule) >= 0 && /^\S+$/.test(it.original || '') ? qaWord(it.original) : '',
+          rule: it.rule || '',
           type: isBlocker ? 'block' : 'flag'
         };
         order.push(g);
@@ -1253,8 +1293,27 @@
       var el = document.getElementById(containerId);
       el.innerHTML = '';
       issues.forEach(function (g) { qaGroupByRow[containerId + '-' + g.rowKey] = g; });
+      // Findings of one kind stand together, under a heading that can settle the whole kind.
+      var kinds = [], byKind = {};
+      issues.forEach(function (g) { if (!byKind[g.title]) { byKind[g.title] = []; kinds.push(g.title); } byKind[g.title].push(g); });
+      if (kind === 'flag') issues = [].concat.apply([], kinds.map(function (k) { return byKind[k]; }));
+      var under = '';
       issues.forEach(function (issue) {
         var rowId = containerId + '-' + issue.rowKey;
+        if (kind === 'flag' && issue.title !== under) {
+          under = issue.title;
+          var same = byKind[under], can = same.filter(qaKindFix);
+          var head = document.createElement('div');
+          head.className = 'qa-kind';
+          head.innerHTML = '<h3>' + qaEsc(under) + ' <span>' + same.length + '</span></h3>'
+            + (can.length > 1 ? '<button type="button" class="qa-btn qa-btn-skip qa-kind-all">Accept these ' + can.length + ' fixes</button>' : '');
+          var all = head.querySelector('button');
+          if (all) all.onclick = function () {
+            can.forEach(function (g) { if (!qaChoices[g.ids[0]]) qaDecide(containerId + '-' + g.rowKey, 'change'); });
+          };
+          if (all) all.settled = function () { return can.every(function (g) { return qaChoices[g.ids[0]]; }); };
+          el.appendChild(head);
+        }
         var row = document.createElement('div');
         row.className = 'qa-issue-row';
         row.id = rowId;
@@ -1267,11 +1326,11 @@
           var allWord = issue.count > 1 ? 'Accept all ' + issue.count : 'Accept the fix';
           actions = '<div class="qa-issue-actions">'
                   + '<button class="qa-btn qa-btn-accept" onclick="qaDecide(\'' + rowId + '\',\'change\')">' + allWord + '</button>'
-                  + '<button class="qa-btn qa-btn-skip" onclick="qaDecide(\'' + rowId + '\',\'keep\')">Keep as is</button>'
+                  + qaKeepButton(issue, rowId, 'Keep as is')
                   + '</div>';
         } else {
           actions = '<div class="qa-issue-actions">'
-                  + '<button class="qa-btn qa-btn-skip" onclick="qaDecide(\'' + rowId + '\',\'keep\')">Got it</button>'
+                  + qaKeepButton(issue, rowId, 'Got it')
                   + '</div>';
         }
         var titleText = qaEsc(issue.title)
@@ -1311,12 +1370,108 @@
     }
 
     document.getElementById('qa-results').classList.add('visible');
+    var english = sess && sess.language === 'en';
+    document.getElementById('qa-spelling-box').style.display = english ? '' : 'none';
+    document.getElementById('qaSpelling').value = qaSpelling;
+    qaPutBack({});
+  }
+
+  // Which fixes a whole kind may take at once: never grammar, and never which of two names is right.
+  function qaKindFix(g) {
+    return g.fixable && g.rule !== 'name_consistency' && (!g.oneByOne || g.title === 'One style throughout');
+  }
+  function qaKeepButton(g, rowId, label) {
+    return g.word
+      ? '<button class="qa-btn qa-btn-skip" onclick="qaIgnore(\'' + rowId + '\')">Ignore this word everywhere</button>'
+      : '<button class="qa-btn qa-btn-skip" onclick="qaDecide(\'' + rowId + '\',\'keep\')">' + label + '</button>';
+  }
+
+  // Decisions made earlier, put back on a freshly drawn report. Returns how many no longer fit.
+  function qaPutBack(saved) {
+    var known = {}, lost = 0;
+    Object.keys(qaGroupByRow).forEach(function (row) {
+      qaGroupByRow[row].ids.forEach(function (id) { known[id] = true; });
+    });
+    qaChoices = {};
+    Object.keys(saved).forEach(function (id) { if (known[id]) qaChoices[id] = saved[id]; else lost++; });
+    Object.keys(qaGroupByRow).forEach(function (row) {
+      var g = qaGroupByRow[row], made = qaChoices[g.ids[0]];
+      if (!made && g.word && qaIgnores(g.word)) qaDecide(row, 'keep');
+      else if (made) qaMarkRow(row, made);
+    });
+    qaShowIgnored();
+    return lost;
+  }
+
+  function qaIgnore(rowId) {
+    var g = qaGroupByRow[rowId];
+    if (!g) return;
+    if (!qaIgnores(g.word)) qaIgnored.push(g.original.replace(/[\u2019']s$/, ''));
+    qaDecide(rowId, 'keep');
+    Object.keys(qaGroupByRow).forEach(function (row) {
+      var x = qaGroupByRow[row];
+      if (x.word === g.word && !qaChoices[x.ids[0]]) qaDecide(row, 'keep');
+    });
+    qaShowIgnored();
+  }
+  function qaAskAgain(word) {
+    word = qaWord(word);
+    qaIgnored = qaIgnored.filter(function (w) { return qaWord(w) !== word; });
+    var left = Object.assign({}, qaChoices);
+    Object.keys(qaGroupByRow).forEach(function (row) {
+      var g = qaGroupByRow[row];
+      if (g.word === word) g.ids.forEach(function (id) { if (left[id] === 'keep') delete left[id]; });
+    });
+    renderQAResults();
+    qaPutBack(left);
+  }
+  function qaShowIgnored() {
+    var box = document.getElementById('qa-ignored-list');
+    document.getElementById('qa-ignored').style.display = qaIgnored.length ? '' : 'none';
+    box.textContent = '';
+    qaIgnored.forEach(function (w) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = w + '  ×';
+      b.setAttribute('aria-label', 'Ask about “' + w + '” again');
+      b.onclick = function () { qaAskAgain(w); };
+      box.appendChild(b);
+    });
+  }
+
+  // The engine reads the book again for the chosen spelling; every other finding keeps its id.
+  var qaSpellRun = 0;
+  function qaFetchSpelling(style) {
+    var me = ++qaSpellRun, sess = qaSession();
+    if (!sess || !sess.id) return Promise.resolve(false);
+    return RWBook.call('/api/sessions/' + sess.id + '/spelling', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style: style })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || me !== qaSpellRun || qaSession() !== sess) return false;
+      d.proofreading.auto_applied = (sess.proofreading || {}).auto_applied || 0;
+      sess.proofreading = d.proofreading;
+      return true;
+    }).catch(function () { return false; });
+  }
+  function qaSetSpelling(style) {
+    var box = document.getElementById('qaSpelling'), saved = qaChoices;
+    box.disabled = true;
+    qaFetchSpelling(style).then(function (ok) {
+      box.disabled = false;
+      if (!ok) { box.value = qaSpelling; showToast('That did not work', 'The engine could not be reached. Please try again.'); return; }
+      qaSpelling = style;
+      renderQAResults();
+      qaPutBack(Object.assign({}, saved, qaChoices));
+      var n = ((qaSession().proofreading || {}).items || []).filter(function (x) { return x.rule === 'spelling_consistency'; }).length;
+      if (style === 'auto') showToast('Your book’s own spelling', n ? n + ' place' + (n !== 1 ? 's' : '') + ' where it mixes British and American.' : 'We found no mixing of British and American.');
+      else showToast(style === 'uk' ? 'British spelling' : 'American spelling', n ? n + ' place' + (n !== 1 ? 's' : '') + ' to change, listed under Spelling. Nothing changes until you accept.' : 'We found nothing to change.');
+    });
   }
 
   function qaMarkRow(rowId, choice) {
     var row = document.getElementById(rowId);
     if (!row) return;
     row.classList.add('made');
+    document.querySelectorAll('.qa-kind-all').forEach(function (b) { if (b.settled && b.settled()) b.hidden = true; });
     if (choice === 'change') row.classList.add('changed');
   }
 
@@ -1339,7 +1494,7 @@
       places += g.count;
       qaMarkRow(rowId, 'change');
     });
-    var look = left ? left + ' that depend' + (left !== 1 ? '' : 's') + ' on your meaning ' + (left !== 1 ? 'are' : 'is') + ' left for you to decide one by one.' : '';
+    var look = left ? left + ' that depend' + (left !== 1 ? '' : 's') + ' on your meaning or taste ' + (left !== 1 ? 'are' : 'is') + ' left for you to decide one by one.' : '';
     if (places === 0) {
       showToast(left ? 'Please look at these yourself' : 'Nothing to apply',
                 look || 'None of these suggest a specific replacement.');
@@ -1382,7 +1537,7 @@
   // ── TYPESET ──────────────────────────────────
   // 5.5 x 8.5in (demy octavo) is the Indian trade standard for poetry and prose alike —
   // it is what Rekhta Publications print their ghazal and nazm collections at.
-  var typeset = { pageSize: '5.5x8.5', density: 'standard', font: 'Tiro Devanagari Hindi', sher: 7 };
+  var typeset = { pageSize: '5.5x8.5', density: 'standard', lines: 'fine', font: 'Tiro Devanagari Hindi', sher: 7 };
 
   function selectCard(groupId, el, key, val) {
     document.querySelectorAll('#' + groupId + ' .sel-card').forEach(function(c){ c.classList.remove('selected'); });
@@ -2021,6 +2176,10 @@
       var digitsSection = document.getElementById('digitsSection');
       if (digitsSection) digitsSection.style.display = isHindi || isUrdu ? '' : 'none';
       if (isHindi || isUrdu) ownDigits(isUrdu ? 'urdu' : 'devanagari');
+
+      // Lines: only prose in English or Hindi has a choice to make.
+      var linesSection = document.getElementById('linesSection');
+      if (linesSection) linesSection.style.display = isProse && !isUrdu ? '' : 'none';
 
       // Density card descriptions: adapt sher → line/chapter language
       var densityCards = document.querySelectorAll('#densityCards .sel-card');
@@ -2964,7 +3123,11 @@
   // the same answers. Returns true when the book is back on the engine.
   var reviving = null;   // the heartbeat, a save and the preview can all notice at once
   function reviveSession() {
-    if (!reviving) reviving = revive().catch(function () { return false; }).then(function (ok) { reviving = null; return ok; });
+    if (!reviving) reviving = revive().catch(function () { return false; }).then(function (ok) {
+      reviving = null;
+      if (ok && S && S.language === 'en' && qaSpelling !== 'auto') qaFetchSpelling(qaSpelling);   // the report it came back with is the plain one
+      return ok;
+    });
     return reviving;
   }
   async function revive() {
@@ -3289,6 +3452,8 @@
     if (t.density === 'tight' || t.density === 'standard' || t.density === 'wide') {
       body.density = t.density;
     }
+    var lines = document.getElementById('linesSection');
+    if (lines && lines.style.display !== 'none' && t.lines === 'fine') body.line_breaks = 'fine';
     var digits = document.getElementById('digitsSection');
     if (digits && digits.style.display !== 'none' && ['latin', 'devanagari', 'urdu'].indexOf(t.digits) >= 0) {
       body.page_digits = t.digits;
@@ -3306,6 +3471,7 @@
       out[id] = choices[id];
       any = true;
     }
+    if (S && S.language === 'en' && qaSpelling !== 'auto') body.spelling = qaSpelling;
     // Findings left undecided are simply not sent: the engine leaves those alone.
     if (any) body.proof_choices = out;
   }
