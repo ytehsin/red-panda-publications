@@ -124,6 +124,9 @@
             <button type="button" class="sel-card" onclick="selectCard('pageSizeCards',this,'pageSize','6x9')"><i class="sheet" style="--sw:31px;--sh:46px"></i><span class="sel-card-title">6 × 9″</span><span class="sel-card-sub">Non-fiction, prose</span></button>
             <div class="sel-card soon"><i class="sheet" style="--sw:43px;--sh:43px"></i><span class="sel-card-title">8.5 × 8.5″</span><span class="sel-card-sub">Illustrated, soon</span></div>
           </div>
+          <!-- pages.js -->
+          <p class="field-hint" id="pagesLine" role="status" hidden></p>
+          <p class="pic-note" id="pagesFree" hidden></p>
 
           <div class="field-label">Density</div>
           <div class="selector-cards" id="densityCards">
@@ -217,6 +220,7 @@
         <aside class="view s2" aria-label="Sample page"><div>
           <h2>How a page will feel</h2>
           <div class="pgbox"><div class="pg" id="samplePage"></div></div>
+          <p class="pages-view" id="pagesView" hidden></p>
           <p>A sample, to help you choose. You turn the real pages of your book in Review.</p>
         </div></aside>
       </div>
@@ -389,6 +393,26 @@
             <input class="field-input" type="number" placeholder="e.g. 299" id="fieldPrice" oninput="onFieldInput('price')">
           </div>
         </div>
+
+        <!-- pages.js. What is typed here is only for the sum: it is not printed, saved or sent. -->
+        <details class="price-help">
+          <summary>Work out your price</summary>
+          <p class="field-hint" id="ppPages" hidden></p>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="ppCost">Cost to print one copy (₹)</label>
+              <input class="field-input" type="number" min="0" step="any" inputmode="decimal" id="ppCost">
+              <div class="field-hint">Ask your printer. It is usually less for each copy when you print more.</div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ppShare">The shop’s share (%)</label>
+              <input class="field-input" type="number" min="0" max="99" step="any" inputmode="decimal" id="ppShare">
+              <div class="field-hint">Ask the shop or website that will sell your book.</div>
+            </div>
+          </div>
+          <p class="field-hint" id="ppOut" role="status"></p>
+          <p class="field-hint">Delivery, packing and tax are not counted. Amazon KDP works out its own royalty.</p>
+        </details>
 
         <div class="field-row">
           <div class="field-group">
@@ -3821,6 +3845,7 @@
 <script src="look.js"></script>
 <script src="review.js"></script>
 <script src="pictures.js"></script>
+<script src="pages.js"></script>
 <script src="drafts.js"></script>
 </body>
 </html>

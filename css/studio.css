@@ -274,6 +274,8 @@ div.ready .bt { margin-top: 24px; min-height: 50px; padding-inline: 26px; font-s
 .selected::after { content: ""; position: absolute; top: 9px; right: 9px; width: 20px; height: 20px; border-radius: 50%; background: var(--dark) var(--tick) center / 14px no-repeat; }
 .sel-card-title { font-weight: 700; }
 .sel-card-sub, .font-name { font-size: 12.5px; line-height: 1.35; font-weight: 500; color: var(--mute); }
+.sel-card .pages { margin-top: 4px; font-weight: 700; color: var(--ink); }
+.view .pages-view { font-size: 15px; font-weight: 700; }
 .sel-card.soon { border-style: dashed; color: var(--mute); cursor: default; }
 .sheet { display: block; margin: calc(46px - var(--sh)) 0 8px; width: var(--sw); height: var(--sh); border: 2px solid currentColor; border-radius: 1px 3px 3px 1px; background: #fff; }
 .lines { width: 34px; height: 42px; margin-bottom: 8px; padding: var(--m); border: 2px solid var(--ink); border-radius: 1px 3px 3px 1px; background: repeating-linear-gradient(var(--ink) 0 1.5px, transparent 1.5px var(--g)) content-box #fff; }
@@ -380,6 +382,9 @@ select.field-input { padding-right: 38px; appearance: none; background: url("dat
 .field-hint.good { color: #17603A; font-weight: 600; } .field-hint.bad { color: var(--bad); font-weight: 600; }
 .tickline { display: flex; gap: 11px; align-items: flex-start; min-height: 46px; padding: 11px 13px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
 input[type=checkbox] { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--dark); }
+.price-help { margin-top: 16px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; }
+.price-help summary { font-weight: 700; cursor: pointer; }
+#ppOut:empty { display: none; }
 .matter-title { margin-top: 28px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
 .matter-item { border-top: 1px solid var(--line); }
 .matter-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 13px 0; }

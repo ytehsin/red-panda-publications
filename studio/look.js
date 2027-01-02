@@ -43,6 +43,7 @@
   function size() { return (typeset.pageSize || '5.5x8.5').split('x').map(Number); }
 
   function page() {
+    if (window.RWPages) RWPages.ask();
     document.documentElement.style.setProperty('--ratio', size()[0] / size()[1]);
     all('#sherStepper .stepper-btn').forEach(function (b, i) { b.disabled = i ? typeset.sher >= 10 : typeset.sher <= 4; });
     var pg = $('samplePage'), room = pg.parentNode.clientHeight;

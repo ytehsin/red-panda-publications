@@ -87,6 +87,7 @@
 
   // ── the list ──────────────────────────────────────────────────────────
   function render() {
+    if (window.RWPages) RWPages.ask();
     var s = Studio.session();
     $('picCount').textContent = pics.length ? pics.length + (pics.length === 1 ? ' picture' : ' pictures') + '. Black and white in the printed book, colour in the ebook.'
       : s ? 'No pictures yet. They print in black and white, and stay in colour in the ebook.' : 'Upload your manuscript first. Pictures in a Word file come in with it.';
