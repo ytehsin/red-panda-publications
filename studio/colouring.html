@@ -405,12 +405,15 @@ const layoutMode = () => (LAYOUTS.find(l => l[0] === st.layout) || LAYOUTS[0])[3
 const defaultMode = (p) => supports(p, layoutMode()) ? layoutMode() : 'outline';
 const fitsLayout = (p) => st.layout === 'guide' ? paintable(p) && supports(p, 'painted') : st.layout === 'mirror' ? isMirror(p) : true;
 // Book kind changed: every page takes the kind's style; pages it can't use wait aside.
+const fillFrames = () => pages.concat(aside).forEach((p, k) => { if (!p.frame) p.frame = frameIds()[k % frameIds().length]; });
 function applyLayout() {
   if (st.layout === 'borders') return;
+  fillFrames();   // every picture has a border to face, if the book becomes "picture + own drawing"
   const all = pages.concat(aside);
   pages = all.filter(fitsLayout); aside = all.filter(p => !fitsLayout(p));
+  if (pages.length > maxItems()) aside = pages.splice(maxItems()).concat(aside);
   pages.forEach(p => { p.mode = defaultMode(p); });
-  if (aside.length) say(`${aside.length} page${aside.length > 1 ? 's' : ''} can't be used in this kind of book, so ${aside.length > 1 ? 'they are' : 'it is'} kept aside. Choose another kind in Book settings to bring ${aside.length > 1 ? 'them' : 'it'} back.`, 'ok');
+  if (aside.length) say(`${aside.length} page${aside.length > 1 ? 's' : ''} can't be used in this kind of book (up to ${maxItems()} pictures), so ${aside.length > 1 ? 'they are' : 'it is'} kept aside. Choose another kind in Book settings to bring ${aside.length > 1 ? 'them' : 'it'} back.`, 'ok');
 }
 
 // ── Talking to the engine ───────────────────────────────────────────────────
@@ -547,7 +550,7 @@ function art(p, lazy = true) {
   return `<img src="${src(p)}" alt=""${lazy ? ' loading="lazy"' : ''} draggable="false" onerror="imgErr()">`;
 }
 const testNote = () => `<div class="note">Test your colours here<div class="grid">${'<i></i>'.repeat(8)}</div><small>Try each colour here before you use it.</small></div>`;
-const NOTES = { test: testNote, blank: () => '', back: () => '<div class="note"><small>Left blank, so colours never show through onto the next picture.</small></div>', start: () => '<div class="note">Your pages begin here.<small>Add pictures from the left.</small></div>' };
+const NOTES = { test: testNote, blank: () => '', thanks: () => '<div class="note">Thank you<small>A thank-you page ends the book.</small></div>', back: () => '<div class="note"><small>Left blank, so colours never show through onto the next picture.</small></div>', start: () => '<div class="note">Your pages begin here.<small>Add pictures from the left.</small></div>' };
 
 // The open book: each spread is [left, right]; an entry is a page of the book or a note.
 function spreads() {
@@ -558,10 +561,10 @@ function spreads() {
   } else if (st.layout === 'guide') {   // the coloured-in copy on the left, the picture to colour on the right
     pages.forEach((p, i) => { const n = one ? 8 + 4 * i : 6 + 2 * i; out.push([{ p: Object.assign({}, p, { mode: 'painted' }), i, n, guide: true }, { p, i, n: n + 1 }]); });
   } else if (one) {
-    L.forEach((p, i) => out.push([{ note: i ? 'back' : 'test', n: 6 + 2 * i }, { p, i, n: 7 + 2 * i }]));
+    L.forEach((p, i) => out.push([{ note: 'back', n: 6 + 2 * i }, { p, i, n: 7 + 2 * i }]));   // the colour test is page 5
   } else {
     out.push([{ note: 'test', n: 4 }, { p: L[0], i: 0, n: 5 }]);
-    for (let i = 1; i < L.length; i += 2) out.push([{ p: L[i], i, n: 5 + i }, L[i + 1] ? { p: L[i + 1], i: i + 1, n: 6 + i } : { note: 'blank', n: 6 + i }]);
+    for (let i = 1; i < L.length; i += 2) out.push([{ p: L[i], i, n: 5 + i }, L[i + 1] ? { p: L[i + 1], i: i + 1, n: 6 + i } : { note: 'thanks', n: 6 + i }]);
   }
   return out;
 }
@@ -678,6 +681,9 @@ function sources() {
     (groups.Islamic = groups.Islamic || []).push(['islamic', SOURCES.islamic], ['festivals', SOURCES.festivals], ['holy', SOURCES.holy]);
     groups['Scenes and patterns'] = [['scenes', SOURCES.scenes], ['mandalas', SOURCES.mandalas], ['patterns', SOURCES.patterns], ['borders', SOURCES.borders]];
     groups['Your own'] = [['words', SOURCES.words], ['photos', SOURCES.photos], ['free', SOURCES.free]];
+    const photosOk = st.layout !== 'guide' && st.layout !== 'mirror';
+    const offered = (k) => k === 'words' ? st.layout !== 'mirror' : k === 'photos' || k === 'free' ? photosOk : k.startsWith('c:') || library(k).length > 0;
+    Object.keys(groups).forEach(g => { groups[g] = groups[g].filter(([k]) => offered(k)); if (!groups[g].length) delete groups[g]; });
     Object.entries(groups).forEach(([g, opts]) => {
       h += `<optgroup label="${esc(g)}">` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('') + '</optgroup>';
       opts.forEach(([k]) => keys.push(k));
@@ -750,6 +756,7 @@ $('actions').onclick = (ev) => {
   }
   if (a === 'remove') {
     const [p] = L.splice(e.i, 1);
+    if (undo) { clearTimeout(undo.t); forget(undo.p); }   // only the last remove can be undone
     undo = { p, i: e.i, borders: st.layout === 'borders' };
     $('toast-t').textContent = st.layout === 'both' ? 'Picture and its border removed' : st.layout === 'guide' ? 'Picture and its colour guide removed' : 'Page removed';
     $('toast').classList.remove('hidden');
@@ -763,7 +770,9 @@ function forget(p) {   // tell the engine only when a photo can no longer come b
 $('toast-undo').onclick = () => {
   if (!undo) return;
   const L = undo.borders ? borders : pages;
-  L.splice(Math.min(undo.i, L.length), 0, undo.p);
+  const i = Math.min(undo.i, L.length);
+  L.splice(i, 0, undo.p);
+  if (L === list()) { at = spreadOf(i); side = facing() || oneSide() || i % 2 === 0 ? 1 : 0; }
   clearTimeout(undo.t); undo = null; $('toast').classList.add('hidden'); render();
 };
 $('book').onclick = (ev) => { const l = ev.target.closest('.leaf'); if (l && !l.classList.contains('fixed')) { side = +l.dataset.s; render(); } };
@@ -1048,7 +1057,7 @@ $('btnSettings').onclick = () => drawer(!$('drawer').classList.contains('on'));
 $('drawerDone').onclick = () => drawer(false);
 $('drawer').addEventListener('change', (ev) => {
   const t = ev.target;
-  if (t.name === 'tool') st.tool = t.value;
+  if (t.name === 'tool') { const e = picked(); st.tool = t.value; if (e) { at = spreadOf(e.i); side = facing() || oneSide() || e.i % 2 === 0 ? 1 : 0; } }
   if (t.name === 'trim') st.trim = t.value;
   if (t.name === 'age') {
     st.age = +t.value;
@@ -1058,8 +1067,7 @@ $('drawer').addEventListener('change', (ev) => {
     st.layout = t.value; at = 0; side = 1; st.cover = null;
     const f = frameIds();
     if (st.layout === 'borders' && !borders.length) for (let k = 0; k < 12; k++) borders.push(mk({ kind: 'frame', item: f[k % f.length] }));
-    if (st.layout !== 'borders' && !pages.length) { const s = st.subject; st.subject = s === 'borders' ? 'islamic' : s; st.filled = null; fill(); st.layout = t.value; st.subject = s; st.filled = s; }
-    pages.forEach((p, k) => { if (!p.frame) p.frame = f[k % f.length]; });
+    if (st.layout !== 'borders' && !pages.length && !aside.length) { const s = st.subject; st.subject = s === 'borders' ? 'islamic' : s; st.filled = null; fill(); st.layout = t.value; st.subject = s; st.filled = s; }
     applyLayout();
     sources();
   }
@@ -1204,8 +1212,16 @@ function restore() {
   st.badges = Array.isArray(st.badges) ? st.badges.filter(b => COVER_BADGES.some(c => c[0] === b)) : ['age', 'pages'];
   delete st.coverStyle;
   if (!SUBJECTS.some(x => x[0] === st.subject)) st.subject = 'islamic';
+  if (!TOOLS.some(t => t[0] === st.tool)) st.tool = 'pens';
+  if (!AGES[st.age]) st.age = 1;
+  if (!['8.5x11', '8x10', 'a4'].includes(st.trim)) st.trim = '8.5x11';
+  if (st.filled && !SUBJECTS.some(x => x[0] === st.filled)) st.filled = st.subject;
   const ok = (p) => p && typeof p.kind === 'string';
   pages = (d.pages || []).filter(ok); borders = (d.borders || []).filter(ok); aside = (d.aside || []).filter(ok);
+  fillFrames();
+  const all = pages.concat(borders, aside);
+  st.uid = Math.max(+st.uid || 0, ...all.map(p => +p.uid || 0));
+  all.forEach(p => { if (!p.uid) p.uid = ++st.uid; });
   ['title', 'subtitle', 'author', 'publisher'].forEach((k, i) => { $(k).value = (d.f || [])[i] || ''; });
   if (d.photos) setTimeout(() => say(`Welcome back. ${d.photos} photo page${d.photos > 1 ? 's' : ''} need${d.photos > 1 ? '' : 's'} adding again.`, 'ok'), 300);
 }
