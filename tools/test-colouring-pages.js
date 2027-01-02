@@ -61,10 +61,11 @@ async function main() {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  // Failed requests are listed by address below; the free-picture search may be offline (Openverse).
+  // Failed requests are listed by address below; the free-picture search may be offline (Openverse),
+  // and the cover step cancels a preview when a newer one replaces it.
   page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   page.on('response', (res) => { if (res.status() >= 400 && !/\/free\?/.test(res.url())) errors.push(`${res.status()} ${res.url()}`); });
-  page.on('requestfailed', (rq) => { if (!/fonts\.g/.test(rq.url())) errors.push(`failed ${rq.url()} ${rq.failure().errorText}`); });
+  page.on('requestfailed', (rq) => { if (!/fonts\.g/.test(rq.url()) && !(/\/cover-preview/.test(rq.url()) && rq.failure().errorText === 'net::ERR_ABORTED')) errors.push(`failed ${rq.url()} ${rq.failure().errorText}`); });
   page.on('dialog', (d) => d.accept());
 
   await page.goto(SITE + '/studio/index.html');
@@ -97,7 +98,7 @@ async function main() {
     return {
       layout: st.layout, tool: st.tool, age: st.age, trim: st.trim, at, side, stage,
       list: list().map(p => Object.assign({}, p)), pages: pages.map(p => Object.assign({}, p)), aside: aside.map(p => Object.assign({}, p)), borders: borders.map(p => Object.assign({}, p)),
-      body: makeBody(),
+      body: bookBody(),
       leaves: [...document.querySelectorAll('#book .leaf')].map(l => ({ num: +l.querySelector('.num').textContent, pick: l.classList.contains('pick'), note: l.classList.contains('fixed'), src: (l.querySelector('img') || {}).src || null, text: l.textContent.trim() })),
       thumbs: [...document.querySelectorAll('#thumbs button')].map(b => ({ on: b.classList.contains('on'), drag: b.getAttribute('draggable') === 'true', label: b.getAttribute('aria-label') })),
       count: document.getElementById('countLine').textContent,
