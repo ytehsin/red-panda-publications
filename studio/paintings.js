@@ -144,7 +144,7 @@ window.RWPaintings = (function () {
     var wanted = fromArt && p ? [rgb(p.art), ink] : [ink];
     if (!it.ready) return '<div class="ctm ill" style="background:' + field + '"></div>';
 
-    var size = typeset.pageSize === '6x9' ? [152.4, 228.6] : typeset.pageSize === '5x8' ? [127, 203.2] : [139.7, 215.9];
+    var size = pageSize();
     var W = size[0], H = size[1], M = 11, mm = 25.4 / 72, inner = W - 2 * M;
     function u(v) { return (v / W * 100).toFixed(3) + 'cqw'; }
     function y(v) { return (v / H * 100).toFixed(3) + '%'; }
@@ -256,7 +256,8 @@ window.RWPaintings = (function () {
     coverState.painting = id; coverState.paintingAuto = !!auto;
     setArt(p.field, p.ink);
     if (!coverState.colourPicked) pickColour('art');
-    if (!auto && !is(coverState.layout) && !coverState.layoutPicked) pickLayout(p.style);
+    // A pattern cover has no place for a picture, so a painting chosen there brings its own style.
+    if (!auto && !is(coverState.layout) && (!coverState.layoutPicked || RWPatterns.is(coverState.layout))) pickLayout(p.style);
     selectCoverImg('painting');
     showChosen(p);
     var sess = qaSession();
@@ -286,6 +287,7 @@ window.RWPaintings = (function () {
       if (!hasPicture() || coverState.paintingAuto) choose(FIRST[layout], true);
       else if (!coverState.colourPicked) pickColour('art');
     } else if (coverState.paintingAuto) removeCoverImg();
+    if (RWPatterns.is(layout) && (!coverState.colourPicked || coverState.colour === 'art')) { coverState.colourPicked = false; pickColour(RWPatterns.colour(layout, true)); }
   }
 
   // A new book starts with a painted cover. Only when the author has chosen nothing yet.
@@ -314,13 +316,16 @@ window.RWPaintings = (function () {
   }
 
   function sync() {
-    var sw = $('coverColourArt'), any = hasPicture() && !!coverColours.art, note = $('coverDpiNote'), dpi = coverState.dpiFull;
+    var pattern = RWPatterns.is(coverState.layout);
+    var sw = $('coverColourArt'), any = hasPicture() && !!coverColours.art && !pattern, note = $('coverDpiNote'), dpi = coverState.dpiFull;
     sw.disabled = !any;
-    sw.title = any ? 'From the picture' : 'From the picture (choose a picture first)';
+    sw.title = any ? 'From the picture' : pattern ? 'From the picture (not for pattern covers)' : 'From the picture (choose a picture first)';
     sw.setAttribute('aria-label', sw.title);
     sw.style.background = any ? 'linear-gradient(135deg,' + coverState.artField + ' 50%,' + coverState.artInk + ' 50%)' : '';
     var small = is(coverState.layout) && !coverState.painting && dpi && dpi < 300;
-    note.hidden = !small;
+    var unused = pattern && hasPicture();
+    note.hidden = !small && !unused;
+    if (unused) note.textContent = 'Pattern covers have no picture, so yours is not on this one. Choose an illustrated or plain cover to use it.';
     if (small) note.textContent = 'This picture is small for a full cover: ' + dpi + ' dots an inch, and printers ask for 300. Use a larger one, or choose a painting.';
     $('coverPaintNote').hidden = !coverState.painting;
     document.querySelectorAll('#coverPaintGrid button').forEach(function (b) { b.classList.toggle('selected', b.dataset.id === coverState.painting); b.setAttribute('aria-pressed', String(b.dataset.id === coverState.painting)); });
@@ -361,6 +366,8 @@ window.RWPaintings = (function () {
     document.fonts.load('400 20px "RW Rozha"', 'क'), document.fonts.load('400 20px "Noto Nastaliq Urdu"', 'غ')
   ]).then(again, again);
 
-  return { is: is, art: art, choose: choose, suggest: suggest, open: open, layoutChosen: layoutChosen, removed: removed, about: about,
+  // What patterns.js sets its words with.
+  function pageSize() { return typeset.pageSize === '6x9' ? [152.4, 228.6] : typeset.pageSize === '5x8' ? [127, 203.2] : [139.7, 215.9]; }
+  return { type: { esc: esc, script: script, em: em, fit: fit, size: pageSize }, is: is, art: art, choose: choose, suggest: suggest, open: open, layoutChosen: layoutChosen, removed: removed, about: about,
     sync: sync, has: hasPicture, queue: queue, idle: function () { return line; }, get: get, restore: restore, putBack: putBack };
 })();

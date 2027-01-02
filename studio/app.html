@@ -633,6 +633,34 @@
             <span class="cover-layout-name">Title block</span>
           </button>
         </div>
+        <div class="field-label">Pattern covers</div>
+        <p class="cover-hint">Drawn for your book, with no picture needed. Try them in each colour set.</p>
+        <div class="cover-layout-grid drawn">
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'jaali')" data-layout="jaali">
+            <span class="cover-layout-thumb" data-thumb="jaali"></span>
+            <span class="cover-layout-name">Star lattice</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'print')" data-layout="print">
+            <span class="cover-layout-thumb" data-thumb="print"></span>
+            <span class="cover-layout-name">Block print</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'mehrab')" data-layout="mehrab">
+            <span class="cover-layout-thumb" data-thumb="mehrab"></span>
+            <span class="cover-layout-name">Archway</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'rosette')" data-layout="rosette">
+            <span class="cover-layout-thumb" data-thumb="rosette"></span>
+            <span class="cover-layout-name">Big flower</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'hills')" data-layout="hills">
+            <span class="cover-layout-thumb" data-thumb="hills"></span>
+            <span class="cover-layout-name">Sun and hills</span>
+          </button>
+          <button type="button" class="cover-layout-card" onclick="selectCoverLayout(this,'vine')" data-layout="vine">
+            <span class="cover-layout-thumb" data-thumb="vine"></span>
+            <span class="cover-layout-name">Leafy vine</span>
+          </button>
+        </div>
         <div class="field-label">Plain covers</div>
         <div class="cover-layout-grid">
           <button type="button" class="cover-layout-card selected" onclick="selectCoverLayout(this,'centered')" data-layout="centered">
@@ -870,6 +898,7 @@
 
 <script src="paintings/list.js"></script>
 <script src="paintings.js"></script>
+<script src="patterns.js"></script>
 <script>
   var currentStep = 1;
   var toastTimer = null;
@@ -1728,7 +1757,7 @@
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('cover-panel-sub');
     if (sub) sub.textContent = isProse
-      ? 'Front cover, spine (auto from page count), and back cover. 6 illustrated and 7 plain covers.'
+      ? 'Front cover, spine (auto from page count), and back cover. 6 illustrated, 6 pattern and 7 plain covers.'
       : 'Front cover, spine (auto from page count), and back cover. Designed for poetry collections.';
   }
 
@@ -1970,6 +1999,7 @@
     };
     var title = (pubDetails && pubDetails.title) || stored('rp_title', 'Your Book Title');
     var author = (pubDetails && pubDetails.author) || stored('rp_author', 'Author Name');
+    if (RWPatterns.is(layoutKey)) return RWPatterns.art(layoutKey, title, author, document.getElementById('fieldSubtitle').value.trim());
     if (RWPaintings.is(layoutKey)) return RWPaintings.art(layoutKey, title, author, img === null);
     var esc = function (x) { return String(x).replace(/[&<>"]/g, function (m) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]; }); };
@@ -2784,7 +2814,8 @@
     'centered': 'field', 'top-title': 'monument', 'split': 'split',
     'full-bleed': 'photo', 'minimal': 'initial', 'ornate': 'orbit',
     'picture': 'picture',
-    'sky': 'sky', 'side': 'side', 'scene': 'scene', 'portrait': 'portrait', 'bold': 'bold', 'header': 'header'
+    'sky': 'sky', 'side': 'side', 'scene': 'scene', 'portrait': 'portrait', 'bold': 'bold', 'header': 'header',
+    'jaali': 'jaali', 'print': 'print', 'mehrab': 'mehrab', 'rosette': 'rosette', 'hills': 'hills', 'vine': 'vine'
   };
   var COLOURS = {
     'dawn': 'blush', 'forest': 'sage', 'ivory': 'paper',
@@ -3207,6 +3238,7 @@
     if ((layout === 'photo' || layout === 'picture' || RWPaintings.is(layout)) && !has) {
       layout = 'block';
     }
+    if (RWPatterns.is(layout)) return layout + '/' + COLOURS[RWPatterns.colour(layout)];
     return layout + '/' + ((c.colour !== 'art' || has) && COLOURS[c.colour] || 'ink');
   }
 
