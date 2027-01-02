@@ -890,6 +890,26 @@ function trim(d) {
   for (let yy = 0; yy < h; yy++) o.set(y.subarray((y0 + yy) * W + x0, (y0 + yy) * W + x0 + w), yy * w);
   return { y: o, W: w, H: h };
 }
+// 5. Make it a colouring page: lines pushed to solid black, light grey wash and faint texture
+//    pushed to pure white, and lone dots removed. The shapes are not changed (no lines are
+//    joined or thickened), and the soft edge beside each line stays so it prints smooth.
+function cleanLines(d) {
+  const { y, W, H } = d, n = W * H, o = new Float32Array(n), m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { o[i] = Math.min(1, Math.max(0, (y[i] - 0.45) / 0.4)); m[i] = o[i] < 0.5 ? 1 : 0; }
+  const g = new Uint8Array(n);     // marks grown by 1 px all round, so a dot and its soft edge count as one
+  for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) {
+    let on = 0;
+    for (let dy = -1; dy <= 1 && !on; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = yy + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && m[Y * W + X]) { on = 1; break; }
+    }
+    g[yy * W + x] = on;
+  }
+  const { lab, n: k } = label(g, W, H), area = new Float64Array(k + 1);
+  for (let i = 0; i < n; i++) if (lab[i]) area[lab[i]]++;
+  const minDot = Math.max(12, 0.00002 * n);
+  for (let i = 0; i < n; i++) if (lab[i] && area[lab[i]] <= minDot) o[i] = 1;
+  return { y: o, W, H };
+}
 async function drawPhoto(pid, aud) {
   const blob = await (await call(`/api/colouring/${C}/photos/${pid}/original`)).blob();
   const bmp = await createImageBitmap(blob);
@@ -904,6 +924,7 @@ async function drawPhoto(pid, aud) {
     else if (L !== 512) d = await runModel(bmp, 0, 0, bmp.width, bmp.height, L);
   } else if (L !== 512) d = await runModel(bmp, 0, 0, bmp.width, bmp.height, L);
   d = trim(despeck(d));
+  try { d = cleanLines(d); } catch (e) { console.warn('Line clean-up skipped:', e); }   // keep the plain drawing if it fails
   const cv = document.createElement('canvas'); cv.width = d.W; cv.height = d.H;
   const cx = cv.getContext('2d'), img = cx.createImageData(d.W, d.H);
   for (let i = 0; i < d.W * d.H; i++) { const v = Math.round(d.y[i] * 255); img.data[4 * i] = img.data[4 * i + 1] = img.data[4 * i + 2] = v; img.data[4 * i + 3] = 255; }
