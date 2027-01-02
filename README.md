@@ -17,6 +17,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `css/studio.css`, `/studio/look.js` | The look of the two screens above (written by hand, no build step), and the sample page and cover pictures beside the choices |
 | `/studio/drafts.js` | Save draft: asks to keep the book once a file is read, warns before unsaved work is lost, keeps it on the engine once the author agrees, and opens it again with the same code on any device |
 | `/studio/paintings.js`, `/studio/paintings/`, `/studio/fonts/` | The illustrated covers of step 5: museum paintings, their cover preview and its fonts. `paintings/` is made by `tools/build_paintings.py` in redword; don't edit it by hand. The measurements repeat the engine's `cover/illustrated.py`: change both together |
+| `/studio/patterns.js`, `/studio/patterns/` | The six pattern covers of step 5, drawn by code. `patterns/` holds the engine's drawings without the words, one for each colour set. The measurements repeat the engine's `cover/ornament.py`: change both together |
 | `/studio/pictures.js` | Pictures inside the book (step 2): the ones read from a Word file and those the author adds, where each goes, its size and caption |
 | `/studio/colouring.html` | Colouring-book maker |
 | `/studio/proofread.html`, `index-maker.html`, `cover-picker.html` | Sample-book tools (the old `make.html` and `classic.html` screens were retired on 19 Dec 2026 and redirect to `/studio/`) |
