@@ -73,17 +73,20 @@
   .free-bar, .words-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .free-bar input, .words-bar input, .free-bar select { flex: 1 1 120px; min-width: 0; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; }
   .free-bar button, .words-bar button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--dark); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
-  .cover-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
-  .cover-styles button { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 4px; font: inherit; font-size: 11px; line-height: 1.25; cursor: pointer; color: var(--ink-2); }
-  .cover-styles button.on { border-color: var(--dark); background: var(--soft); }
-  .cover-styles button:disabled { opacity: .35; cursor: not-allowed; }
-  .cover-styles svg { display: block; width: 100%; height: auto; margin-bottom: 4px; }
-  .cart-half { position: relative; width: 100%; height: 100%; }
-  .cart-half img { position: absolute; inset: 0; }
-  .cart-half img + img { clip-path: inset(0 50% 0 0); }
-  .cart-grid { display: grid; width: 100%; height: 100%; padding: 5%; box-sizing: border-box; gap: 2%; }
-  .cart-grid img { width: 100% !important; height: 100% !important; min-height: 0; padding: 0 !important; object-fit: contain; }
-  .cart-grid.g9 img:nth-child(odd) { transform: rotate(-4deg); } .cart-grid.g9 img:nth-child(even) { transform: rotate(4deg); }
+  /* cover choices: designs, colours, fonts, badges */
+  .cdesigns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+  .cdesigns button, .cfonts button { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 4px; font: inherit; font-size: 11px; line-height: 1.25; cursor: pointer; color: var(--ink-2); }
+  .cdesigns button.on, .cfonts button.on { border-color: var(--dark); background: var(--soft); }
+  .cdesigns svg { display: block; width: 100%; height: auto; margin-bottom: 4px; border-radius: 4px; }
+  .cfonts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+  .cfonts button b { display: block; font-size: 22px; line-height: 1.1; font-weight: 400; color: var(--ink); }
+  .cbadges { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
+  .cbadges label { display: flex; gap: 6px; align-items: center; padding: 6px 12px; border: 2px solid var(--line); border-radius: 99px; font-size: 13px; cursor: pointer; background: #fff; }
+  .cbadges label:has(input:checked) { border-color: var(--dark); background: var(--soft); }
+  @font-face { font-family: "Kid Rounded"; src: url("fonts/Fredoka-Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Kid Comic"; src: url("fonts/LuckiestGuy-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Kid Chunky"; src: url("fonts/Baloo2-ExtraBold.woff2") format("woff2"); }
+  @font-face { font-family: "Kid Storybook"; src: url("fonts/RozhaOne-Regular.woff2") format("woff2"); }
   .pics .upload .pg { border: 2px dashed var(--line); box-shadow: none; font-size: 34px; color: var(--mute); }
   .stage-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px 24px 18px; background: radial-gradient(ellipse at 50% 40%, #F6EEDD 0%, #EADFC8 70%); min-width: 0; }
 
@@ -144,16 +147,16 @@
   .ready-line span::before { content: "✓ "; color: var(--green); font-weight: 800; }
   .ready-line span.no::before { content: "! "; color: #B92A16; }
   .rights { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; font-size: 13px; }
-  .book3d-wrap { display: grid; place-items: center; perspective: 1400px; padding: 20px; }
-  .book3d { position: relative; width: 300px; aspect-ratio: 216/279; transform-style: preserve-3d; transform: rotateY(-26deg) rotateX(4deg); }
-  .book3d .front { position: absolute; inset: 0; background: var(--cv); color: var(--ct); border-radius: 2px 6px 6px 2px; display: flex; flex-direction: column; align-items: center; padding: 26px 22px 20px; gap: 12px; text-align: center; box-shadow: inset 6px 0 10px -6px rgba(0,0,0,.35); }
-  .book3d .front h3 { font-size: 30px; line-height: 1.04; font-weight: 800; letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .book3d .front .art { flex: 1; width: 86%; min-height: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
-  .book3d .front .art img { width: 100%; height: 100%; display: block; object-fit: contain; padding: 6%; box-sizing: border-box; }
-  .book3d .front small { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-  .book3d .spine { position: absolute; top: 0; left: 0; width: 22px; height: 100%; background: var(--cv); filter: brightness(.82); transform: rotateY(-90deg); transform-origin: left; }
-  .book3d .pages { position: absolute; top: 3px; right: 0; width: 20px; height: calc(100% - 6px); background: repeating-linear-gradient(90deg, #fffdf8 0 2px, #e8e0cf 2px 3px); transform: rotateY(90deg) translateZ(-10px) translateX(10px); transform-origin: right; }
-  .book3d-wrap .floor { width: 340px; height: 26px; margin-top: -6px; background: radial-gradient(ellipse, rgba(42,13,8,.28), transparent 70%); }
+  .cover-view { display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: start; position: sticky; top: 84px; }
+  .cover-view .seg { display: inline-flex; padding: 3px; border-radius: 99px; background: #EADFC8; }
+  .cover-view .seg button { border: 0; background: none; padding: 6px 14px; border-radius: 99px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+  .cover-view .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(42,13,8,.15); }
+  .cover-shot { position: relative; display: grid; place-items: center; width: 100%; min-height: 420px; }
+  .cover-shot img { display: block; max-width: 100%; max-height: 72vh; border-radius: 3px 6px 6px 3px; box-shadow: 0 18px 40px -12px rgba(42,13,8,.45), 0 3px 8px rgba(42,13,8,.18); transition: opacity .2s; }
+  .cover-shot.whole img { border-radius: 3px; }
+  .cover-shot.busy img { opacity: .55; }
+  .cover-shot .wait { position: absolute; padding: 8px 14px; border-radius: 99px; background: rgba(28,20,16,.78); color: #fff; font-size: 13px; font-weight: 700; }
+  .cover-note { max-width: 420px; text-align: center; font-size: 12.5px; color: var(--mute); margin: 0; }
   .cover-pick { margin-top: 14px; display: flex; gap: 8px; }
   .done { display: flex; gap: 20px; align-items: center; margin-top: 20px; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(42,13,8,.06); }
   .done img { width: 110px; border-radius: 4px; box-shadow: 0 6px 14px rgba(42,13,8,.2); }
@@ -164,6 +167,7 @@
   @media (max-width: 900px) {
     .ed { grid-template-columns: 1fr; } .shelf-panel { border-right: 0; } .pics { grid-template-columns: repeat(4, 1fr); max-height: 300px; }
     .leaf { width: min(42vw, 300px); } .finish { grid-template-columns: 1fr; }
+    .cover-view { position: static; order: -1; } .cover-shot { min-height: 0; } .cdesigns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .choices.c3, .choices.c4 { grid-template-columns: repeat(2, minmax(0, 220px)); }
     .topnav .stage { display: none; }
   }
@@ -247,10 +251,14 @@
           <label class="f">Publisher (leave empty if self-published)<input type="text" id="publisher" maxlength="120"></label>
         </div>
       </details>
-      <div class="field-label">Cover picture</div>
-      <div class="cover-styles" id="cstyles"></div>
-      <div class="field-label">Colour</div>
+      <div class="field-label">Cover design</div>
+      <div class="cdesigns" id="cdesigns"></div>
+      <div class="field-label">Colours</div>
       <div class="swatches" id="sw"></div>
+      <div class="field-label">Title letters</div>
+      <div class="cfonts" id="cfonts"></div>
+      <div class="field-label">On the cover</div>
+      <div class="cbadges" id="cbadges"></div>
       <div class="ready-line" id="ready"></div>
       <label class="rights hidden" id="rights-row"><input type="checkbox" id="rights"><span>I have the right to use every photo in this book.</span></label>
       <button class="btn-download-all" id="make" type="button">Make my colouring book</button>
@@ -264,10 +272,11 @@
         </div>
       </div>
     </div>
-    <div class="book3d-wrap">
-      <div class="book3d" id="b3"><div class="spine"></div><div class="pages"></div><div class="front"><small>Colouring book</small><h3 id="cTitle">My Colouring Book</h3><div class="art" id="cArt"></div><small id="cAuthor"></small></div></div>
-      <div class="floor"></div>
+    <div class="cover-view">
+      <div class="seg" id="cview" role="group" aria-label="Show"><button type="button" data-v="front" class="on">Front</button><button type="button" data-v="whole">Back, spine and front</button></div>
+      <div class="cover-shot" id="cshot"><img id="cimg" alt="Your cover, as it will be printed"><span class="wait hidden" id="cwait">Drawing your cover…</span></div>
       <div class="cover-pick"><button class="btn-back" id="coverPrev" type="button">‹ Picture</button><button class="btn-back" id="coverNext" type="button">Picture ›</button></div>
+      <p class="cover-note" id="cnote">This is the real cover, drawn by the same engine that makes your print files.</p>
     </div>
   </div>
 </section>
@@ -295,7 +304,9 @@
 const API = window.RW_API;
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const PAL = { ochre: ['#F1B42F', '#1C1C1C'], sage: ['#C8D9C9', '#1E3A2A'], blush: ['#FCDBD2', '#7A1530'], ultramarine: ['#0D4799', '#FFFFFF'], vermilion: ['#F0542C', '#111111'], plum: ['#55274D', '#FCE47B'], paper: ['#FAF5E9', '#1B1B1B'], concrete: ['#D5D6D5', '#111111'] };
+// Cover colours: the engine's CMYK palettes (kids.py), shown on screen. [name, background, rays, letters…]
+const PAL = { sunshine: ['Sunshine', '#FFEB2E', '#FF1F26', '#198CFF'], sky: ['Sky', '#94F5FF', '#FFE014', '#FF1F26'], bubblegum: ['Bubblegum', '#FF94F5', '#FFE014', '#24E68D'], mint: ['Mint', '#9EFFA8', '#FF1F26', '#198CFF'], tangerine: ['Tangerine', '#FF8019', '#FFE014', '#FFFFFF'], grape: ['Grape', '#8047FF', '#FFE014', '#FF4DF2'], midnight: ['Eid night', '#002185', '#F5AB14', '#FFFFFF'] };
+const OLD_PAL = { ochre: 'sunshine', ultramarine: 'sky', blush: 'bubblegum', sage: 'mint', vermilion: 'tangerine', plum: 'grape', ink: 'midnight', paper: 'sunshine', concrete: 'sky' };
 const HOLY = ['kaaba', 'nabawi', 'dome_of_rock', 'arafat'], FEST = ['iftar', 'eid_gifts', 'eid_coffee', 'eid_night', 'lanterns'];
 // What the book is about: the first question. Each subject fills the book from these sources.
 const SUBJECTS = [
@@ -326,13 +337,15 @@ const LAYOUTS = [
   ['borders', 'Borders to draw in', 'A frame on every page, empty inside', 'outline'],
 ];
 const STYLE_NAMES = { outline: 'To colour', painted: 'Coloured in', numbers: 'Colour by number', dots: 'Dot to dot', trace: 'Tracing', mirror: 'Finish the other half' };
-const COVER_STYLES = [
-  ['classic', 'Outline', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#fff" stroke="#222" stroke-width="2"/>'],
-  ['half', 'Half coloured', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><path d="M30 17a13 13 0 0 0 0 26z" fill="#F7931E"/><circle cx="30" cy="30" r="13" fill="none" stroke="#222" stroke-width="2"/>'],
-  ['colour', 'Coloured', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="30" cy="30" r="13" fill="#F7931E" stroke="#222" stroke-width="2"/>'],
-  ['grid', 'Four pictures', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="21" cy="21" r="7" fill="#E63946"/><circle cx="39" cy="21" r="7" fill="#2A9D8F"/><circle cx="21" cy="39" r="7" fill="#F4C430"/><circle cx="39" cy="39" r="7" fill="#7B5CD6"/>'],
-  ['stickers', 'Stickers', '<rect x="8" y="8" width="44" height="44" rx="6" fill="#fff" stroke="#222" stroke-width="2"/>' + [0, 1, 2].map(r => [0, 1, 2].map(c => `<circle cx="${18 + c * 12}" cy="${18 + r * 12}" r="4.2" fill="${['#E63946', '#2A9D8F', '#F4C430', '#7B5CD6', '#F7931E', '#3A86FF', '#8AC926', '#FF70A6', '#6A4C93'][r * 3 + c]}"/>`).join('')).join('')],
+const COVER_DESIGNS = [
+  ['hero', 'One big picture', '<rect width="60" height="78" fill="#FFEB2E"/><path d="M30 44 0 30V20zM30 44 10 0h12zM30 44 40 0h12zM30 44 60 18v12zM30 44 60 66v10zM30 44 22 78h12z" fill="#FFCC0D"/><rect x="10" y="7" width="40" height="8" rx="3" fill="#FF1F26"/><circle cx="30" cy="44" r="17" fill="#fff" stroke="#002194" stroke-width="1.5"/><circle cx="30" cy="44" r="9" fill="#24E68D" stroke="#222"/><path d="M48 24l3 3 4-1-1 4 3 3-4 1-1 4-3-3-4 1 1-4-3-3 4-1z" fill="#FF1F26"/>'],
+  ['halves', 'Half coloured', '<rect width="60" height="78" fill="#fffaf0"/><path d="M0 0h60v26L0 62z" fill="#94F5FF"/><rect x="10" y="6" width="40" height="8" rx="3" fill="#FFE014"/><circle cx="26" cy="42" r="15" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M11 42a15 15 0 0 1 27-9L14 50a15 15 0 0 1-3-8z" fill="#F7931E" stroke="#222" stroke-width="1.5"/><path d="M0 62 60 26" stroke="#002194" stroke-dasharray="3 2"/><path d="M40 70l10-16 4 2-10 16z" fill="#FF1F26" stroke="#222"/><path d="M46 72l8-14 4 2-8 14z" fill="#198CFF" stroke="#222"/>'],
+  ['frame', 'Picture frame', '<rect width="60" height="78" fill="#FF94F5"/>' + [[8,8],[22,8],[38,8],[52,8],[8,24],[52,24],[8,40],[52,40],[8,56],[52,56],[8,70],[22,70],[38,70],[52,70]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="${['#FFE014', '#24E68D', '#198CFF'][i % 3]}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2.6" fill="${['#FF1F26', '#F7931E', '#8AC926', '#7B5CD6'][i % 4]}"/>`).join('') + '<rect x="17" y="17" width="26" height="44" rx="4" fill="#fff" stroke="#5B0062" stroke-width="1.2"/><rect x="21" y="22" width="18" height="6" rx="2" fill="#FFE014"/><circle cx="30" cy="42" r="7" fill="#F7931E" stroke="#222"/>'],
+  ['pattern', 'Pattern', '<rect width="60" height="78" fill="#9EFFA8"/>' + [[8,8],[28,6],[50,10],[16,22],[40,22],[6,60],[26,64],[48,62],[14,74],[38,76]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${['#FF1F26', '#F7931E', '#198CFF', '#7B5CD6', '#FF4DF2'][i % 5]}" stroke="#222"/>`).join('') + '<rect x="5" y="30" width="50" height="22" rx="8" fill="#fff" stroke="#0F631F" stroke-width="1.4"/><rect x="12" y="37" width="36" height="8" rx="3" fill="#FF1F26"/>'],
+  ['arch', 'Arch window', '<rect width="60" height="78" fill="#002185"/><g fill="#0E3DAA">' + [[8,20],[20,28],[52,20],[40,28],[6,48],[54,48],[8,68],[52,68]].map(([x, y]) => `<path d="M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2L${x} ${y + 4}l-1.2-2.8-2.8-1.2 2.8-1.2z"/>`).join('') + '</g><rect x="12" y="5" width="36" height="7" rx="3" fill="#F5AB14"/><path d="M15 66V40C15 30 25 24 30 17c5 7 15 13 15 23v26z" fill="#F5AB14" stroke="#000B3D"/><path d="M18 64V41c0-8 8-13 12-19 4 6 12 11 12 19v23z" fill="#0A1F6B"/><path d="M22 64V52h16v12z" fill="#FFF3D6"/><path d="M24 52a6 6 0 0 1 12 0z" fill="#12A58A"/><path d="M6 12v7M54 12v7" stroke="#F5AB14"/><path d="M4 19h4l-1 6H5zM52 19h4l-1 6h-2z" fill="#F5AB14"/>'],
 ];
+const COVER_FONTS = [['rounded', 'Rounded', 'Kid Rounded'], ['comic', 'Comic', 'Kid Comic'], ['chunky', 'Chunky', 'Kid Chunky'], ['storybook', 'Storybook', 'Kid Storybook']];
+const COVER_BADGES = [['age', 'Age'], ['pages', 'Number of pictures'], ['big', 'Big and easy'], ['single', 'Single-sided']];
 const AGES = [['Little ones', 'Age 2 to 4, the boldest lines', '2–4', 'kids', '2-4'], ['Kids', 'Age 5 to 8', '5–8', 'kids', '5-8'], ['Older kids', 'Age 9 to 12, finer lines', '9–12', 'adults', '9-12'], ['Grown-ups', 'Fine lines and detail', '13+', 'adults', 'adult']];
 const TOOLS = [
   ['crayons', 'Crayons', 'Thick lines and fewer tiny details, printed on both sides', '<path d="M8 32 26 14l5 5-18 18H8z"/><path d="M26 14l3-7 5 5-8 2"/>'],
@@ -343,7 +356,7 @@ const TOOLS = [
 
 let PASS = RPAccess.pass();
 let C = null, CAT = null, maxPhotos = 30;
-const st = { subject: 'islamic', filled: null, age: 1, tool: 'pens', layout: 'both', trim: '8.5x11', colours: 'ochre', cover: null, coverStyle: 'classic', uid: 0 };
+const st = { subject: 'islamic', filled: null, age: 1, tool: 'pens', layout: 'both', trim: '8.5x11', colours: 'sunshine', cover: null, design: 'hero', font: 'rounded', badges: ['age', 'pages'], uid: 0 };
 let aside = [];     // pages a colour guide or "other half" book can't use, kept for other kinds
 let pages = [];     // the pictures (layouts "both" and "pictures")
 let borders = [];   // the pages of a "borders to draw in" book
@@ -1043,47 +1056,76 @@ $('drawer').addEventListener('change', (ev) => {
 });
 
 // ── 3 · Cover ───────────────────────────────────────────────────────────────
-$('sw').innerHTML = Object.entries(PAL).map(([k, [b]]) => `<button type="button" data-c="${k}" style="background:${b}" aria-label="${k} cover"></button>`).join('');
+// The preview is the real cover: the engine draws it from the same settings Make sends.
+$('sw').innerHTML = Object.entries(PAL).map(([k, [n, b, l1, l2]]) => `<button type="button" data-c="${k}" style="background:radial-gradient(circle at 70% 30%, ${l1} 0 18%, transparent 19%),radial-gradient(circle at 30% 72%, ${l2} 0 16%, transparent 17%),${b}" aria-label="${n}" title="${n}"></button>`).join('');
 $('sw').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; st.colours = b.dataset.c; cover(); save(); };
-$('cstyles').innerHTML = COVER_STYLES.map(([id, n, svg]) => `<button type="button" data-cs="${id}"><svg viewBox="0 0 60 60">${svg}</svg>${n}</button>`).join('');
-$('cstyles').onclick = (ev) => { const b = ev.target.closest('button'); if (!b || b.disabled) return; st.coverStyle = b.dataset.cs; cover(); save(); };
+$('cdesigns').innerHTML = COVER_DESIGNS.map(([id, n, svg]) => `<button type="button" data-d="${id}"><svg viewBox="0 0 60 78">${svg}</svg>${n}</button>`).join('');
+$('cdesigns').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; st.design = b.dataset.d; if (st.design === 'arch' && !PAL_PICKED) st.colours = 'midnight'; cover(); save(); };
+$('cfonts').innerHTML = COVER_FONTS.map(([id, n, fam]) => `<button type="button" data-f="${id}"><b style="font-family:'${fam}'">${id === 'comic' ? 'AB' : 'Ab'}</b>${n}</button>`).join('');
+$('cfonts').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; st.font = b.dataset.f; cover(); save(); };
+$('cbadges').innerHTML = COVER_BADGES.map(([id, n]) => `<label><input type="checkbox" value="${id}"> ${n}</label>`).join('');
+$('cbadges').onchange = () => { st.badges = [...$('cbadges').querySelectorAll('input:checked')].map(x => x.value); cover(); save(); };
+let PAL_PICKED = false;
+$('sw').addEventListener('click', () => { PAL_PICKED = true; });
+let view = 'front';
+$('cview').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; view = b.dataset.v; [...$('cview').children].forEach(x => x.classList.toggle('on', x === b)); cover(); };
 const coverChoices = () => list().filter(p => p.kind !== 'photo' || (drawn[p.photo] || {})[aud()]);
-const flat = (p, mode) => Object.assign({}, p, { mode, crop: true });
-// The pages a coloured cover can show: different pictures, spread through the book (as the engine picks them).
-function coverPicks(n) {
-  const seen = [];
-  list().filter(p => paintable(p) && ['outline', 'painted', undefined].includes(p.mode)).forEach(p => { if (!seen.some(q2 => q2.kind === p.kind && q2.book === p.book && q2.item === p.item && (q2.seed || 0) === (p.seed || 0))) seen.push(p); });
-  if (!seen.length) return [];
-  if (seen.length < n) return [...Array(n).keys()].map(i => seen[i % seen.length]);
-  return [...Array(n).keys()].map(i => seen[Math.round(i * (seen.length - 1) / Math.max(1, n - 1))]);
-}
-function coverArt() {
-  const style = coverStyle(), p = coverItem();
-  const img = (x) => `<img src="${src(x)}" alt="" draggable="false" onerror="imgErr()">`;
-  if (style === 'classic') return p ? (paintable(p) ? img(flat(p, 'outline')) : art(p, false)) : '';
-  const cp = p && paintable(p) ? p : coverPicks(1)[0];
-  if (style === 'colour') return img(flat(cp, 'painted'));
-  if (style === 'half') return `<div class="cart-half">${img(flat(cp, 'outline'))}${img(flat(cp, 'painted'))}</div>`;
-  const n = style === 'grid' ? 4 : 9;
-  return `<div class="cart-grid ${style === 'grid' ? 'g4' : 'g9'}" style="grid-template-columns:repeat(${style === 'grid' ? 2 : 3},1fr)">${coverPicks(n).map(x => img(flat(x, 'painted'))).join('')}</div>`;
-}
-const coverStyle = () => coverPicks(1).length ? st.coverStyle : 'classic';
 function coverItem() { const c = coverChoices(); return c.find(p => p.uid === st.cover) || c[0] || null; }
+// What Make sends, and what the preview draws: one body, so the preview can't drift from the book.
+function bookBody() {
+  const L = list(), facing = st.layout === 'both' || st.layout === 'guide';
+  return {
+    title: $('title').value.trim(), subtitle: $('subtitle').value.trim(), author: $('author').value.trim(),
+    publisher: $('publisher').value.trim(), audience: aud(), age: age(), trim: st.trim, one_sided: oneSide(), lines: st.tool,
+    colours: st.colours, facing, faces: false,
+    cover_design: st.design, cover_font: st.font, cover_badges: st.badges,
+    cover_page: Math.max(0, L.indexOf(coverItem())) * (facing ? 2 : 1),
+    // facing pairs print the second page on the left: a border, or the coloured-in copy
+    pages: st.layout === 'guide' ? pages.flatMap(p => [enginePage(p, 'outline'), enginePage(p, 'painted')])
+      : facing ? pages.flatMap(p => [enginePage(p), { kind: 'frame', item: p.frame }]) : L.map(p => enginePage(p)),
+  };
+}
+let shotTimer = 0, shotCtl = null, shotUrl = null, shotKey = '';
+function drawCover() {
+  clearTimeout(shotTimer);
+  shotTimer = setTimeout(async () => {
+    if (stage !== 3 || !C || !list().length) return;
+    const body = bookBody();
+    body.title = body.title || 'My Colouring Book'; body.author = body.author || 'Your name';
+    body.whole = view === 'whole';
+    const key = JSON.stringify(body);
+    if (key === shotKey) return;
+    if (shotCtl) shotCtl.abort();
+    const ctl = shotCtl = new AbortController();
+    $('cshot').classList.add('busy'); $('cwait').classList.remove('hidden');
+    try {
+      const r = await call(`/api/colouring/${C}/cover-preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, signal: ctl.signal });
+      const url = URL.createObjectURL(await r.blob());
+      if (ctl !== shotCtl) { URL.revokeObjectURL(url); return; }
+      if (shotUrl) URL.revokeObjectURL(shotUrl);
+      shotUrl = url; shotKey = key;
+      $('cimg').src = url;
+      $('cshot').classList.toggle('whole', body.whole);
+      $('cnote').textContent = 'This is the real cover, drawn by the same engine that makes your print files.';
+    } catch (e) {
+      if (ctl.signal.aborted) return;
+      $('cnote').textContent = e.message;
+    }
+    if (ctl === shotCtl) { $('cshot').classList.remove('busy'); $('cwait').classList.add('hidden'); shotCtl = null; }
+  }, 450);
+}
 function cover() {
-  const [bg, fg] = PAL[st.colours] || PAL.ochre;
-  $('b3').style.setProperty('--cv', bg); $('b3').style.setProperty('--ct', fg);
   [...$('sw').children].forEach(b => b.classList.toggle('on', b.dataset.c === st.colours));
-  const can = coverPicks(1).length > 0;
-  [...$('cstyles').children].forEach(b => { b.disabled = b.dataset.cs !== 'classic' && !can; b.classList.toggle('on', b.dataset.cs === coverStyle()); });
-  $('cArt').innerHTML = coverArt();
-  $('cTitle').textContent = $('title').value.trim() || 'My Colouring Book';
-  $('cAuthor').textContent = $('author').value.trim();
+  [...$('cdesigns').children].forEach(b => b.classList.toggle('on', b.dataset.d === st.design));
+  [...$('cfonts').children].forEach(b => b.classList.toggle('on', b.dataset.f === st.font));
+  $('cbadges').querySelectorAll('input').forEach(x => { x.checked = st.badges.includes(x.value); });
   const printed = pageCount(), n = list().length;
   const what = st.layout === 'borders' ? 'borders' : 'pictures';
   const colour = list().some(p => p.mode === 'painted') || st.layout === 'guide';
   const tool = TOOLS.find(t => t[0] === st.tool)[1].toLowerCase();
   $('ready').innerHTML = `<span>${n} ${what}</span><span class="${printed >= 24 ? '' : 'no'}">${printed} pages${printed >= 24 ? '' : ' (Amazon needs 24)'}</span><span>Lines for ${tool}</span><span>${oneSide() ? 'Printed on one side' : 'Printed on both sides'}</span>${colour ? '<span>Colour pages inside</span>' : ''}`;
   $('rights-row').classList.toggle('hidden', !list().some(p => p.kind === 'photo'));
+  drawCover();
 }
 function stepCover(d) { const c = coverChoices(); if (!c.length) return; const k = c.indexOf(coverItem()); st.cover = c[(k + d + c.length) % c.length].uid; cover(); save(); }
 $('coverPrev').onclick = () => stepCover(-1);
@@ -1103,17 +1145,8 @@ function enginePage(p, mode = p.mode) {
 }
 function bad(m) { $('make-msg').textContent = m; $('make-msg').className = 'msg bad'; }
 $('make').onclick = async () => {
-  const L = list(), facing = st.layout === 'both' || st.layout === 'guide';
-  const body = {
-    title: $('title').value.trim(), subtitle: $('subtitle').value.trim(), author: $('author').value.trim(),
-    publisher: $('publisher').value.trim(), audience: aud(), age: age(), trim: st.trim, one_sided: oneSide(), lines: st.tool,
-    colours: st.colours, facing, faces: false, cover_style: coverStyle(),
-    cover_page: Math.max(0, L.indexOf(coverItem())) * (facing ? 2 : 1),
-    // facing pairs print the second page on the left: a border, or the coloured-in copy
-    pages: st.layout === 'guide' ? pages.flatMap(p => [enginePage(p, 'outline'), enginePage(p, 'painted')])
-      : facing ? pages.flatMap(p => [enginePage(p), { kind: 'frame', item: p.frame }]) : L.map(p => enginePage(p)),
-    rights_confirmed: $('rights').checked,
-  };
+  const L = list();
+  const body = Object.assign(bookBody(), { rights_confirmed: $('rights').checked });
   if (!body.title || !body.author) return bad('Please add a title and an author.');
   if (pageCount() < 24) return bad("Amazon needs at least 24 pages: add more pages first.");
   if (L.some(p => p.kind === 'photo') && !body.rights_confirmed) return bad('Please tick the box to confirm you may use the photos.');
@@ -1152,9 +1185,12 @@ function restore() {
   let d = null; try { d = JSON.parse(localStorage.getItem('rw_colouring2') || 'null'); } catch (e) {}
   if (!d || d.v !== 1) return;
   Object.assign(st, d.st || {});
-  if (!PAL[st.colours]) st.colours = 'ochre';
+  if (!PAL[st.colours]) st.colours = OLD_PAL[st.colours] || 'sunshine';
   if (!LAYOUTS.some(l => l[0] === st.layout)) st.layout = 'both';
-  if (!COVER_STYLES.some(c => c[0] === st.coverStyle)) st.coverStyle = 'classic';
+  if (!COVER_DESIGNS.some(c => c[0] === st.design)) st.design = 'hero';
+  if (!COVER_FONTS.some(c => c[0] === st.font)) st.font = 'rounded';
+  st.badges = Array.isArray(st.badges) ? st.badges.filter(b => COVER_BADGES.some(c => c[0] === b)) : ['age', 'pages'];
+  delete st.coverStyle;
   if (!SUBJECTS.some(x => x[0] === st.subject)) st.subject = 'islamic';
   const ok = (p) => p && typeof p.kind === 'string';
   pages = (d.pages || []).filter(ok); borders = (d.borders || []).filter(ok); aside = (d.aside || []).filter(ok);
