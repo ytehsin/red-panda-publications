@@ -20,7 +20,7 @@ Vercel serves these files as they are to redpandapublications.com; there is no b
 | `/studio/pictures.js` | Pictures inside the book (step 2): the ones read from a Word file and those the author adds, where each goes, its size and caption |
 | `/studio/colouring.html` | Colouring-book maker |
 | `/studio/proofread.html`, `index-maker.html`, `cover-picker.html` | Sample-book tools (the old `make.html` and `classic.html` screens were retired on 19 Dec 2026 and redirect to `/studio/`) |
-| `/admin/` | Owner page: invite codes |
+| `/admin/` | Owner page: books, moderation, showroom, invite codes, and Security (password, logins) |
 | `/redworm/*` | Redirects to `/studio/*` |
 | `/studio-internal/` | **Honeypot.** A fake "internal API" page that nothing links to (robots.txt forbids it). Each visit is reported to the engine, and its `/api/v2/*` endpoints are traps: both land in the admin's scraper log. Keep it looking real: no comments in its source. |
 

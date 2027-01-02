@@ -18,7 +18,7 @@ header { background: #fff; border-bottom: 1px solid var(--line); position: stick
 .bar { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand { font-weight: 800; font-size: 17px; margin-right: 8px; color: var(--brand); }
 nav { display: flex; gap: 2px; flex-wrap: wrap; }
-nav button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 7px 9px; border-radius: 10px; cursor: pointer; }
+nav button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); padding: 7px; border-radius: 10px; cursor: pointer; }
 nav button.on { background: var(--soft); color: var(--brand-dark); }
 nav .count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 12px; text-align: center; }
 .spacer { flex: 1; }
@@ -32,7 +32,11 @@ h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 8px; 
 .tile .n { font-size: 30px; font-weight: 800; line-height: 1.1; }
 .tile .l { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 input, select, textarea { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid #DADDE3; background: #fff; }
-input[type=password] { width: 100%; }
+input[type=password], .pw input { width: 100%; }
+.pw { position: relative; margin: 4px 0 12px; } .pw input { padding-right: 64px; }
+.pw button { position: absolute; right: 4px; top: 4px; bottom: 4px; border: 0; background: none; color: var(--brand); font: inherit; font-size: 13px; font-weight: 700; padding: 0 10px; cursor: pointer; }
+.link { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--brand); text-decoration: underline; cursor: pointer; }
+.good { color: var(--ok); }
 .btn { display: inline-block; border: 0; border-radius: 10px; padding: 9px 15px; font: inherit; font-weight: 700; cursor: pointer; background: var(--brand); color: #fff; text-decoration: none; }
 .btn.ghost { background: var(--soft); color: var(--ink); } .btn.sm { padding: 6px 11px; font-size: 13px; }
 .btn.ok { background: var(--ok); } .btn.warn { background: var(--warn); } .btn.bad { background: var(--bad); }
@@ -85,10 +89,11 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       <button data-tab="show">Showroom</button>
       <button data-tab="codes">Invite codes</button>
       <button data-tab="art">Pictures <span class="count hidden" id="nav-art"></span></button>
+      <button data-tab="sec">Security</button>
     </nav>
     <span class="spacer"></span>
-    <button class="btn ghost sm" id="refresh">Refresh</button>
-    <button class="btn ghost sm" id="out">Log out</button>
+    <span style="display:flex;gap:10px"><button class="btn ghost sm" id="refresh">Refresh</button>
+    <button class="btn ghost sm" id="out">Log out</button></span>
   </div>
 </header>
 
@@ -96,9 +101,25 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
   <section class="card center" id="login">
     <h1>Owner</h1>
     <p class="muted small">Your private page. There is no signup: only the owner password opens it.</p>
-    <label for="pw" class="small" style="font-weight:700">Password</label>
-    <input type="password" id="pw" autocomplete="current-password">
-    <div class="row"><button class="btn" id="go">Log in</button><span id="msg" class="small"></span></div>
+    <form id="login-form">
+      <input type="text" name="username" value="owner" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+      <label for="pw" class="small" style="font-weight:700">Password</label>
+      <div class="pw"><input type="password" id="pw" autocomplete="current-password" required maxlength="200"><button type="button" data-show="pw">Show</button></div>
+      <div class="row"><button class="btn" id="go">Log in</button><button type="button" class="link" id="forgot">Forgot password?</button></div>
+    </form>
+    <p id="msg" class="small" role="status"></p>
+  </section>
+
+  <section class="card center hidden" id="reset">
+    <h1>Choose a new password</h1>
+    <p class="muted small">At least 10 characters. Three or four words you will remember work well. Every other browser will be logged out.</p>
+    <form id="reset-form">
+      <input type="text" name="username" value="owner" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+      <label for="r-new" class="small" style="font-weight:700">New password</label>
+      <div class="pw"><input type="password" id="r-new" autocomplete="new-password" required minlength="10" maxlength="200"><button type="button" data-show="r-new">Show</button></div>
+      <div class="row"><button class="btn" id="r-go">Save and log in</button><button type="button" class="link" id="r-back">Back to login</button></div>
+    </form>
+    <p id="r-msg" class="small" role="status"></p>
   </section>
 
   <!-- 1. DASHBOARD -->
@@ -222,6 +243,30 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     <div class="art-grid" id="art-list"></div>
     <p class="small muted" id="art-none"></p>
   </section>
+  <!-- 9. SECURITY -->
+  <section id="tab-sec" class="tab hidden">
+    <h1>Security</h1>
+    <p class="muted small" id="sec-state"></p>
+    <div class="card" id="sec-mail" hidden><strong>“Forgot password?” is not set up yet.</strong> <span class="small muted">Make a free account at resend.com, then in Render open redworm-api → Environment and add <code>RESEND_API_KEY</code> (from Resend) and <code>RW_OWNER_EMAIL</code> (the email address of your Resend account). Until then, a new <code>RW_ADMIN_PASSWORD</code> in Render is the way back in.</span></div>
+    <div class="card" style="max-width:460px">
+      <h2>Change password</h2>
+      <form id="sec-form">
+        <input type="text" name="username" value="owner" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+        <label for="s-cur" class="small" style="font-weight:700">Password now</label>
+        <div class="pw"><input type="password" id="s-cur" autocomplete="current-password" required maxlength="200"><button type="button" data-show="s-cur">Show</button></div>
+        <label for="s-new" class="small" style="font-weight:700">New password (at least 10 characters)</label>
+        <div class="pw"><input type="password" id="s-new" autocomplete="new-password" required minlength="10" maxlength="200"><button type="button" data-show="s-new">Show</button></div>
+        <button class="btn" id="sec-save">Change password</button>
+      </form>
+      <p id="sec-msg" class="small" role="status"></p>
+    </div>
+    <div class="card"><h2>Logged in somewhere else?</h2>
+      <p class="muted small">Ends the owner login on every other browser and device. This one stays logged in.</p>
+      <div class="row"><button class="btn ghost" id="sec-out">Log out everywhere else</button><span id="sec-out-msg" class="small" role="status"></span></div></div>
+    <div class="card scroll"><h2>Recent logins</h2>
+      <table><thead><tr><th>When</th><th>What</th><th>Address</th><th>Browser</th></tr></thead><tbody id="sec-log"></tbody></table>
+      <p class="small muted" id="sec-none"></p></div>
+  </section>
 </main>
 
 <dialog id="dlg">
@@ -297,7 +342,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
   }
   async function getJSON(path) { return (await api(path)).json(); }
 
-  function showLogin() { $('login').classList.remove('hidden'); $('top').classList.add('hidden'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.add('hidden'); }); }
+  function showLogin() { $('reset').classList.add('hidden'); $('login').classList.remove('hidden'); $('top').classList.add('hidden'); document.querySelectorAll('.tab').forEach(function (t) { t.classList.add('hidden'); }); }
   function showTab(t) {
     tab = t;
     document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
@@ -316,6 +361,7 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
       if (t === 'show') { $('sh-none').textContent = 'Loading the showroom…'; DATA.show = await getJSON('/api/admin/showroom'); renderShow(); }
       if (t === 'art') await loadArt();
       if (t === 'codes') await loadCodes();
+      if (t === 'sec') await loadSecurity();
     } catch (e) { if (e.message !== 'Please log in.') alert(e.message); }
   }
 
@@ -818,17 +864,88 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     var list = DATA.codes.filter(function (c) { return c.state === 'unused' && !c.note && !c.given; }).map(function (c) { return c.code; }).join('\n');
     try { await navigator.clipboard.writeText(list); $('copy-msg').textContent = 'Copied.'; } catch (e) { $('copy-msg').textContent = 'Copy failed — select them from the table.'; }
   };
-  $('go').onclick = async function () {
-    $('msg').textContent = 'Checking… (the engine may take a minute to wake)';
+  // ── Login, forgotten password, Security ──
+  function say(id, text, cls) { $(id).className = 'small ' + (cls || 'muted'); $(id).textContent = text; }
+  function keepPass(p) { PASS = p; try { localStorage.setItem('rw_owner', p); } catch (e) {} }
+  // A 401 or 403 here is an answer to show, so these calls don't go through api().
+  async function post(path, body) {
+    var r;
     try {
-      var r = await fetch(API + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
-      var d = await r.json();
-      if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Could not log in.');
-      PASS = d.pass; try { localStorage.setItem('rw_owner', PASS); } catch (e) {}
-      $('pw').value = ''; $('msg').textContent = ''; start();
-    } catch (e) { $('msg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+      r = await fetch(API + path, { method: 'POST', body: JSON.stringify(body || {}),
+        headers: Object.assign({ 'Content-Type': 'application/json' }, PASS ? { Authorization: 'Bearer ' + PASS } : {}) });
+    } catch (e) { throw new Error('Could not reach the engine. Check your connection and try again.'); }
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'That did not work (the engine said ' + r.status + ').');
+    return d;
+  }
+  var WAKING = ' (the engine may take a minute to wake)';
+  function hideAgain(id) { $(id).value = ''; $(id).type = 'password'; document.querySelector('[data-show="' + id + '"]').textContent = 'Show'; }
+  document.querySelectorAll('[data-show]').forEach(function (b) {
+    b.onclick = function () {
+      var i = $(b.getAttribute('data-show')), hidden = i.type === 'password';
+      i.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; i.focus();
+    };
+  });
+  $('login-form').onsubmit = async function (e) {
+    e.preventDefault(); $('go').disabled = true; say('msg', 'Checking…' + WAKING);
+    try {
+      keepPass((await post('/api/admin/login', { password: $('pw').value })).pass);
+      hideAgain('pw'); say('msg', ''); start();
+    } catch (err) { say('msg', err.message, 'err'); }
+    $('go').disabled = false;
   };
-  $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+  $('forgot').onclick = async function () {
+    $('forgot').disabled = true; say('msg', 'Sending…' + WAKING);
+    try {
+      var d = await post('/api/admin/forgot');
+      say('msg', 'A link was sent to the owner’s email. It works once, for ' + d.minutes + ' minutes. If it isn’t there, look in spam.', 'good');
+    } catch (err) { say('msg', err.message, 'err'); }
+    $('forgot').disabled = false;
+  };
+  var RESET = null;
+  function showReset() { showLogin(); $('login').classList.add('hidden'); $('reset').classList.remove('hidden'); $('r-new').focus(); }
+  // The link's key leaves the address bar at once, so it isn't left in the history.
+  function takeResetKey() {
+    var m = /^#reset=([\w-]+)$/.exec(location.hash);
+    if (!m) return false;
+    RESET = m[1]; try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    showReset(); return true;
+  }
+  window.addEventListener('hashchange', takeResetKey);
+  $('reset-form').onsubmit = async function (e) {
+    e.preventDefault(); $('r-go').disabled = true; say('r-msg', 'Saving…' + WAKING);
+    try {
+      keepPass((await post('/api/admin/reset', { key: RESET, password: $('r-new').value })).pass);
+      RESET = null; hideAgain('r-new'); say('r-msg', ''); start();
+    } catch (err) { say('r-msg', err.message, 'err'); }
+    $('r-go').disabled = false;
+  };
+  $('r-back').onclick = function () { RESET = null; showLogin(); };
+  async function loadSecurity() {
+    var d = await getJSON('/api/admin/security');
+    $('sec-mail').hidden = d.email_ready;
+    $('sec-state').innerHTML = (d.password_from === 'here' ? 'Your password was chosen here on ' + when(d.changed_at) + '.' : 'Your password is the one saved in Render.') +
+      ' A login lasts ' + esc(d.days) + ' days.';
+    $('sec-log').innerHTML = d.events.map(function (v) {
+      return '<tr><td>' + when(v.at) + '</td><td>' + (v.what === 'Wrong password' ? '<span class="pill bad">' + esc(v.what) + '</span>' : esc(v.what)) +
+        '</td><td>' + esc(v.ip) + '</td><td class="small muted">' + esc(v.user_agent) + '</td></tr>';
+    }).join('');
+    $('sec-none').textContent = d.events.length ? '' : 'Nothing yet.';
+  }
+  $('sec-form').onsubmit = async function (e) {
+    e.preventDefault(); $('sec-save').disabled = true; say('sec-msg', 'Saving…');
+    try {
+      keepPass((await post('/api/admin/password', { current: $('s-cur').value, password: $('s-new').value })).pass);
+      hideAgain('s-cur'); hideAgain('s-new'); say('sec-msg', 'Password changed. Every other browser was logged out.', 'good'); loadSecurity().catch(function () {});
+    } catch (err) { say('sec-msg', err.message, 'err'); }
+    $('sec-save').disabled = false;
+  };
+  $('sec-out').onclick = async function () {
+    $('sec-out').disabled = true; say('sec-out-msg', 'Working…');
+    try { keepPass((await post('/api/admin/logout-everywhere')).pass); say('sec-out-msg', 'Done. Only this browser is logged in.', 'good'); loadSecurity().catch(function () {}); }
+    catch (err) { say('sec-out-msg', err.message, 'err'); }
+    $('sec-out').disabled = false;
+  };
   $('out').onclick = function () { PASS = null; try { localStorage.removeItem('rw_owner'); } catch (e) {} location.reload(); };
   window.addEventListener('pagehide', function () { try { localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString()); } catch (e) {} });
 
@@ -836,11 +953,11 @@ tr.off td code { text-decoration: line-through; color: #9A8F85; } .c-note { widt
     var r = await fetch(API + '/api/access/check', { headers: { Authorization: 'Bearer ' + PASS } }).catch(function () { return null; });
     var d = r && r.ok ? await r.json() : null;
     if (!d || d.kind !== 'admin') { showLogin(); return; }
-    $('login').classList.add('hidden'); $('top').classList.remove('hidden');
+    $('login').classList.add('hidden'); $('reset').classList.add('hidden'); $('top').classList.remove('hidden');
     var want = (location.hash || '').slice(1);
-    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes', 'art'].indexOf(want) >= 0 ? want : 'dash');
+    showTab(['dash', 'books', 'mod', 'decl', 'scrape', 'show', 'codes', 'art', 'sec'].indexOf(want) >= 0 ? want : 'dash');
   }
-  if (PASS) start(); else showLogin();
+  if (!takeResetKey()) { if (PASS) start(); else showLogin(); }
 })();
 </script>
 </body>
