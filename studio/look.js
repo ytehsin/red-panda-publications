@@ -7,7 +7,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-  var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var get = function (k) { return RPKeep.get(k); };
 
   // ── step 2: a sample page ─────────────────────────────────────────────
   // All out of copyright: Ghalib, Premchand (Idgah), Blake (Auguries of Innocence), Stevenson (Jekyll and Hyde).

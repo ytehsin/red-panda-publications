@@ -217,6 +217,7 @@
     document.documentElement.classList.add('rpa-lock');
     document.body.appendChild(wrap);
     wire(wrap);
+    if (window.RPTrap) RPTrap(wrap);
     var first = wrap.querySelector('#rpa-doc'); if (first) first.focus({ preventScroll: true });
   }
 
