@@ -2178,6 +2178,9 @@
       /* ── NAV CHIP ── */
       var meta = document.querySelector('.book-meta');
       if (meta) meta.textContent = label;
+      var stepMeta = document.getElementById('rpStepMeta'), langPill = document.getElementById('rpLangPill');
+      if (stepMeta) stepMeta.textContent = label;
+      if (langPill) langPill.textContent = lang || '\u2014';   // the file may be in another language than was chosen
 
       /* ── STEP 1: Upload sub-heading + detection line ── */
       var uploadSub = document.querySelector('#panel-1 .panel-sub');
