@@ -114,6 +114,10 @@
 
   window.RPAccess = Access;
 
+  /* The engine sleeps when nobody uses it and takes about a minute to wake. With a pass, the
+   * page's own check wakes it. Without one, wake it while the author types their code. */
+  if (!Access.pass()) fetch(API + '/api/health').catch(function () {});
+
   /* What this tab's book is. Two tabs can hold two books, so each tab keeps its own answers;
    * the browser's copy of the first three only starts off a new tab. */
   var SHARED = ['rp_type', 'rp_subtype', 'rp_language'], MINE = SHARED.concat('rp_title', 'rp_author');
