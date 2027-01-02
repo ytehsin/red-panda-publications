@@ -71,7 +71,7 @@
         <i><img src="/img/site/art-young-woman.webp" alt="" loading="lazy"></i>
         <span><span class="opt-label">Poetry</span><span class="opt-sub">Ghazal, nazm, kavita and more</span></span>
       </button>
-      <button class="opt" type="button" id="opt-colouring" style="--b:var(--mint);--f:var(--ink)" onclick="saveAndGo('Colouring book', '', 's4-legal')">
+      <button class="opt" type="button" id="opt-colouring" style="--b:var(--mint);--f:var(--ink)" onclick="if (RPAccess.owner()) saveAndGo('Colouring book', '', 's4-legal')">
         <i><img src="/img/site/studio-colouring.webp" alt="" loading="lazy"></i>
         <span><span class="opt-label">Colouring book <span class="soon-badge" id="colouring-soon" style="display:none">Soon</span></span><span class="opt-sub">Scenes, pictures and Arabic letters</span></span>
       </button>
@@ -335,23 +335,33 @@
 </section>
 
 <script>
-  function goTo(id) {
+  // Each screen is a place in the browser's history, so Back goes to the question before.
+  // `how`: 'stay' puts the screen in place of the one before it, 'back' came from the browser.
+  function goTo(id, how) {
+    if (id === 's4-legal' && window.RP_OWNER) id = 's5-studio';   // the owner, from the admin panel
+    if (how === 'stay') history.replaceState({ screen: id }, '');
+    else if (how !== 'back') history.pushState({ screen: id }, '');
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
     var head = document.querySelector('#' + id + ' h1[tabindex]');
     if (head) head.focus({ preventScroll: true });   // screen readers hear the new page
     if (id === 's1') { colouringAccess(); }
-    if (id === 's4-legal' && window.RP_OWNER) { goTo('s5-studio'); return; }  // the owner, from the admin panel
+    if (id === 's3-prose-lang') { proseLangTrail(); }
     if (id === 's4-legal') { updateLegalTrail(); }
     if (id === 's5-studio') { updateLaunchScreen(); }
   }
 
+  window.addEventListener('popstate', function (e) {
+    var id = e.state && e.state.screen;
+    if (id && !document.getElementById('s0-gate').classList.contains('active')) goTo(id, 'back');
+  });
+
   function updateLegalTrail() {
     try {
-      var type = localStorage.getItem('rp_type') || '';
-      var lang = localStorage.getItem('rp_language') || '';
-      var sub  = localStorage.getItem('rp_subtype') || '';
+      var type = RPKeep.get('rp_type') || '';
+      var lang = RPKeep.get('rp_language') || '';
+      var sub  = RPKeep.get('rp_subtype') || '';
       if (!type) return;
       var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
       var isColouring = type === 'Colouring book';
@@ -367,9 +377,9 @@
 
   function updateLaunchScreen() {
     try {
-      var type = localStorage.getItem('rp_type') || '';
-      var lang = localStorage.getItem('rp_language') || '';
-      var sub  = localStorage.getItem('rp_subtype') || '';
+      var type = RPKeep.get('rp_type') || '';
+      var lang = RPKeep.get('rp_language') || '';
+      var sub  = RPKeep.get('rp_subtype') || '';
       var label = type + (lang ? ' · ' + lang : sub ? ' · ' + sub : '');
       var trailType = document.getElementById('trail-type');
       var trailSub  = document.getElementById('trail-subtype');
@@ -397,10 +407,9 @@
 
   function saveAndGo(type, lang, dest) {
     try {
-      localStorage.setItem('rp_type', type);
-      if (lang) localStorage.setItem('rp_language', lang);
-      else localStorage.removeItem('rp_language');
-      if (type === 'Colouring book') localStorage.removeItem('rp_subtype');
+      RPKeep.set('rp_type', type);
+      RPKeep.set('rp_language', lang);
+      RPKeep.set('rp_subtype', '');      // only prose has one, and it asks for it itself
     } catch(e) {}
     goTo(dest);
   }
@@ -414,28 +423,29 @@
   function colouringAccess() {
     var owner = RPAccess.owner();
     document.getElementById('opt-colouring').classList.toggle('soon', !owner);
+    document.getElementById('opt-colouring').setAttribute('aria-disabled', String(!owner));
     document.getElementById('colouring-soon').style.display = owner ? 'none' : '';
   }
   colouringAccess();
 
   function saveProse(type, subtype) {
     try {
-      localStorage.setItem('rp_type', type);
-      localStorage.setItem('rp_subtype', subtype);
+      RPKeep.set('rp_type', type);
+      RPKeep.set('rp_subtype', subtype);
     } catch(e) {}
     // Prose asks for a language too. Without it a Hindi novel was carried
     // through the whole studio as English.
-    var t = document.getElementById('proseLangTrail');
-    var k = document.getElementById('proseLangKind');
-    var u = document.getElementById('proseLangSub');
-    if (t) t.textContent = type;
-    if (k) k.textContent = type;
-    if (u) u.textContent = subtype;
     goTo('s3-prose-lang');
+  }
+  function proseLangTrail() {
+    var type = RPKeep.get('rp_type');
+    document.getElementById('proseLangTrail').textContent = type;
+    document.getElementById('proseLangKind').textContent = type;
+    document.getElementById('proseLangSub').textContent = RPKeep.get('rp_subtype');
   }
 
   function saveProseLang(lang) {
-    try { localStorage.setItem('rp_language', lang); } catch(e) {}
+    try { RPKeep.set('rp_language', lang); } catch(e) {}
     goTo('s4-legal');
   }
 
@@ -465,7 +475,7 @@
     go.disabled = on; input.disabled = on;
     go.textContent = on ? 'Checking\u2026' : 'Enter the Studio';
   }
-  function enter() { show('', ''); busy(false); input.value = ''; fill(); who(); goTo('s1'); saved(); }
+  function enter() { show('', ''); busy(false); input.value = ''; fill(); who(); goTo((history.state && history.state.screen) || 's1', 'stay'); saved(); }
 
   // The author's book rises in the gap on the shelf as the code is typed.
   var book = document.getElementById('yourBook');
@@ -519,7 +529,7 @@
         document.getElementById('backGo').onclick = function () {
           // What this browser remembers may be of another book, or nothing at all.
           ['rp_type', 'rp_subtype', 'rp_language', 'rp_title', 'rp_author'].forEach(function (k) {
-            try { if (b.local && b.local[k]) localStorage.setItem(k, b.local[k]); else localStorage.removeItem(k); } catch (e) {}
+            RPKeep.set(k, b.local && b.local[k]);
           });
           try {   // the declaration they signed for this book, if this browser has none
             var signed = 'rp_author_agreement';
@@ -548,7 +558,7 @@
 
   go.addEventListener('click', function () {
     var code = input.value.trim();
-    if (!code) { input.focus(); input.classList.add('bad'); return; }
+    if (!code) { input.focus(); input.classList.add('bad'); show('error', 'Type your access code first.'); return; }
     busy(true);
     show('', '<span class="spinner"></span> Checking your code\u2026');
     // The engine sleeps after 15 idle minutes. Say so rather than look frozen.

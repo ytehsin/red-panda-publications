@@ -67,7 +67,7 @@
   }
   function local() {
     var out = {};
-    LOCAL.forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = v.slice(0, 2000); } catch (e) {} });
+    LOCAL.forEach(function (k) { try { var v = RPKeep.get(k); if (v) out[k] = v.slice(0, 2000); } catch (e) {} });
     return out;
   }
   function payload(more) {
@@ -102,7 +102,7 @@
     if (c.publisherSeen) $('fieldPublisher').dataset.filled = '1';
     $('fieldFiction').checked = !!c.fiction;
     fillFromFile(Studio.session(), ['title', 'author']);   // drafts from before the boxes were filled
-    if (pubDetails.isbn) validateISBN();
+    validateISBN();
     each('.toggle-switch[onclick^="toggleMatter"]', function (sw) {
       var args = sw.getAttribute('onclick').match(/toggleMatter\(this,'([^']+)'(?:,'([^']+)')?/);
       var on = pubDetails.matter[args[1]];
@@ -182,7 +182,7 @@
       var r = await Studio.call('/api/draft/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (r.status === 401 || r.status === 403) { location.replace('index.html'); return; }
       if (r.status === 404) {
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(history.state, '', location.pathname);
         opening = false; uncover();
         showToast('No saved book', 'There is no saved book for ' + who + '. You can upload one here.');
         return;
@@ -247,7 +247,7 @@
       savedAt = (await r.json()).saved_at;
       last = now; kept = true; holdUntil = 0;
       if (troubled) { troubled = false; showToast('Saved', 'Your latest changes are saved again.'); }
-      if (location.hash !== '#draft') history.replaceState(null, '', '#draft');   // a refresh opens it again
+      if (location.hash !== '#draft') history.replaceState(history.state, '', '#draft');   // a refresh opens it again
       return true;
     }
     if (r && r.status === 409) { elsewhere(); return false; }
@@ -264,7 +264,7 @@
   }
   function forget() {
     kept = false; savedAt = null; troubled = false;
-    if (location.hash === '#draft') history.replaceState(null, '', location.pathname);
+    if (location.hash === '#draft') history.replaceState(history.state, '', location.pathname);
     paint();
   }
 

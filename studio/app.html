@@ -27,7 +27,7 @@
   <div class="nav-actions">
     <span class="who" id="whoAmI"></span>
     <button class="btn-ghost" id="btnSaveDraft" type="button">Save draft</button>
-    <button class="btn-primary" id="btnContinue" type="button" onclick="showStep(Math.min(7, currentStep + 1))">Continue</button>
+    <button class="btn-primary" id="btnContinue" type="button" onclick="if (event.detail < 2) showStep(Math.min(7, currentStep + 1))">Continue</button>
   </div>
 </header>
 
@@ -82,6 +82,7 @@
                   <div class="file-name" id="uploadFileName"></div>
                   <div class="file-meta" id="uploadFileMeta" role="status"></div>
                   <button class="file-change" type="button" onclick="resetUpload(event)">Change file</button>
+                  <button class="file-change" type="button" id="uploadAgain" hidden>Try again</button>
                 </div>
               </div>
             </div>
@@ -340,11 +341,11 @@
         <div class="field-row">
           <div class="field-group">
             <label class="field-label" for="fieldTitle">Book title</label>
-            <input class="field-input" type="text" placeholder="Enter your title" id="fieldTitle" oninput="onFieldInput('title')">
+            <input class="field-input" type="text" placeholder="Enter your title" id="fieldTitle" maxlength="200" oninput="onFieldInput('title')">
           </div>
           <div class="field-group">
             <label class="field-label" for="fieldAuthor">Author name</label>
-            <input class="field-input" type="text" placeholder="As it appears on the cover" id="fieldAuthor" oninput="onFieldInput('author')">
+            <input class="field-input" type="text" placeholder="As it appears on the cover" id="fieldAuthor" maxlength="200" oninput="onFieldInput('author')">
           </div>
         </div>
         <div class="field-group">
@@ -869,13 +870,13 @@
   function downloadQAReport() {
     if (!qaState.ran) { showToast('No report yet', 'Open the report first, then download it.'); return; }
     var title = pubDetails.title || '';
-    try { if (!title) title = localStorage.getItem('rp_title') || ''; } catch(e) {}
+    try { if (!title) title = RPKeep.get('rp_title') || ''; } catch(e) {}
     var author = pubDetails.author || '';
-    try { if (!author) author = localStorage.getItem('rp_author') || ''; } catch(e) {}
+    try { if (!author) author = RPKeep.get('rp_author') || ''; } catch(e) {}
     var type = '';
-    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    try { type = RPKeep.get('rp_type') || ''; } catch(e) {}
     var lang = '';
-    try { lang = localStorage.getItem('rp_language') || ''; } catch(e) {}
+    try { lang = RPKeep.get('rp_language') || ''; } catch(e) {}
     var blocks = parseInt((document.getElementById('qa-count-block') || {}).textContent || '0', 10) || 0;
     var flags  = parseInt((document.getElementById('qa-count-flag')  || {}).textContent || '0', 10) || 0;
     var passes = parseInt((document.getElementById('qa-count-pass')  || {}).textContent || '0', 10) || 0;
@@ -966,8 +967,8 @@
     var sess = (typeof qaSession === 'function') ? qaSession() : null;
     var type = '', lang = '';
     try {
-      type = localStorage.getItem('rp_subtype') || localStorage.getItem('rp_type') || '';
-      lang = localStorage.getItem('rp_language') || '';
+      type = RPKeep.get('rp_subtype') || RPKeep.get('rp_type') || '';
+      lang = RPKeep.get('rp_language') || '';
     } catch (e) {}
     if (!lang && sess && sess.language) {
       lang = sess.language === 'hi' ? 'Hindi' : sess.language === 'ur' ? 'Urdu' : 'English';
@@ -993,7 +994,25 @@
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
   }
 
-  function showStep(n) {
+  // Each step is a place in the browser's history, so Back goes to the step before.
+  history.replaceState({ step: 1 }, '');
+  window.addEventListener('popstate', function (e) {
+    var open = document.querySelector('dialog[open]');
+    if (open) {     // Back closes what is open, and stays on this step
+      if (open.dispatchEvent(new Event('cancel', { cancelable: true }))) open.close();
+      history.pushState({ step: currentStep }, '');
+      return;
+    }
+    // The address says whether a refresh opens a saved book; older entries may not know.
+    if (window.RWDrafts) history.replaceState(e.state, '', location.pathname + (RWDrafts.kept() ? '#draft' : ''));
+    if (document.getElementById('proofread-overlay')) { shutProofreadView(); return; }
+    showStep((e.state && e.state.step) || 1, true);
+  });
+
+  // `back`: the browser's own buttons brought us here.
+  function showStep(n, back) {
+    var moved = n !== currentStep;
+    if (moved && !back) history.pushState({ step: n }, '');
     document.querySelectorAll('.step-panel').forEach(function(p) {
       p.classList.remove('active');
     });
@@ -1020,6 +1039,8 @@
 
     document.getElementById('stepTipText').textContent = tips[n];
     refreshTipFacts();
+    var head = moved && document.querySelector('#panel-' + n + ' h1');
+    if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }   // the keyboard and screen readers go along
   }
 
   // A step is ticked once the author has been through it with a book open, not because it
@@ -1049,13 +1070,6 @@
     document.getElementById('uploadZone').onclick = null;
     showToast('Manuscript read', 'Found 24 ghazals, estimated 96 pages. Unicode Devanagari confirmed - no legacy font issues.');
   }
-  function resetUpload(e) {
-    e.stopPropagation();
-    document.getElementById('uploadEmpty').style.display = 'block';
-    document.getElementById('uploadDone').style.display = 'none';
-    document.getElementById('uploadZone').classList.remove('has-file');
-    document.getElementById('uploadZone').onclick = function(){ simulateUpload(); };
-  }
 
   // ── QA ───────────────────────────────────────
   var uploadState = '';   // 'reading' | 'ready' | 'failed': what the engine has done with the file
@@ -1068,13 +1082,14 @@
   // Called by showStep when navigating to step 3
   function initQAPanel() {
     var waiting = document.getElementById('qa-waiting');
-    var noSess = hasManuscript() && !qaSession();
+    var noSess = hasManuscript() && (!qaSession() || uploadState === 'reading');
     if (waiting) waiting.style.display = noSess ? 'block' : 'none';
     if (noSess) {
       // The file is chosen but the engine hasn't answered (a long Hindi book takes a
       // minute), or couldn't read it. This used to say "Your report is ready".
       document.getElementById('qa-no-manuscript').classList.remove('visible');
       document.getElementById('qa-ready').classList.remove('visible');
+      document.getElementById('qa-results').classList.remove('visible');
       document.getElementById('qa-waiting-title').textContent =
         uploadState === 'failed' ? 'Your manuscript could not be read' : 'Still reading your manuscript…';
       document.getElementById('qa-waiting-sub').textContent = uploadState === 'failed'
@@ -1327,7 +1342,22 @@
     var row = document.getElementById(rowId);
     if (!row) return;
     row.classList.add('made');
-    if (choice === 'change') row.classList.add('changed');
+    row.classList.toggle('changed', choice === 'change');
+    if (row.querySelector('.qa-again')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lnk-inline qa-again'; b.textContent = 'Change this';
+    b.setAttribute('aria-label', 'Change your decision: ' + (qaGroupByRow[rowId] || {}).title);
+    b.onclick = function () { qaUndecide(rowId); };
+    row.querySelector('.qa-issue-body').appendChild(b);
+  }
+
+  // The author thinks again: the row goes back to how it was before the decision.
+  function qaUndecide(rowId) {
+    var row = document.getElementById(rowId);
+    qaGroupByRow[rowId].ids.forEach(function (id) { delete qaChoices[id]; });
+    row.classList.remove('made', 'changed');
+    row.querySelector('.qa-again').remove();
+    var b = row.querySelector('.qa-btn'); if (b) b.focus();
   }
 
   // One decision covers every place that finding occurs.
@@ -1369,13 +1399,6 @@
 
   // ── PUBLISHING DETAILS ───────────────────────
   function initPublishingPanel() {
-    // Pre-fill author from localStorage if the field is empty
-    var authorField = document.getElementById('fieldAuthor');
-    if (authorField && !authorField.value) {
-      var storedAuthor = '';
-      try { storedAuthor = localStorage.getItem('rp_author') || ''; } catch(e) {}
-      if (storedAuthor) { authorField.value = storedAuthor; pubDetails['author'] = storedAuthor; }
-    }
     // Pre-fill publisher
     var publisherField = document.getElementById('fieldPublisher');
     // Once only: an author who empties it is publishing without an imprint.
@@ -1445,7 +1468,7 @@
       box.value = box.dataset.fromFile = said[key] || '';
       if (key === 'subtitle') return;
       pubDetails[key] = box.value;
-      try { if (box.value || key === 'title') localStorage.setItem('rp_' + key, box.value); } catch (e) {}
+      RPKeep.set('rp_' + key, box.value);
     });
     showBookTitle();
     if (window.RWLook) RWLook.covers();
@@ -1456,21 +1479,28 @@
     pubDetails[key] = document.getElementById(id).value;
     if (key === 'title' || key === 'author') {
       if (key === 'title') showBookTitle();
-      try { localStorage.setItem('rp_' + key, pubDetails[key]); } catch(e) {}
+      RPKeep.set('rp_' + key, pubDetails[key]);
       updateCoverPreview();
     }
   }
 
+  // The paperback's ISBN as 13 digits, '' if the box is empty, null if it is not a real one.
+  function paperISBN() {
+    var val = document.getElementById('fieldISBN').value.replace(/[\s-]/g, '');
+    if (!val) return '';
+    if (!/^97[89]\d{10}$/.test(val)) return null;
+    var sum = 0;
+    for (var i = 0; i < 12; i++) sum += +val[i] * (i % 2 === 0 ? 1 : 3);
+    return (10 - (sum % 10)) % 10 === +val[12] ? val : null;
+  }
+
   function validateISBN() {
-    var val = document.getElementById('fieldISBN').value.replace(/-/g,'');
+    var val = document.getElementById('fieldISBN').value.replace(/[\s-]/g,'');
     var hint = document.getElementById('isbnHint');
     if (val.length === 0) { hint.textContent = 'We validate the checksum and generate the barcode.'; hint.className = 'field-hint'; return; }
     if (val.length === 13 && /^\d{13}$/.test(val)) {
-      var sum = 0;
-      for (var i = 0; i < 12; i++) sum += parseInt(val[i]) * (i % 2 === 0 ? 1 : 3);
-      var check = (10 - (sum % 10)) % 10;
-      if (check === parseInt(val[12])) { hint.textContent = 'Valid ISBN-13'; hint.className = 'field-hint good'; }
-      else { hint.textContent = 'This ISBN is not valid: its last digit does not match'; hint.className = 'field-hint bad'; }
+      if (paperISBN()) { hint.textContent = 'Valid ISBN-13'; hint.className = 'field-hint good'; }
+      else { hint.textContent = 'This ISBN is not valid: please check each digit'; hint.className = 'field-hint bad'; }
     } else if (val.length > 0) {
       hint.textContent = val.length + ' of 13 digits'; hint.className = 'field-hint';
     }
@@ -1537,7 +1567,7 @@
   function initCoverPanel() {
     updateCoverPreview();
     var type = '';
-    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    try { type = RPKeep.get('rp_type') || ''; } catch(e) {}
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('cover-panel-sub');
     if (sub) sub.textContent = isProse
@@ -1631,7 +1661,7 @@
       // pre-fill with book type keywords
       if (!inp.value) {
         var kw = '';
-        try { var t = localStorage.getItem('rp_type') || ''; kw = t === 'Ghazal' ? 'poetry night moon' : t === 'Kavita' ? 'nature poetry landscape' : t === 'Fiction' ? 'story abstract' : 'book abstract'; } catch(e) {}
+        try { var t = RPKeep.get('rp_type') || ''; kw = t === 'Ghazal' ? 'poetry night moon' : t === 'Kavita' ? 'nature poetry landscape' : t === 'Fiction' ? 'story abstract' : 'book abstract'; } catch(e) {}
         inp.value = kw;
       }
       setTimeout(function(){ inp.focus(); }, 50);
@@ -1779,7 +1809,7 @@
     var px = function (n) { return (n * k).toFixed(2) + 'px'; };
     var c = coverColours[coverState.colour] || coverColours.night;
     var stored = function (key, fallback) {
-      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+      return RPKeep.get(key) || fallback;
     };
     var title = (pubDetails && pubDetails.title) || stored('rp_title', 'Your Book Title');
     var author = (pubDetails && pubDetails.author) || stored('rp_author', 'Author Name');
@@ -1867,7 +1897,7 @@
     var stitle = document.getElementById('coverSpineTitle');
     var img = coverState.stockPhotoThumb || coverState.imgDataUrl || '';
     var title = (pubDetails && pubDetails.title)
-      || (function () { try { return localStorage.getItem('rp_title') || 'Your Book Title'; } catch (e) { return 'Your Book Title'; } })();
+      || (function () { try { return RPKeep.get('rp_title') || 'Your Book Title'; } catch (e) { return 'Your Book Title'; } })();
 
     var fromRight = (qaSession() || {}).language === 'ur';
     if (spine) { spine.style.background = c.spine; spine.parentNode.classList.toggle('rtl', fromRight); }
@@ -1892,13 +1922,24 @@
   function bookTypeLabel() {
     var type = '', lang = '';
     try {   // the same order as the side card, so a book has one type everywhere
-      type = localStorage.getItem('rp_subtype') || localStorage.getItem('rp_type') || '';
-      lang = localStorage.getItem('rp_language') || '';
+      type = RPKeep.get('rp_subtype') || RPKeep.get('rp_type') || '';
+      lang = RPKeep.get('rp_language') || '';
     } catch (e) {}
     return type + (lang ? ' - ' + lang : '');
   }
 
+  // An approval is for the book as it was then. Any change to it needs another look.
+  function unapprove() {
+    reviewState.approved = false;
+    var btn = document.getElementById('btnApprove');
+    btn.textContent = 'Approve & continue'; btn.classList.remove('approved');
+    document.getElementById('reviewStatusDot').classList.remove('approved');
+    document.getElementById('reviewStatusText').textContent = reviewState.before;
+  }
+
   function initReviewPanel() {
+    initPublishingPanel();
+    if (reviewState.approved && reviewState.of !== RWBook.now()) unapprove();
     var sess = qaSession();
     var put = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     put('rv-title', pubDetails.title || (sess && sess.title) || '-');
@@ -1921,13 +1962,17 @@
     var btn = document.getElementById('btnApprove');
     var dot = document.getElementById('reviewStatusDot');
     var txt = document.getElementById('reviewStatusText');
+    if (!qaSession()) { showToast('No manuscript yet', 'Upload your manuscript in step 1 first.'); return; }
     if (!reviewState.approved) {
       reviewState.approved = true;
+      reviewState.of = RWBook.now();
+      reviewState.before = txt.textContent;
       if (btn) { btn.textContent = 'Approved'; btn.classList.add('approved'); }
       if (dot) dot.classList.add('approved');
       if (txt) txt.textContent = 'Approved';
-      showToast('Book approved', 'Your review is complete. Proceed to Download.');
+      showToast('Book approved', 'Now make it and save it to your computer.');
     }
+    showStep(7);
   }
 
   /* ── DOWNLOAD STATE + FUNCTIONS ── */
@@ -1935,11 +1980,12 @@
 
   function initDownloadPanel() {
     var type = '';
-    try { type = localStorage.getItem('rp_type') || ''; } catch(e) {}
+    try { type = RPKeep.get('rp_type') || ''; } catch(e) {}
     var isProse = ['Fiction','Non-fiction'].indexOf(type) >= 0;
     var sub = document.getElementById('download-panel-sub');
     var made = document.getElementById('panel-7').classList.contains('is-ready');
     if (sub && !made) sub.textContent = 'One press makes everything below, in one zip file for your computer.';
+    RWBook.checkMade();
     // Amazon KDP takes Hindi as an ebook only, and does not list Urdu.
     var sess = qaSession(), bookLang = sess && sess.language;
     document.getElementById('dl-pdf-what').textContent = bookLang === 'hi' || bookLang === 'ur'
@@ -1958,9 +2004,9 @@
 
   function loadEntryContext() {
     try {
-      var type = localStorage.getItem('rp_type') || '';
-      var lang = localStorage.getItem('rp_language') || '';
-      var sub  = localStorage.getItem('rp_subtype') || '';
+      var type = RPKeep.get('rp_type') || '';
+      var lang = RPKeep.get('rp_language') || '';
+      var sub  = RPKeep.get('rp_subtype') || '';
       if (!type) return;
 
       var label = (sub || type) + (lang ? ' \u00b7 ' + lang : '');
@@ -2337,14 +2383,18 @@
     return pvRealParas || SAMPLE_MANUSCRIPT_LINES;
   }
 
+  var pvOpening = false, pvOpener = null;
   function openProofreadView(tab) {
     if (!qaSession()) {
       showToast('Nothing read yet', 'Upload your manuscript in step 1, then come back.');
       return;
     }
+    if (pvOpening || document.getElementById('proofread-overlay')) return;    // a second press
     if (!pvRealParas) {   // never show the sample text as if it were this book
       showToast('Opening your book', 'Fetching the text…');
+      pvOpening = true;
       pvLoadText().then(function (ok) {
+        pvOpening = false;
         if (ok) openProofreadView(tab);
         else showToast('Could not open the book', 'The Studio did not answer. Try again in a moment.');
       });
@@ -2384,8 +2434,12 @@
           '<div class="pv-keys">Keys: <kbd>&#8595;</kbd> <kbd>&#8593;</kbd> next &middot; <kbd>Delete</kbd> ignore &middot; <kbd>Esc</kbd> close<br>Click text to edit directly.</div>' +
         '</aside>' +
       '</div>';
+    pvOpener = document.activeElement;
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
+    history.pushState({ step: currentStep, book: true }, '');
+    RPTrap(overlay);
+    overlay.querySelector('.pv-done-btn').focus();
 
     if (window.RWFormat) RWFormat.mount(overlay, tab === 'format' || !pvCards.length ? 'format' : 'checks');
     pvRenderSheet(paras);
@@ -2489,13 +2543,18 @@
     document.addEventListener('keydown', overlay._keyHandler);
   }
 
+  // Opening the book added a place to the browser's history, so closing it is going back.
   function closeProofreadView() {
+    if (history.state && history.state.book) history.back(); else shutProofreadView();
+  }
+  function shutProofreadView() {
     var el = document.getElementById('proofread-overlay');
     if (el) {
       if (el._keyHandler) document.removeEventListener('keydown', el._keyHandler);
       el.remove();
     }
     document.body.style.overflow = '';
+    if (pvOpener && pvOpener.isConnected) pvOpener.focus({ preventScroll: true });
     if (currentStep === 6 && window.RWReview) RWReview.start();   // show the pages with the changes
   }
 </script>
@@ -2506,7 +2565,7 @@
    localStorage on this same origin. Apply them here so the header,
    sidebar and Step 1 cards show what they actually picked.          */
 (function () {
-  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function get(k) { return RPKeep.get(k); }
 
   var type = get('rp_type');
   var sub  = get('rp_subtype');
@@ -2579,7 +2638,7 @@
   // author said they are writing, so the owner's admin can tie the book to its signer.
   // Poetry or prose: what the author chose, not what the lines look like.
   function chosenForm() {
-    var type = localStorage.getItem('rp_type');
+    var type = RPKeep.get('rp_type');
     return ['Fiction', 'Non-fiction', 'Prose'].indexOf(type) >= 0 ? 'prose'
       : ['Ghazal', 'Nazm', 'Kavita', 'Free Verse', 'Poetry'].indexOf(type) >= 0 ? 'poetry' : '';
   }
@@ -2591,8 +2650,8 @@
       var rec = JSON.parse(localStorage.getItem('rp_author_agreement') || 'null');
       if (rec && rec.id) fd.append('declaration_id', String(rec.id).slice(0, 40));
       if (rec && rec.name) fd.append('author_name', String(rec.name).slice(0, 120));
-      var cat = [localStorage.getItem('rp_type'), localStorage.getItem('rp_subtype'),
-                 localStorage.getItem('rp_language')].filter(Boolean).join(' / ');
+      var cat = [RPKeep.get('rp_type'), RPKeep.get('rp_subtype'),
+                 RPKeep.get('rp_language')].filter(Boolean).join(' / ');
       if (cat) fd.append('category', cat.slice(0, 120));
     } catch (e) {}
     return fd;
@@ -2692,6 +2751,19 @@
   picker.style.display = 'none';
   document.body.appendChild(picker);
 
+  // Why the engine said no, in words. It names the box when a value is too long or too large.
+  window.RWWhy = function (detail, fallback) {
+    if (typeof detail === 'string' && detail) return detail;
+    var x = Array.isArray(detail) && detail[0], box = x && x.loc && x.loc[1];
+    var name = { title: 'The title', author: 'The author’s name', subtitle: 'The subtitle', blurb: 'The back cover text', price_inr: 'The price',
+      publisher: 'The publisher’s name', publisher_city: 'The city', publisher_address: 'The address', edition: 'The edition', printer: 'The printer’s name',
+      contact_email: 'The email address', ebook_isbn: 'The ebook ISBN', titles: 'A poem or chapter title', matter: 'One of your extra pages', text_edits: 'A paragraph you edited' }[box];
+    if (!name) return fallback;
+    if (box === 'price_inr') return 'The price must be between ₹1 and ₹1,00,000. Change it in step 4.';
+    var most = x.ctx && x.ctx.max_length;
+    return name + (most ? ' is too long: it can have up to ' + most.toLocaleString('en-IN') + ' characters.' : ' can’t be used as it is. Please check it.');
+  };
+
   function setMeta(text) {
     var el = document.getElementById('uploadFileMeta');
     if (el) el.textContent = text;
@@ -2700,35 +2772,56 @@
   // The engine holds books in memory, and a restart - a deploy, or Render
   // recycling a free instance - throws them away. Keeping the file here means
   // that is a hiccup we can recover from rather than a dead end for the author.
-  var LAST_FILE = null;
+  var LAST_FILE = null, bookName = '';
+  var reading = 0;      // a newer upload makes the answer to an older one useless
 
+  // Give a book's place on the engine back. Only a few books fit at a time.
+  function endBook(s) {
+    return call('/api/sessions/' + s.id, { method: 'DELETE', keepalive: true }).catch(function () {});
+  }
+
+  // The book already open stays until the new file has really been read.
   async function sendFile(file) {
-    LAST_FILE = file;
+    var me = ++reading, was = S;
+    document.getElementById('uploadAgain').hidden = true;
     document.getElementById('uploadEmpty').style.display = 'none';
     document.getElementById('uploadDone').style.display = 'block';
     document.getElementById('uploadZone').classList.add('has-file');
     document.getElementById('uploadFileName').textContent = file.name;
     setMeta('Reading your manuscript…');
-    S = null; uploadState = 'reading'; qaResetForNewManuscript(); showLost();
+    uploadState = 'reading';
     if (currentStep === 3) initQAPanel();
+    if (currentStep === 6) RWReview.start();
 
     var fd = uploadForm(file);
-    var r;
-    try {
-      r = await call('/api/sessions', { method: 'POST', body: fd });
-    } catch (e) {
-      uploadState = 'failed'; if (currentStep === 3) initQAPanel();
-      setMeta('Could not reach the Studio. It may be waking up — try again in a minute.');
+    var post = function () { return call('/api/sessions', { method: 'POST', body: fd }).catch(function () { return null; }); };
+    var r = await post();
+    if (r && r.status === 503 && was && me === reading) {   // full, and one of the places is our own
+      await endBook(was);
+      r = await post();
+    }
+    var d = r ? await r.json().catch(function () { return null; }) : null;
+    if (me !== reading) { if (r && r.ok && d) endBook(d); return; }
+    if (!r || !r.ok || !d) {
+      var why = !r ? 'Could not reach the Studio. It may be waking up — try again in a minute.'
+        : r.status === 429 ? 'That was a lot of files at once. Try again in a minute.'
+        : RWWhy(d && d.detail, 'Red Panda Studio could not read this file.');
+      uploadState = was ? 'ready' : 'failed';
+      if (was) {
+        document.getElementById('uploadFileName').textContent = bookName;
+        setMeta('Found: ' + found() + '. This is still your book: “' + file.name + '” was not used. ' + why);
+      } else setMeta(why);
+      var again = document.getElementById('uploadAgain');
+      again.hidden = !!r && r.status === 400;     // the same file would be refused again
+      again.onclick = function (e) { e.stopPropagation(); sendFile(file); };
+      if (currentStep === 3) initQAPanel();
+      if (currentStep === 6) RWReview.start();
+      toast(r ? 'Could not read it' : 'Not uploaded', why);
       return;
     }
-    if (!r.ok) {
-      var err = await r.json().catch(function () { return {}; });
-      uploadState = 'failed'; if (currentStep === 3) initQAPanel();
-      setMeta(err.detail || 'Red Panda Studio could not read this file.');
-      toast('Could not read it', err.detail || 'Try a .docx, .txt or .epub file.');
-      return;
-    }
-    adopt(await r.json(), file.name);
+    LAST_FILE = file;
+    adopt(d, file.name);
+    if (was && was.id !== S.id) endBook(was);
     var pn = (S.pictures || []).length;
     if (S.left_out) toast('Some text was left out', S.left_out.what + '. See the note under your file.');
     else if (pn || S.pictures_note) toast('Manuscript read', (pn ? 'Found ' + pn + (pn === 1 ? ' picture' : ' pictures') + ', kept in place. ' : '')
@@ -2741,7 +2834,9 @@
 
   // A book the engine has just read - uploaded now, or a saved draft - becomes this page's book.
   function adopt(session, fileName) {
-    S = session;
+    S = session; bookName = fileName;
+    forgetMade();
+    document.getElementById('uploadAgain').hidden = true;
     document.getElementById('uploadEmpty').style.display = 'none';
     document.getElementById('uploadDone').style.display = 'block';
     document.getElementById('uploadZone').classList.add('has-file');
@@ -2756,9 +2851,22 @@
     RWPictures.reset(S);
     fillFromFile(S);
     titleEdits = {}; showAsRead();
-    setMeta('Found: ' + found());
+    setMeta('Found: ' + found() + followLanguage());
     showLost();
     startBeat();
+    if (currentStep === 6) initReviewPanel();
+    if (currentStep === 7) initDownloadPanel();
+  }
+
+  // The book is set in the language it is written in, so the choices on these screens follow
+  // the file, whatever was chosen before it was read.
+  function followLanguage() {
+    var is = { hi: 'Hindi', ur: 'Urdu', en: 'English' }[S.language], chose = RPKeep.get('rp_language');
+    if (!is || is === chose) return '';
+    RPKeep.set('rp_language', is);
+    loadEntryContext(); refreshTipFacts();
+    if (RWLook.page) RWLook.page();
+    return chose ? '. You chose ' + chose + ', but this file is in ' + is + ', so we have set the book up for ' + is + '.' : '';
   }
 
   // ── how the file was read: as poems or prose, and each title ─────────
@@ -2808,6 +2916,7 @@
   }
   async function readAs(form) {
     var b = document.getElementById('formSwitch');
+    var me = reading;
     b.disabled = true; setMeta('Reading your manuscript again…');
     var ask = function () {
       return call('/api/sessions/' + S.id + '/form', {
@@ -2822,12 +2931,13 @@
       toast('Not changed', typeof why === 'string' && why ? why : 'The Studio did not answer. Try again in a minute.');
       return;
     }
-    var next = await r.json(), own = RWPictures.get().filter(function (p) { return p.own; });
+    var next = await r.json();
+    if (me !== reading) return;      // another file was chosen meanwhile
+    var own = RWPictures.get().filter(function (p) { return p.own; });
     // The author's own pictures wait at the start of the book until they are put back in place.
     own.forEach(function (p) { p.after = ((next.sections || [])[0] || {}).id || ''; });
     next.draft = { pictures: own };
-    var name = document.getElementById('uploadFileName').textContent;
-    adopt(next, name);
+    adopt(next, bookName);
     RWPictures.restore(RWPictures.get().concat(own));
     toast(form === 'poetry' ? 'Set as poetry' : 'Set as prose', 'Found ' + found() + '.' + (own.length ? ' Your pictures are at the start of the book: put them in place in step 2.' : ''));
   }
@@ -2895,24 +3005,22 @@
     picker.click();
   };
 
-  var originalReset = window.resetUpload;
+  // Nothing is given up here: cancel the file picker, and the book is as it was.
   window.resetUpload = function (e) {
     e.stopPropagation();
-    if (!S || !changed()) { dropFile(e); return; }
+    beforeChange(pickFile);
+  };
+  function beforeChange(go) {
+    if (!S || !changed()) { go(); return; }
     RWDrafts.ask({
       title: 'Change the file?',
       text: 'Your corrections, titles, formatting and the pictures you added belong to this file, so they start again with the new one. Your details and cover stay.',
-      actions: [['Keep this file', null, true], ['Yes, change the file', function () { dropFile(e); }]]
+      actions: [['Keep this file', null, true], ['Yes, change the file', go]]
     });
-  };
-  function dropFile(e) {
-    S = null; uploadState = ''; stepsSeen = {}; paintSteps(currentStep);
-    qaResetForNewManuscript();
-    titleEdits = {}; showAsRead();
-    showLost();
-    RWPictures.reset(null);
-    picker.value = '';
-    if (typeof originalReset === 'function') originalReset(e);
+  }
+  function pickFile() {
+    picker.value = '';      // so that the same file, corrected, can be chosen again
+    picker.click();
   }
 
   // drag and drop onto the same zone
@@ -2923,8 +3031,9 @@
     });
     zone.addEventListener('drop', async function (e) {
       if (!e.dataTransfer.files || !e.dataTransfer.files[0]) return;
+      var file = e.dataTransfer.files[0];      // gone from the event once we wait
       if (!(await ensureAccess())) return;
-      sendFile(e.dataTransfer.files[0]);
+      beforeChange(function () { sendFile(file); });
     });
   }
 
@@ -3059,8 +3168,13 @@
 
   var madeOf = '';   // the choices the finished book was made from
   document.getElementById('dlSave').addEventListener('click', function () { RWDrafts.downloaded(madeOf); });
+  // The book as it would be made now: what the engine is sent, and which picture is on the cover.
+  function bookNow() {
+    return S ? JSON.stringify([makeBody(), coverState.stockPhotoId, coverState.imgFile, coverState.painting]) : '';
+  }
   async function postMake() {
     await RWPaintings.idle();    // the cover's picture first, if it is still on its way
+    madeBook = bookNow();
     madeOf = RWDrafts.work();
     return call('/api/sessions/' + S.id + '/make', {
       method: 'POST',
@@ -3069,9 +3183,32 @@
     });
   }
   // For review.js: the preview must be asked for with exactly what Make is asked for.
-  window.RWBook = { call: call, body: makeBody, cover: chosenCover, revive: function () { return reviveSession(); } };
+  window.RWBook = { now: bookNow, checkMade: checkMade, call: call, body: makeBody, cover: chosenCover, revive: function () { return reviveSession(); } };
 
   var building = false;
+  var makeRun = 0;       // a new file makes an older Make stop
+  var madeBook = '';     // bookNow() of the finished book
+
+  // Another book on this page: nothing made from the one before may be offered for it.
+  function forgetMade() {
+    makeRun++; building = false; madeBook = '';
+    if (zipUrl) { URL.revokeObjectURL(zipUrl); zipUrl = null; }
+    document.getElementById('dlSaveRow').style.display = 'none';
+    document.getElementById('dlPrintNote').style.display = 'none';
+    allPills('<span class="dl-pill">Not made yet</span>');
+    if (reviewState.approved) unapprove();
+  }
+  // The author changed the book after making it: the zip is still theirs, but says it is the earlier one.
+  function checkMade() {
+    if (!zipUrl || building) return;
+    initPublishingPanel();
+    if (bookNow() === madeBook) return;
+    document.getElementById('dlPrintNote').style.display = 'none';
+    allPills('<span class="dl-pill">Not made yet</span>');
+    document.getElementById('dlSave').textContent = 'Save the earlier copy';
+    document.getElementById('dlSaveRow').style.display = '';
+    document.getElementById('download-panel-sub').textContent = 'You changed your book after this copy was made. Press Make my book for a new one.';
+  }
 
   // Hand the finished zip to the author: a real link to press. It used to download
   // by itself minutes later, which surprised people, and which Safari ignores anyway.
@@ -3124,6 +3261,7 @@
   }
 
   async function buildAndDownload() {
+    if (uploadState === 'reading') { toast('Still reading your file', 'You can make your book as soon as it has been read.'); return; }
     if (!S) { toast('No manuscript yet', 'Upload your manuscript in step 1 first.'); return; }
     if (building) return;
     // Both go on the cover, the title page and the shop pages: never make a book without them.
@@ -3136,7 +3274,14 @@
         lacks === 'title' ? 'Type it here, then go to step 7 again.' : 'Type the author’s name as it should appear on the cover, then go to step 7 again.');
       return;
     }
+    if (paperISBN() === null) {
+      showStep(4);
+      document.getElementById('fieldISBN').focus();
+      toast('Please check your ISBN', 'It is not a valid ISBN-13. Correct it or empty the box, then go to step 7 again.');
+      return;
+    }
     building = true;
+    var me = ++makeRun;
     document.getElementById('dlSaveRow').style.display = 'none';
     document.getElementById('dlPrintNote').style.display = 'none';
     allPills('<span class="dl-pill pending">Making…</span>');
@@ -3146,10 +3291,12 @@
     try {
       r = await postMake();
     } catch (e) {
+      if (me !== makeRun) return;
       building = false; allPills('<span class="dl-pill failed">Failed</span>');
       toast('Could not reach the Studio', 'It may be waking up. Try again in a minute.');
       return;
     }
+    if (me !== makeRun) return;
     // The engine may already have forgotten this book before we even asked it
     // to build - the author spends minutes on steps 2 to 6, and any restart in
     // that window clears the session. Put it back and ask again.
@@ -3162,10 +3309,12 @@
     }
     if (!r || !r.ok) {
       var err = r ? await r.json().catch(function () { return {}; }) : {};
+      if (me !== makeRun) return;
       building = false;
       if (r && r.status === 404) { allPills('<span class="dl-pill failed">Session ended</span>'); showSessionEnded(); return; }
       allPills('<span class="dl-pill failed">Failed</span>');
-      toast('Could not make the book', err.detail || 'Please check your choices.');
+      toast('Could not make the book', r && r.status === 429 ? 'That was a lot of tries at once. Wait a minute, then press Make my book again.'
+        : RWWhy(err.detail, 'Please check your choices.'));
       return;
     }
 
@@ -3180,16 +3329,19 @@
     var consecutiveFailures = 0;
     for (var i = 0; i < 600; i++) {
       await new Promise(function (res) { setTimeout(res, 2000); });
+      if (me !== makeRun) return;
       var pr;
       try {
         pr = await call('/api/sessions/' + S.id);
       } catch (e) {
+        if (me !== makeRun) return;
         if (++consecutiveFailures < 8) continue;    // a blip; keep waiting
         building = false; allPills('<span class="dl-pill failed">Lost contact</span>');
         toast('Lost contact with the Studio',
           'Your connection dropped, or the Studio went down. Your book may still be there - try the download again.');
         return;
       }
+      if (me !== makeRun) return;
       if (pr.status === 404) {
         // The engine restarted and lost the book. Put it back and start the
         // build again - once - so a restart costs the author a wait, not the
@@ -3198,8 +3350,10 @@
           revived = true;
           allPills('<span class="dl-pill pending">The Studio restarted - starting again…</span>');
           var ok = await reviveSession();
+          if (me !== makeRun) return;
           if (ok) {
             var again = await postMake().catch(function () { return null; });
+            if (me !== makeRun) return;
             if (again && again.ok) { consecutiveFailures = 0; continue; }
           }
         }
@@ -3217,6 +3371,7 @@
       consecutiveFailures = 0;
       var st;
       try { st = await pr.json(); } catch (e) { continue; }
+      if (me !== makeRun) return;
       if (st.step) allPills('<span class="dl-pill pending">' + st.step + '</span>');
       // The engine reports a failed build as "failed". This used to check for
       // "error" only, so a failed build left the pills on "Making..." for twenty
@@ -3235,11 +3390,13 @@
         allPills('<span class="dl-pill pending">Fetching your zip…</span>');
         var zip;
         try { zip = await call('/api/sessions/' + S.id + '/download'); } catch (e) { zip = null; }
+        if (me !== makeRun) return;
         if (zip && zip.status === 404 && !revived) {
           revived = true;
           allPills('<span class="dl-pill pending">The Studio restarted - starting again…</span>');
           if (await reviveSession()) {
             var retry = await postMake().catch(function () { return null; });
+            if (me !== makeRun) return;
             if (retry && retry.ok) { consecutiveFailures = 0; continue; }
           }
         }
@@ -3250,6 +3407,7 @@
         }
         var blob;
         try { blob = await zip.blob(); } catch (e) { blob = null; }
+        if (me !== makeRun) return;
         if (!blob || !blob.size) {
           building = false; allPills('<span class="dl-pill failed">Failed</span>');
           toast('The download was cut off', 'Press Make my book again.');
@@ -3395,7 +3553,7 @@
     if (d.title)  body.title  = d.title;
     if (d.author) body.author = d.author;
     body.subtitle = document.getElementById('fieldSubtitle').value.trim();
-    if (d.isbn)   body.isbn   = d.isbn.replace(/[^0-9Xx]/g, '');
+    if (paperISBN()) body.isbn = paperISBN();
     if (d.price) {
       var n = parseFloat(String(d.price).replace(/[^0-9.]/g, ''));
       if (!isNaN(n) && n > 0) body.price_inr = Math.round(n);
@@ -3438,9 +3596,7 @@
     var pd = parseInt(el('fieldPublicDomain') || '', 10);
     if (pd >= 1400 && pd <= 2100) body.public_domain_year = pd;
     // The title also feeds the cover preview, so fall back to what step 0 stored.
-    if (!body.title) {
-      try { body.title = localStorage.getItem('rp_title') || undefined; } catch (e) {}
-    }
+    if (!body.title) body.title = RPKeep.get('rp_title') || undefined;
   }
 
   // every download button builds the one package the engine produces

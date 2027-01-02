@@ -273,6 +273,12 @@
   async function start() {
     var me = ++run;
     notes();
+    if (uploadState === 'reading') {      // it starts by itself once the file has been read
+      shown = {};
+      $('rv-pages').textContent = '…';
+      say('Still reading your manuscript. Its pages appear here by themselves.');
+      return;
+    }
     if (!sid()) {
       forget(); coverUrl = null; coverKey = ''; spread = 0; draw();
       $('rv-pages').textContent = '-';
@@ -291,11 +297,11 @@
         revived = true; say('The Studio restarted. Putting your book back…');
         if (await RWBook.revive()) { coverKey = ''; cover(me); continue; }
       }
-      if (r && r.status === 429) { await wait(15000); continue; }
+      if (r && r.status === 429) { say('That was a lot of changes at once. Your pages come in a few seconds…'); await wait(15000); continue; }
       if (r) d = await r.json().catch(function () { return null; });
       if (!r || !r.ok || !d) {
         if (!r && ++tries < 4) { await wait(4000); continue; }
-        return failed(d && typeof d.detail === 'string' ? d.detail : 'The Studio could not be reached.');
+        return failed(RWWhy(d && d.detail, 'The Studio could not be reached.'));
       }
       while (d && d.state === 'making' && me === run) {
         say('Laying out your pages… ' + Math.round((Date.now() - t0) / 1000) + ' s');
@@ -338,7 +344,14 @@
     // The cover as it will print, for the pictures in step 7. Null while there is no book.
     cover: function () { return sid() ? cover(run).then(function () { return coverUrl; }) : Promise.resolve(null); },
     flip: function (d) { spread = Math.max(0, Math.min(Math.floor(pages / 2), spread + d)); draw(); },
-    go: function (n) { n = parseInt(n, 10); if (n >= 1 && n <= pages) { spread = Math.floor(n / 2); draw(); } },
+    go: function (n) {
+      n = parseInt(n, 10);
+      if (!pages || isNaN(n)) return;
+      if (n < 1 || n > pages) showToast('No page ' + n, 'This book has pages 1 to ' + pages + '.');
+      n = Math.max(1, Math.min(pages, n));
+      $('flipperJump').value = n;
+      spread = Math.floor(n / 2); draw();
+    },
     reset: function () { run++; forget(); coverUrl = null; coverKey = ''; stamp = ''; spread = 0; }
   };
 })();
