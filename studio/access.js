@@ -113,4 +113,40 @@
   };
 
   window.RPAccess = Access;
+
+  /* What this tab's book is. Two tabs can hold two books, so each tab keeps its own answers;
+   * the browser's copy of the first three only starts off a new tab. */
+  var SHARED = ['rp_type', 'rp_subtype', 'rp_language'], MINE = SHARED.concat('rp_title', 'rp_author');
+  window.RPKeep = {
+    get: function (k) {
+      try {
+        var v = MINE.indexOf(k) >= 0 ? sessionStorage.getItem(k) : null;
+        return v !== null ? v : MINE.indexOf(k) > 2 ? '' : localStorage.getItem(k) || '';
+      } catch (e) { return ''; }
+    },
+    set: function (k, v) {     // an empty value forgets it
+      try {
+        sessionStorage.setItem(k, v || '');
+        if (SHARED.indexOf(k) < 0) return;
+        if (v) localStorage.setItem(k, v); else localStorage.removeItem(k);
+      } catch (e) {}
+    }
+  };
+  // From here on this tab keeps what it started with, whatever another tab chooses.
+  SHARED.forEach(function (k) { try { var v = localStorage.getItem(k); if (v && sessionStorage.getItem(k) === null) sessionStorage.setItem(k, v); } catch (e) {} });
+  try { localStorage.removeItem('rp_title'); localStorage.removeItem('rp_author'); } catch (e) {}   // once shared by every tab
+
+  /* Keep the Tab key inside a window that covers the page, for as long as it is open. */
+  window.RPTrap = function (box) {
+    document.addEventListener('keydown', function onTab(e) {
+      if (!box.isConnected) { document.removeEventListener('keydown', onTab, true); return; }
+      if (e.key !== 'Tab' || document.querySelector('dialog[open]')) return;
+      var can = Array.prototype.filter.call(
+        box.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]'),
+        function (x) { return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
+      if (!can.length) return;
+      var first = can[0], last = can[can.length - 1], at = document.activeElement, inside = box.contains(at) && at !== box;
+      if (e.shiftKey ? !inside || at === first : !inside || at === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    }, true);
+  };
 })();

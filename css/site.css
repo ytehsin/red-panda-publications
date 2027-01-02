@@ -112,7 +112,9 @@ button.nl{padding:0;border:0;background:none;text-decoration:underline;text-unde
 .pt figcaption{position:absolute;inset:auto 12px 12px;display:flex}
 .pt span{padding:7px 12px;border-radius:8px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.35}
 .paused .marquee,.paused .float{animation-play-state:paused}
-@media(hover:hover){.marquee:hover{animation-play-state:paused}}
+@media(hover:hover){.marquee:hover,.marquee:focus-visible{animation-play-state:paused}}
+/* On a phone the strip stands still and is swiped; its second copy is only for the loop. */
+@media(hover:none){.marquee{width:auto;overflow-x:auto;animation:none;padding:0 20px;scrollbar-width:none}.marquee::-webkit-scrollbar{display:none}.marquee [aria-hidden=true]{display:none}}
 
 /* What we publish */
 .list{--bg:#F6D34B;--fg:#3A1206}
@@ -206,7 +208,7 @@ button.nl{padding:0;border:0;background:none;text-decoration:underline;text-unde
 .qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 36px} .qa h3{margin-bottom:4px;font-size:15px;line-height:1.25;font-weight:800;letter-spacing:-.02em} .qa p{font-size:14px;line-height:1.55}
 .buy .stack{gap:24px} .buy .lead{margin:0}
 
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee,.float{animation:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marquee,.float{animation:none}.marquee{width:auto;overflow-x:auto}.marquee [aria-hidden=true]{display:none}*{transition:none!important}}
 
 /* The two Studio plans */
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
