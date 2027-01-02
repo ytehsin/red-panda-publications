@@ -57,7 +57,7 @@
         art: RWPaintings.get()
       },
       artAt: coverState.artAt || 0,    // changes once the engine really has the picture
-      proof: { ran: qaState.ran, choices: qaChoices },
+      proof: { ran: qaState.ran, choices: qaChoices, spelling: qaSpelling, ignored: qaIgnored },
       edits: edits,
       titles: Studio.titles(),
       format: window.RWFormat ? RWFormat.get() : null,
@@ -89,7 +89,9 @@
     sw.querySelector('.toggle-knob').style.left = on ? '23px' : '3px';
   }
   function restoreScreens(c) {
-    Object.assign(typeset, c.typeset);
+    // Drafts from before "Even lines" keep the pages they had.
+    Object.assign(typeset, { lines: 'classic' }, c.typeset);
+    pick('#linesCards .sel-card', typeset.lines);
     pick('#pageSizeCards .sel-card', typeset.pageSize);
     pick('#densityCards .sel-card', typeset.density);
     pick('#digitsCards .sel-card', typeset.digits || 'latin');
@@ -158,21 +160,16 @@
     // Without the text the edits have nowhere to go, and the next save would drop them.
     if (!ok && any) throw new Error('the text did not load');
     pvMeta.forEach(function (m, i) { if (m.id && edits[m.id] !== undefined) pvEdits[i] = edits[m.id]; });
+    qaIgnored = Array.isArray(c.proof.ignored) ? c.proof.ignored.slice() : [];
     if (!c.proof.ran) return;
+    if (c.proof.spelling === 'uk' || c.proof.spelling === 'us') {
+      if (await qaFetchSpelling(c.proof.spelling) || await qaFetchSpelling(c.proof.spelling)) qaSpelling = c.proof.spelling;
+      else if (any || Object.keys(c.proof.choices || {}).length) throw new Error('the spelling report did not load');
+    }
     renderQAResults();      // starts with no decisions, so they go in after it
     // Only choices whose finding still exists. Better checks can leave an older draft with choices
     // that no longer point at anything; the author hears about it instead of losing them silently.
-    var known = {}, saved = c.proof.choices || {}, lost = 0;
-    Object.keys(qaGroupByRow).forEach(function (row) {
-      qaGroupByRow[row].ids.forEach(function (id) { known[id] = true; });
-    });
-    qaChoices = {};
-    Object.keys(saved).forEach(function (id) { if (known[id]) qaChoices[id] = saved[id]; else lost++; });
-    checkAgain = lost > 0;
-    Object.keys(qaGroupByRow).forEach(function (row) {
-      var made = qaChoices[(qaGroupByRow[row].ids || [])[0]];
-      if (made) qaMarkRow(row, made);
-    });
+    checkAgain = qaPutBack(c.proof.choices || {}) > 0;
   }
 
   async function openSaved() {

@@ -270,9 +270,36 @@
         + '<button type="button" class="lnk-inline" onclick="showStep(4)">Go to publishing details</button></div>' : '';
   }
 
+  // What the engine saw on the finished pages. Places to look at; none of it stops the book.
+  var SAYS = {
+    gappy: ['Wide gaps between words', 'Changing a word or two in the paragraph usually closes the gap.'],
+    near_empty: ['A page with only a few lines', 'Cutting a line or two from the chapter, or a different density, saves the page.'],
+    outside: ['Text past the edge of the text area', 'A very long word or web address. Add a space or a hyphen where it may break.'],
+    table: ['A table too wide for the page', 'Use fewer columns or shorter words in it, or a larger page size.'],
+    picture: ['A picture printed small', 'It has too few pixels to print sharply in the size you chose. A larger file will fill it.'],
+    notes: ['Footnotes moved to the end', 'They did not fit at the foot of the page.']
+  };
+  var SHOW = 12;
+  function pageCheck(list) {
+    var box = $('rvCheck'), kinds = {};
+    if (!box) return;
+    if (!list) { box.innerHTML = ''; return; }
+    list.forEach(function (f) { if (SAYS[f.kind]) (kinds[f.kind] = kinds[f.kind] || []).push(f); });
+    var names = ['outside', 'table', 'picture', 'near_empty', 'gappy', 'notes'].filter(function (k) { return kinds[k]; });
+    if (!names.length) { box.innerHTML = '<div class="rv-check ok"><h2>Page check</h2><p>We found no wide gaps, near-empty pages, or tables and pictures that don’t fit. Turn the pages yourself as well before you approve.</p></div>'; return; }
+    box.innerHTML = '<div class="rv-check"><h2>Page check</h2><p>Places worth a look. None of these stops your book.</p>'
+      + names.map(function (k) {
+        var seen = {}, at = kinds[k].filter(function (f) { if (!f.page || seen[f.page]) return false; return (seen[f.page] = true); });
+        return '<div class="rv-check-row"><div><strong>' + SAYS[k][0] + '</strong> ' + SAYS[k][1] + '</div>'
+          + (at.length ? '<div class="rv-check-pages">' + at.map(function (f, i) {
+              return '<button type="button"' + (i >= SHOW ? ' hidden' : '') + ' title="' + escH(f.words || '').replace(/"/g, '&quot;') + '" onclick="RWReview.look(' + Number(f.page) + ')">Page ' + Number(f.page) + '</button>';
+            }).join('') + (at.length > SHOW ? '<button type="button" class="more" onclick="RWReview.more(this)">' + (at.length - SHOW) + ' more</button>' : '') + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
+
   async function start() {
     var me = ++run;
-    notes();
+    notes(); pageCheck(null);
     if (uploadState === 'reading') {      // it starts by itself once the file has been read
       shown = {};
       $('rv-pages').textContent = '…';
@@ -331,6 +358,7 @@
     spread = Math.min(spread, Math.floor(pages / 2));
     $('rv-pages').textContent = pages;
     $('flipperJumpWrap').style.display = ''; $('flipperJump').max = pages;
+    pageCheck(d.check);
     draw();
   }
   function failed(why) {
@@ -352,6 +380,8 @@
       $('flipperJump').value = n;
       spread = Math.floor(n / 2); draw();
     },
+    look: function (n) { this.go(n); $('bookFlipper').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+    more: function (b) { b.parentNode.querySelectorAll('[hidden]').forEach(function (x) { x.hidden = false; }); b.remove(); },
     reset: function () { run++; forget(); coverUrl = null; coverKey = ''; stamp = ''; spread = 0; }
   };
 })();
