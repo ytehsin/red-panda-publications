@@ -243,6 +243,7 @@ div.ready .bt { margin-top: 24px; min-height: 50px; padding-inline: 26px; font-s
 .upload-zone:hover .papers i:nth-child(2) { transform: rotate(13deg) translateX(6px); }
 .upload-title { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .upload-formats { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.upload-limits { margin-top: 12px; font-size: 13px; }
 .format-chip { padding: 4px 11px; border-radius: 7px; background: var(--brown); color: #FFF3D6; font-size: 13px; font-weight: 700; }
 .file-info { display: flex; align-items: center; gap: 20px; }
 .file-info .papers { flex: none; width: 54px; height: 70px; margin: 4px 6px; }
@@ -341,6 +342,7 @@ div.ready .bt { margin-top: 24px; min-height: 50px; padding-inline: 26px; font-s
 .qa-issue-row.made .qa-issue-body { align-items: center; padding-block: 12px; }
 .qa-issue-row.made .qa-excerpt, .qa-issue-row.made .qa-issue-loc, .qa-issue-row.made .qa-issue-actions { display: none; }
 .qa-issue-row.made .qa-issue-body::after { content: "Kept as it is"; grid-column: 2; grid-row: 1 / 3; color: #17603A; font-weight: 700; }
+.qa-issue-row .qa-again { grid-column: 1; justify-self: start; min-height: 32px; font-size: 13px; }
 .qa-issue-row.changed .qa-issue-body::after { content: "\2713  Will be changed"; }
 .qa-excerpt { margin: 12px 0 10px; padding: 14px 18px; border-radius: 3px 8px 8px 3px; background: #fff; box-shadow: 0 3px 10px rgba(58, 18, 6, .1); font: 15px/1.8 Georgia, var(--deva); overflow-wrap: anywhere; }
 .qa-excerpt mark { padding: 0 2px; background: #FFE58A; color: inherit; border-bottom: 2px solid #B97A00; }
@@ -350,6 +352,17 @@ div.ready .bt { margin-top: 24px; min-height: 50px; padding-inline: 26px; font-s
 .qa-btn { min-height: 40px; padding: 7px 15px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; }
 .qa-btn-accept { background: var(--green); color: #fff; }
 .qa-btn-skip { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 2px #CDB68E; }
+
+.qa-tools { display: flex; flex-wrap: wrap; gap: 18px 34px; max-width: 1040px; margin-bottom: 22px; }
+.qa-tools .field-label { display: block; margin: 0 0 7px; }
+#qa-spelling-box { width: min(100%, 300px); }
+#qa-ignored { flex: 1 1 300px; }
+.qa-ignored-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.qa-ignored-list button, .rv-check-pages button { min-height: 36px; padding: 5px 12px; border: 0; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 2px #CDB68E; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.qa-ignored-list button:hover, .rv-check-pages button:hover { box-shadow: inset 0 0 0 2px var(--dark); }
+.qa-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 40px; margin-top: 24px; }
+.qa-kind h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.qa-kind h3 span { font-weight: 600; color: var(--mute); }
 
 /* ── 4 Publishing details ── */
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
@@ -537,6 +550,13 @@ label.matter-content-label { display: block; }
 .review-card-value.bad { color: var(--bad); } .review-card-value.good { color: #17603A; }
 .notes { margin-bottom: 18px; padding: 14px 18px; border-radius: 14px; background: #FFF0C2; color: #4A2A08; }
 .notes button { min-height: 32px; margin-top: 4px; }
+.rv-check { margin-bottom: 22px; padding: 16px 18px; border-radius: 14px; background: var(--cream); }
+.rv-check.ok { background: var(--mint); color: #0E3B33; }
+.rv-check h2 { margin: 0 0 2px; font-size: 16px; font-weight: 800; }
+.rv-check p { margin: 0; }
+.rv-check-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rv-check-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 760px) { .qa-ignored-list button, .rv-check-pages button, .qa-kind .qa-btn { min-height: 44px; } }
 .review-approve-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: var(--cream); }
 .review-approve-status { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .review-status-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px #8A6A3A; }

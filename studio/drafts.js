@@ -1,8 +1,9 @@
 /* Red Panda Studio — Save draft, and coming back to a saved book.
  *
- * Nothing is kept until the author presses Save draft and says yes. From then on this page
- * saves by itself a moment after every change, and the same access code opens the book again
- * on any device: the file, the pictures, and every choice made on these screens.
+ * Nothing is kept until the author says yes: this page asks once a file has been read, and Save
+ * draft asks again. From then on it saves by itself a moment after every change, and the same
+ * access code opens the book again on any device: the file, the pictures, and every choice made
+ * on these screens. Until then, closing or refreshing the page brings up the browser's warning.
  *
  * The engine keeps the draft (POST /api/sessions/{id}/draft) and only stores what this file
  * hands it: capture() reads the screens, restore() puts them back. A paragraph's id and a
@@ -24,6 +25,9 @@
   var holdUntil = 0;      // after a failed save, when to try again
   var troubled = false;   // the author has been told that saving fails
   var opening = false;    // a saved book is being put back: don't save half of it
+  var offered = false;    // the author has been asked once, after an upload
+  var inHand = '';        // the choices in the book the author last downloaded
+  var going = false;      // this page is reloading itself on purpose
 
   var FIELDS = ['fieldPaper', 'fieldKdpPaper', 'fieldTitle', 'fieldAuthor', 'fieldSubtitle', 'fieldISBN', 'fieldPrice',
     'fieldEbookISBN', 'fieldChapterStart', 'fieldBlurb', 'fieldPublisher', 'fieldEdition', 'fieldPublicDomain',
@@ -53,7 +57,7 @@
         art: RWPaintings.get()
       },
       artAt: coverState.artAt || 0,    // changes once the engine really has the picture
-      proof: { ran: qaState.ran, choices: qaChoices },
+      proof: { ran: qaState.ran, choices: qaChoices, spelling: qaSpelling, ignored: qaIgnored },
       edits: edits,
       titles: Studio.titles(),
       format: window.RWFormat ? RWFormat.get() : null,
@@ -63,7 +67,7 @@
   }
   function local() {
     var out = {};
-    LOCAL.forEach(function (k) { try { var v = localStorage.getItem(k); if (v) out[k] = v.slice(0, 2000); } catch (e) {} });
+    LOCAL.forEach(function (k) { try { var v = RPKeep.get(k); if (v) out[k] = v.slice(0, 2000); } catch (e) {} });
     return out;
   }
   function payload(more) {
@@ -85,7 +89,9 @@
     sw.querySelector('.toggle-knob').style.left = on ? '23px' : '3px';
   }
   function restoreScreens(c) {
-    Object.assign(typeset, c.typeset);
+    // Drafts from before "Even lines" keep the pages they had.
+    Object.assign(typeset, { lines: 'classic' }, c.typeset);
+    pick('#linesCards .sel-card', typeset.lines);
     pick('#pageSizeCards .sel-card', typeset.pageSize);
     pick('#densityCards .sel-card', typeset.density);
     pick('#digitsCards .sel-card', typeset.digits || 'latin');
@@ -98,7 +104,7 @@
     if (c.publisherSeen) $('fieldPublisher').dataset.filled = '1';
     $('fieldFiction').checked = !!c.fiction;
     fillFromFile(Studio.session(), ['title', 'author']);   // drafts from before the boxes were filled
-    if (pubDetails.isbn) validateISBN();
+    validateISBN();
     each('.toggle-switch[onclick^="toggleMatter"]', function (sw) {
       var args = sw.getAttribute('onclick').match(/toggleMatter\(this,'([^']+)'(?:,'([^']+)')?/);
       var on = pubDetails.matter[args[1]];
@@ -154,21 +160,16 @@
     // Without the text the edits have nowhere to go, and the next save would drop them.
     if (!ok && any) throw new Error('the text did not load');
     pvMeta.forEach(function (m, i) { if (m.id && edits[m.id] !== undefined) pvEdits[i] = edits[m.id]; });
+    qaIgnored = Array.isArray(c.proof.ignored) ? c.proof.ignored.slice() : [];
     if (!c.proof.ran) return;
+    if (c.proof.spelling === 'uk' || c.proof.spelling === 'us') {
+      if (await qaFetchSpelling(c.proof.spelling) || await qaFetchSpelling(c.proof.spelling)) qaSpelling = c.proof.spelling;
+      else if (any || Object.keys(c.proof.choices || {}).length) throw new Error('the spelling report did not load');
+    }
     renderQAResults();      // starts with no decisions, so they go in after it
     // Only choices whose finding still exists. Better checks can leave an older draft with choices
     // that no longer point at anything; the author hears about it instead of losing them silently.
-    var known = {}, saved = c.proof.choices || {}, lost = 0;
-    Object.keys(qaGroupByRow).forEach(function (row) {
-      qaGroupByRow[row].ids.forEach(function (id) { known[id] = true; });
-    });
-    qaChoices = {};
-    Object.keys(saved).forEach(function (id) { if (known[id]) qaChoices[id] = saved[id]; else lost++; });
-    checkAgain = lost > 0;
-    Object.keys(qaGroupByRow).forEach(function (row) {
-      var made = qaChoices[(qaGroupByRow[row].ids || [])[0]];
-      if (made) qaMarkRow(row, made);
-    });
+    checkAgain = qaPutBack(c.proof.choices || {}) > 0;
   }
 
   async function openSaved() {
@@ -178,7 +179,7 @@
       var r = await Studio.call('/api/draft/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (r.status === 401 || r.status === 403) { location.replace('index.html'); return; }
       if (r.status === 404) {
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(history.state, '', location.pathname);
         opening = false; uncover();
         showToast('No saved book', 'There is no saved book for ' + who + '. You can upload one here.');
         return;
@@ -243,7 +244,7 @@
       savedAt = (await r.json()).saved_at;
       last = now; kept = true; holdUntil = 0;
       if (troubled) { troubled = false; showToast('Saved', 'Your latest changes are saved again.'); }
-      if (location.hash !== '#draft') history.replaceState(null, '', '#draft');   // a refresh opens it again
+      if (location.hash !== '#draft') history.replaceState(history.state, '', '#draft');   // a refresh opens it again
       return true;
     }
     if (r && r.status === 409) { elsewhere(); return false; }
@@ -260,7 +261,7 @@
   }
   function forget() {
     kept = false; savedAt = null; troubled = false;
-    if (location.hash === '#draft') history.replaceState(null, '', location.pathname);
+    if (location.hash === '#draft') history.replaceState(history.state, '', location.pathname);
     paint();
   }
 
@@ -290,19 +291,38 @@
       return true;
     } catch (e) { return false; }
   }
+  // Would closing the page now lose work? Not if it is saved, or already downloaded as it stands.
+  function work() { return JSON.stringify(capture()); }
+  function unsaved() {
+    if (going || opening || !Studio.session()) return false;
+    if (!kept) return work() !== inHand;
+    return snapshot() !== last && (troubled || new Blob([JSON.stringify(payload({ end: true }))]).size > KEEPALIVE_MAX);
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (unsaved()) { e.preventDefault(); e.returnValue = ''; }
+  });
   // Back button to a page the browser kept in memory: its session was ended on the way out.
   window.addEventListener('pageshow', function (e) { if (e.persisted && kept) location.reload(); });
 
   // ── a new file on this page ───────────────────────────────────────────
-  // Called once a newly chosen file has been read. The saved book is still the old one.
+  // Called once a newly chosen file has been read. If one is saved, it is still the old one.
   function newFile(name) {
-    if (!kept) return;
+    if (!kept) { offer(); return; }
     kept = false; paint();
     ask({
       title: 'Save this file in place of the old one?',
       text: 'Your saved book was made from the earlier file. Saving “' + name + '” replaces it.',
       actions: [['Yes, replace it', function () { save(true); }, true], ['Not now', null]]
     });
+  }
+
+  // Ask once, as soon as there is a book to lose. Save draft stays there for a later yes.
+  async function offer() {
+    if (offered) return;
+    var s = Studio.session(), d = await about();
+    if (!d || !d.available || offered || kept || saving || box.open || !s || Studio.session() !== s) return;
+    offered = true;
+    consent(d, true);
   }
 
   // ── what the author sees ──────────────────────────────────────────────
@@ -338,16 +358,23 @@
     b.disabled = false;
     if (!d) { showToast('Not saved', 'The Studio did not answer. Try again in a minute.'); return; }
     if (!d.available) { showToast('Saving is not available just now', 'Please finish and download your book before you leave this page.'); return; }
+    offered = true;
+    consent(d, false);
+  }
+  // `first`: the page is asking, not the author, so an older saved book is not one tap from being replaced.
+  function consent(d, first) {
+    var yes = [d.draft ? 'Yes, replace it' : 'Yes, keep my book', async function () {
+      if (await save(true)) showToast('Your book is saved', 'It is saved as you work from now on.');
+    }, !(first && d.draft)];
     ask({
       title: 'Keep my book on Red Panda’s server so I can come back?',
       text: 'Your file, pictures and choices are kept, and saved as you work. '
         + (RPAccess.owner() ? 'They are kept under your owner login: only that opens them, on any device. An access code does not. '
           : 'On any device, enter ' + who + ' to open them' + (until() ? ', ' + until() : '') + '. ')
-        + 'You can delete them at any time.',
+        + 'You can delete them at any time.'
+        + (first ? ' If you choose Not now, this book is lost when you close or refresh this page. You can still press Save draft later.' : ''),
       warn: d.draft ? 'This replaces the book you saved before: “' + (d.draft.title || d.draft.file_name) + '”, saved ' + clock(d.draft.saved_at) + '.' : '',
-      actions: [[d.draft ? 'Yes, replace it' : 'Yes, keep my book', async function () {
-        if (await save(true)) showToast('Your book is saved', 'It is saved as you work from now on.');
-      }, true], ['Not now', null]]
+      actions: first && d.draft ? [['Not now', null, true], yes] : [yes, ['Not now', null]]
     });
   }
   function savedCard() {
@@ -380,7 +407,7 @@
       title: 'This book is open somewhere else',
       text: 'It was opened on another page or device after this one, so this page has stopped saving.',
       actions: [
-        ['Open the newest copy here', function () { location.hash = 'draft'; location.reload(); }, true],
+        ['Open the newest copy here', function () { going = true; location.hash = 'draft'; location.reload(); }, true],
         ['Save this page’s copy instead', function () { save(true); }]]
     });
   }
@@ -418,6 +445,8 @@
     elsewhere: elsewhere,
     leave: leave,
     newFile: newFile,
+    work: work,
+    downloaded: function (of) { inHand = of; },   // the finished book is on the author's computer
     ask: ask
   };
   if (location.hash === '#draft') openSaved();

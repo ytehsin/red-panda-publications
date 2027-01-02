@@ -288,6 +288,15 @@ window.RWPaintings = (function () {
     } else if (coverState.paintingAuto) removeCoverImg();
   }
 
+  // A new book starts with a painted cover. Only when the author has chosen nothing yet.
+  function suggest(form) {
+    if (coverState.layoutPicked || coverState.colourPicked || hasPicture()) return false;
+    var layout = form === 'poetry' ? 'sky' : 'scene';
+    pickLayout(layout);
+    choose(FIRST[layout], true);
+    return true;
+  }
+
   // The picture is gone: nothing may depend on it any more.
   function removed() {
     coverState.painting = ''; coverState.paintingAuto = false; coverState.dpiFull = 0;
@@ -352,6 +361,6 @@ window.RWPaintings = (function () {
     document.fonts.load('400 20px "RW Rozha"', 'क'), document.fonts.load('400 20px "Noto Nastaliq Urdu"', 'غ')
   ]).then(again, again);
 
-  return { is: is, art: art, choose: choose, open: open, layoutChosen: layoutChosen, removed: removed, about: about,
+  return { is: is, art: art, choose: choose, suggest: suggest, open: open, layoutChosen: layoutChosen, removed: removed, about: about,
     sync: sync, has: hasPicture, queue: queue, idle: function () { return line; }, get: get, restore: restore, putBack: putBack };
 })();

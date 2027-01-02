@@ -270,9 +270,42 @@
         + '<button type="button" class="lnk-inline" onclick="showStep(4)">Go to publishing details</button></div>' : '';
   }
 
+  // What the engine saw on the finished pages. Places to look at; none of it stops the book.
+  var SAYS = {
+    gappy: ['Wide gaps between words', 'Changing a word or two in the paragraph usually closes the gap.'],
+    near_empty: ['A page with only a few lines', 'Cutting a line or two from the chapter, or a different density, saves the page.'],
+    outside: ['Text past the edge of the text area', 'A very long word or web address. Add a space or a hyphen where it may break.'],
+    table: ['A table too wide for the page', 'Use fewer columns or shorter words in it, or a larger page size.'],
+    picture: ['A picture printed small', 'It has too few pixels to print sharply in the size you chose. A larger file will fill it.'],
+    notes: ['Footnotes moved to the end', 'They did not fit at the foot of the page.']
+  };
+  var SHOW = 12;
+  function pageCheck(list) {
+    var box = $('rvCheck'), kinds = {};
+    if (!box) return;
+    if (!list) { box.innerHTML = ''; return; }
+    list.forEach(function (f) { if (SAYS[f.kind]) (kinds[f.kind] = kinds[f.kind] || []).push(f); });
+    var names = ['outside', 'table', 'picture', 'near_empty', 'gappy', 'notes'].filter(function (k) { return kinds[k]; });
+    if (!names.length) { box.innerHTML = '<div class="rv-check ok"><h2>Page check</h2><p>We found no wide gaps, near-empty pages, or tables and pictures that don’t fit. Turn the pages yourself as well before you approve.</p></div>'; return; }
+    box.innerHTML = '<div class="rv-check"><h2>Page check</h2><p>Places worth a look. None of these stops your book.</p>'
+      + names.map(function (k) {
+        var seen = {}, at = kinds[k].filter(function (f) { if (!f.page || seen[f.page]) return false; return (seen[f.page] = true); });
+        return '<div class="rv-check-row"><div><strong>' + SAYS[k][0] + '</strong> ' + SAYS[k][1] + '</div>'
+          + (at.length ? '<div class="rv-check-pages">' + at.map(function (f, i) {
+              return '<button type="button"' + (i >= SHOW ? ' hidden' : '') + ' title="' + escH(f.words || '').replace(/"/g, '&quot;') + '" onclick="RWReview.look(' + Number(f.page) + ')">Page ' + Number(f.page) + '</button>';
+            }).join('') + (at.length > SHOW ? '<button type="button" class="more" onclick="RWReview.more(this)">' + (at.length - SHOW) + ' more</button>' : '') + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
+
   async function start() {
     var me = ++run;
-    notes();
+    notes(); pageCheck(null);
+    if (uploadState === 'reading') {      // it starts by itself once the file has been read
+      shown = {};
+      $('rv-pages').textContent = '…';
+      say('Still reading your manuscript. Its pages appear here by themselves.');
+      return;
+    }
     if (!sid()) {
       forget(); coverUrl = null; coverKey = ''; spread = 0; draw();
       $('rv-pages').textContent = '-';
@@ -288,14 +321,14 @@
       try { r = await RWBook.call('/api/sessions/' + sid() + '/preview', json(RWBook.body())); } catch (e) { r = null; }
       if (me !== run) return;
       if (r && r.status === 404 && !revived) {   // the engine restarted: put the book back
-        revived = true; say('The engine restarted. Putting your book back…');
+        revived = true; say('The Studio restarted. Putting your book back…');
         if (await RWBook.revive()) { coverKey = ''; cover(me); continue; }
       }
-      if (r && r.status === 429) { await wait(15000); continue; }
+      if (r && r.status === 429) { say('That was a lot of changes at once. Your pages come in a few seconds…'); await wait(15000); continue; }
       if (r) d = await r.json().catch(function () { return null; });
       if (!r || !r.ok || !d) {
         if (!r && ++tries < 4) { await wait(4000); continue; }
-        return failed(d && typeof d.detail === 'string' ? d.detail : 'The engine could not be reached.');
+        return failed(RWWhy(d && d.detail, 'The Studio could not be reached.'));
       }
       while (d && d.state === 'making' && me === run) {
         say('Laying out your pages… ' + Math.round((Date.now() - t0) / 1000) + ' s');
@@ -325,6 +358,7 @@
     spread = Math.min(spread, Math.floor(pages / 2));
     $('rv-pages').textContent = pages;
     $('flipperJumpWrap').style.display = ''; $('flipperJump').max = pages;
+    pageCheck(d.check);
     draw();
   }
   function failed(why) {
@@ -338,7 +372,16 @@
     // The cover as it will print, for the pictures in step 7. Null while there is no book.
     cover: function () { return sid() ? cover(run).then(function () { return coverUrl; }) : Promise.resolve(null); },
     flip: function (d) { spread = Math.max(0, Math.min(Math.floor(pages / 2), spread + d)); draw(); },
-    go: function (n) { n = parseInt(n, 10); if (n >= 1 && n <= pages) { spread = Math.floor(n / 2); draw(); } },
+    go: function (n) {
+      n = parseInt(n, 10);
+      if (!pages || isNaN(n)) return;
+      if (n < 1 || n > pages) showToast('No page ' + n, 'This book has pages 1 to ' + pages + '.');
+      n = Math.max(1, Math.min(pages, n));
+      $('flipperJump').value = n;
+      spread = Math.floor(n / 2); draw();
+    },
+    look: function (n) { this.go(n); $('bookFlipper').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+    more: function (b) { b.parentNode.querySelectorAll('[hidden]').forEach(function (x) { x.hidden = false; }); b.remove(); },
     reset: function () { run++; forget(); coverUrl = null; coverKey = ''; stamp = ''; spread = 0; }
   };
 })();
